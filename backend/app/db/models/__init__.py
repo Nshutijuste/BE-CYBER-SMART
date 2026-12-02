@@ -1,4 +1,5 @@
 from app.db.models.audit_entry import AuditEntry
+from app.db.models.content import ContentAudience, ContentItem, ContentTranslation
 from app.db.models.known_device import KnownDevice
 from app.db.models.login_attempt import LoginAttempt
 from app.db.models.mfa_credential import MfaCredential
@@ -7,6 +8,9 @@ from app.db.models.user import Role, User
 
 __all__ = [
     "AuditEntry",
+    "ContentAudience",
+    "ContentItem",
+    "ContentTranslation",
     "KnownDevice",
     "LoginAttempt",
     "MfaCredential",
