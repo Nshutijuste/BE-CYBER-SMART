@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LearnCard from "@/components/LearnCard";
 import LearnHubNav from "@/components/LearnHubNav";
+import Reveal from "@/components/Reveal";
 import { getDictionary } from "@/i18n/server";
 import { fetchLearnList, isAudience, isLearnKind } from "@/lib/learn";
 
@@ -62,15 +63,16 @@ export default async function LearnKindPage({
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {data.items.map((item) => (
-                <LearnCard
-                  key={item.slug}
-                  kind={kind}
-                  item={item}
-                  audienceLabels={t.learn.audiences}
-                  fallbackBadge={t.learn.fallbackBadge}
-                  readMoreLabel={t.learn.readMore}
-                />
+              {data.items.map((item, idx) => (
+                <Reveal key={item.slug} delayMs={Math.min(idx * 45, 270)}>
+                  <LearnCard
+                    kind={kind}
+                    item={item}
+                    audienceLabels={t.learn.audiences}
+                    fallbackBadge={t.learn.fallbackBadge}
+                    readMoreLabel={t.learn.readMore}
+                  />
+                </Reveal>
               ))}
             </div>
           )}

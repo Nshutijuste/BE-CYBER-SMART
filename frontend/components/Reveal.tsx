@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function Reveal({ children }: { children: React.ReactNode }) {
+export default function Reveal({
+  children,
+  delayMs = 0,
+}: {
+  children: React.ReactNode;
+  delayMs?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -25,6 +31,7 @@ export default function Reveal({ children }: { children: React.ReactNode }) {
   return (
     <div
       ref={ref}
+      style={delayMs ? { transitionDelay: `${delayMs}ms` } : undefined}
       className={`transition-all duration-700 ease-out ${
         shown
           ? "translate-y-0 opacity-100"

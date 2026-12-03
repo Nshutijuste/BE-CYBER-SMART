@@ -18,7 +18,7 @@ export default function LearnCard({
   return (
     <Link
       href={`/learn/${kind}/${item.slug}`}
-      className="group flex flex-col justify-between rounded-[3px] border border-slate-300/80 bg-white/95 p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#004181]/40 hover:shadow-md dark:border-white/10 dark:bg-[#001d47]/90 dark:hover:border-[#b2cde3]/40"
+      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[3px] border border-slate-300/80 bg-white/95 p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#004181]/50 hover:shadow-lg dark:border-white/10 dark:bg-[#001d47]/90 dark:hover:border-[#b2cde3]/40 dark:hover:shadow-[0_14px_30px_-10px_rgba(0,102,255,0.28)]"
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
