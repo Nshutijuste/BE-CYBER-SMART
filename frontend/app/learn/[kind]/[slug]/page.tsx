@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import ReadingProgress from "@/components/ReadingProgress";
 import SafeMarkdown from "@/components/SafeMarkdown";
 import { getDictionary } from "@/i18n/server";
 import { type Audience, fetchLearnDetail, isLearnKind } from "@/lib/learn";
@@ -35,6 +36,7 @@ export default async function LearnDetailPage({
 
   return (
     <>
+      <ReadingProgress />
       <Header />
       <main className="min-h-screen bg-[#d8e1eb] text-slate-900 dark:bg-[#001433] dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
         <article className="mx-auto max-w-3xl space-y-6">

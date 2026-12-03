@@ -162,3 +162,43 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .animate-word-reveal {
+    animation: word-reveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-blur-sweep {
+    animation: blur-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+  }
+
+  .animate-dial-spin {
+    animation: turn 90s linear infinite;
+  }
+}
+
+@keyframes word-reveal {
+  from {
+    opacity: 0.18;
+    filter: blur(4px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes blur-sweep {
+  from {
+    opacity: 0.15;
+    filter: blur(6px);
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
