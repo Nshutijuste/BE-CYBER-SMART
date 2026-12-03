@@ -1,6 +1,7 @@
 import HeaderWrapper from "@/components/HeaderWrapper";
 import LanguageMenu from "@/components/LanguageMenu";
 import Logo from "@/components/Logo";
+import LogoHomeLink from "@/components/LogoHomeLink";
 import MobileMenu from "@/components/MobileMenu";
 import ThemeToggle from "@/components/ThemeToggle";
 import { getDictionary } from "@/i18n/server";
@@ -18,13 +19,9 @@ export default async function Header() {
   return (
     <HeaderWrapper>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-6 px-3.5 sm:px-8">
-        <Link
-          href="/"
-          aria-label="Be Cyber Smart"
-          className="shrink-0 rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
-        >
+        <LogoHomeLink>
           <Logo size={32} />
-        </Link>
+        </LogoHomeLink>
 
         <nav aria-label={t.nav.menu} className="hidden items-center gap-6 lg:gap-10 md:flex">
           {links.map((l) => (
