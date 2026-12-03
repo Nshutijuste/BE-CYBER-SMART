@@ -35,6 +35,16 @@ interface GuidedFlow {
   learn_links: string[];
 }
 
+interface KbMatch {
+  source_kind: string;
+  source_slug: string;
+  language: string;
+  title: string;
+  snippet: string;
+  score: number;
+  href: string;
+}
+
 const CATEGORY_META: Record<
   TriageCategory,
   { label: string; tone: string; nextHref: string; nextLabel: string; advice: string }
@@ -88,6 +98,7 @@ export default function TriageChecker() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TriageResponse | null>(null);
   const [flow, setFlow] = useState<GuidedFlow | null>(null);
+  const [kbMatches, setKbMatches] = useState<KbMatch[]>([]);
   const [doneSteps, setDoneSteps] = useState<string[]>([]);
 
   const toggleStep = (id: string) => {
@@ -103,6 +114,7 @@ export default function TriageChecker() {
     setLoading(true);
     setError(null);
     setFlow(null);
+    setKbMatches([]);
     setDoneSteps([]);
     try {
       const res = await fetch("/api/v1/triage/classify", {
@@ -116,14 +128,32 @@ export default function TriageChecker() {
       const data: TriageResponse = await res.json();
       setResult(data);
 
+      const requests: Promise<void>[] = [
+        fetch(
+          `/api/v1/triage/search?q=${encodeURIComponent(trimmed)}&lang=${data.language}&limit=3`,
+        )
+          .then(async (r) => {
+            if (r.ok) {
+              const body = await r.json();
+              setKbMatches(Array.isArray(body.results) ? body.results : []);
+            }
+          })
+          .catch(() => {}),
+      ];
+
       if (data.category !== "safe_or_general") {
-        const flowRes = await fetch(
-          `/api/v1/triage/flows/${data.category}?lang=${data.language}`,
+        requests.push(
+          fetch(`/api/v1/triage/flows/${data.category}?lang=${data.language}`)
+            .then(async (r) => {
+              if (r.ok) {
+                setFlow(await r.json());
+              }
+            })
+            .catch(() => {}),
         );
-        if (flowRes.ok) {
-          setFlow(await flowRes.json());
-        }
       }
+
+      await Promise.all(requests);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not classify message.");
     } finally {
@@ -271,6 +301,38 @@ export default function TriageChecker() {
                     </button>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {kbMatches.length > 0 && (
+            <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-white/10">
+              <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                Related Knowledge Base Guidance
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {kbMatches.map((match) => (
+                  <Link
+                    key={`${match.source_kind}-${match.source_slug}`}
+                    href={match.href}
+                    className="group rounded-[3px] border border-slate-200 bg-slate-50/80 p-3.5 hover:border-[#004181]/50 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#b2cde3]/40 transition-colors space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#004181] dark:text-[#b2cde3]">
+                        {match.source_kind}
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                        {Math.round(match.score * 100)}%
+                      </span>
+                    </div>
+                    <p className="font-bold text-[14px] text-slate-900 group-hover:text-[#004181] dark:text-white dark:group-hover:text-[#b2cde3]">
+                      {match.title}
+                    </p>
+                    <p className="text-[12px] text-slate-600 dark:text-slate-300 line-clamp-2">
+                      {match.snippet}
+                    </p>
+                  </Link>
+                ))}
               </div>
             </div>
           )}

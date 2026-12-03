@@ -1,17 +1,23 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
 
+from app.api.deps import get_db
 from app.schemas.triage import (
     FlowStepOut,
     GuidedFlowListOut,
     GuidedFlowOut,
+    KbMatchOut,
+    KbSearchResponse,
     TriageClassifyRequest,
     TriageClassifyResponse,
 )
 from app.services.guided_flows import GuidedFlow, get_guided_flow, list_guided_flows
+from app.services.retrieval import KbRetriever
 from app.services.triage_classifier import KeywordTriageClassifier
 
 router = APIRouter(prefix="/triage", tags=["triage"])
 _classifier = KeywordTriageClassifier()
+_retriever = KbRetriever()
 
 
 def _to_flow_out(flow: GuidedFlow) -> GuidedFlowOut:
@@ -56,3 +62,32 @@ def get_flow_for_category(category: str, lang: str = Query(default="en")) -> Gui
     if flow is None:
         raise HTTPException(status_code=404, detail="Guided flow not found")
     return _to_flow_out(flow)
+
+
+@router.get("/search", response_model=KbSearchResponse)
+def search_kb(
+    q: str = Query(min_length=2, max_length=500),
+    lang: str = Query(default="en"),
+    limit: int = Query(default=5, ge=1, le=10),
+    db: Session = Depends(get_db),
+) -> KbSearchResponse:
+    """Retrieve relevant bilingual knowledge-base chunks via vector similarity."""
+    clean_lang = lang if lang in ("en", "rw", "fr") else "en"
+    hits = _retriever.search(db, q, language=clean_lang, limit=limit)
+    return KbSearchResponse(
+        query=q,
+        language=clean_lang,  # type: ignore[arg-type]
+        count=len(hits),
+        results=[
+            KbMatchOut(
+                source_kind=h.source_kind,
+                source_slug=h.source_slug,
+                language=h.language,  # type: ignore[arg-type]
+                title=h.title,
+                snippet=h.snippet,
+                score=h.score,
+                href=h.href,
+            )
+            for h in hits
+        ],
+    )

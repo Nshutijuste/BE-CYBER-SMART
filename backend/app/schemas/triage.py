@@ -50,3 +50,20 @@ class GuidedFlowOut(BaseModel):
 class GuidedFlowListOut(BaseModel):
     count: int
     flows: list[GuidedFlowOut]
+
+
+class KbMatchOut(BaseModel):
+    source_kind: str
+    source_slug: str
+    language: Literal["en", "rw", "fr"]
+    title: str
+    snippet: str
+    score: float
+    href: str
+
+
+class KbSearchResponse(BaseModel):
+    query: str
+    language: Literal["en", "rw", "fr"]
+    count: int
+    results: list[KbMatchOut]
