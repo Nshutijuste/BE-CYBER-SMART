@@ -6,7 +6,7 @@ import LearnCard from "@/components/LearnCard";
 import LearnHero from "@/components/LearnHero";
 import LearnHubNav from "@/components/LearnHubNav";
 import LearnJourneyRail from "@/components/LearnJourneyRail";
-import Reveal from "@/components/Reveal";
+import ScrollFocusCard from "@/components/ScrollFocusCard";
 import { getDictionary } from "@/i18n/server";
 import { fetchLearnList, isAudience, LEARN_KINDS } from "@/lib/learn";
 
@@ -35,7 +35,7 @@ export default async function LearnHubPage({
     <>
       <Header />
       <main className="min-h-screen bg-[#d8e1eb] text-slate-900 dark:bg-[#001433] dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
-        <div className="mx-auto max-w-6xl space-y-10">
+        <div className="mx-auto max-w-7xl space-y-12">
           <LearnHero title={t.learn.title} subtitle={t.learn.subtitle}>
             <LearnHubNav
               activeKind="all"
@@ -94,8 +94,8 @@ export default async function LearnHubPage({
                         nonEmpty.length > 1 ? "" : "lg:grid-cols-3"
                       }`}
                     >
-                      {data.items.map((item, idx) => (
-                        <Reveal key={`${kind}-${item.slug}`} delayMs={Math.min(idx * 50, 250)}>
+                      {data.items.slice(0, 4).map((item) => (
+                        <ScrollFocusCard key={`${kind}-${item.slug}`}>
                           <LearnCard
                             kind={kind}
                             item={item}
@@ -103,9 +103,24 @@ export default async function LearnHubPage({
                             fallbackBadge={t.learn.fallbackBadge}
                             readMoreLabel={t.learn.readMore}
                           />
-                        </Reveal>
+                        </ScrollFocusCard>
                       ))}
                     </div>
+                    {data.count > 4 && (
+                      <div className="pt-2 flex justify-end">
+                        <Link
+                          href={`/learn/${kind}${activeAudience ? `?audience=${activeAudience}` : ""}`}
+                          className="group inline-flex items-center gap-2 rounded-[3px] border border-[#004181]/25 bg-white/85 px-4 py-2 text-[14px] font-bold text-[#004181] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#004181] hover:text-white dark:border-[#b2cde3]/25 dark:bg-white/5 dark:text-[#b2cde3] dark:hover:bg-[#b2cde3] dark:hover:text-[#001433]"
+                        >
+                          <span>
+                            {t.learn.readMore} ({data.count})
+                          </span>
+                          <span className="transition-transform duration-200 group-hover:translate-x-1">
+                            →
+                          </span>
+                        </Link>
+                      </div>
+                    )}
                   </section>
                 ))}
               </div>

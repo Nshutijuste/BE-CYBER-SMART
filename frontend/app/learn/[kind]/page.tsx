@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import LearnCard from "@/components/LearnCard";
 import LearnHero from "@/components/LearnHero";
 import LearnHubNav from "@/components/LearnHubNav";
-import Reveal from "@/components/Reveal";
+import ScrollFocusCard from "@/components/ScrollFocusCard";
 import { getDictionary } from "@/i18n/server";
 import { fetchLearnList, isAudience, isLearnKind } from "@/lib/learn";
 
@@ -32,7 +32,7 @@ export default async function LearnKindPage({
     <>
       <Header />
       <main className="min-h-screen bg-[#d8e1eb] text-slate-900 dark:bg-[#001433] dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
-        <div className="mx-auto max-w-6xl space-y-10">
+        <div className="mx-auto max-w-7xl space-y-12">
           <LearnHero
             title={t.learn.kinds[kind]}
             subtitle={t.learn.subtitle}
@@ -62,8 +62,8 @@ export default async function LearnKindPage({
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {data.items.map((item, idx) => (
-                <Reveal key={item.slug} delayMs={Math.min(idx * 45, 270)}>
+              {data.items.map((item) => (
+                <ScrollFocusCard key={item.slug}>
                   <LearnCard
                     kind={kind}
                     item={item}
@@ -71,7 +71,7 @@ export default async function LearnKindPage({
                     fallbackBadge={t.learn.fallbackBadge}
                     readMoreLabel={t.learn.readMore}
                   />
-                </Reveal>
+                </ScrollFocusCard>
               ))}
             </div>
           )}

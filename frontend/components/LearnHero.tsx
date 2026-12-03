@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-const TICKS = Array.from({ length: 60 }, (_, i) => i * 6);
-const DOTS = Array.from({ length: 24 }, (_, i) => i * 15);
+const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
+const DOTS = Array.from({ length: 36 }, (_, i) => i * 10);
 
 export default function LearnHero({
   title,
@@ -17,52 +17,63 @@ export default function LearnHero({
   const words = title.trim().split(/\s+/);
 
   return (
-    <header className="relative overflow-hidden rounded-[3px] border border-slate-300/80 bg-white/85 px-6 py-10 sm:px-10 sm:py-12 shadow-sm dark:border-white/10 dark:bg-[#001d47]/80">
-      {/* Radial-tick security dial motif inspired by Abron Studio */}
+    <header className="relative overflow-hidden py-10 sm:py-16 lg:py-20 text-center">
+      {/* Centered monumental radial-tick dial inspired by Abron Studio */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 sm:right-6 sm:-top-16 h-[340px] w-[340px] sm:h-[420px] sm:w-[420px] opacity-35 dark:opacity-25"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] sm:h-[560px] sm:w-[560px] opacity-45 dark:opacity-35"
       >
-        <svg viewBox="0 0 200 200" className="h-full w-full animate-dial-spin">
-          <g stroke="currentColor" className="text-[#004181]/40 dark:text-[#b2cde3]/40">
+        <svg viewBox="0 0 240 240" className="h-full w-full animate-dial-spin">
+          <circle
+            cx="120"
+            cy="120"
+            r="108"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.4"
+            className="text-[#004181]/20 dark:text-[#b2cde3]/20"
+          />
+          <g stroke="currentColor" className="text-[#004181]/35 dark:text-[#b2cde3]/40">
             {TICKS.map((deg) => (
               <line
                 key={deg}
-                x1="100"
-                y1="10"
-                x2="100"
-                y2={deg % 30 === 0 ? "22" : "16"}
+                x1="120"
+                y1="12"
+                x2="120"
+                y2={deg % 30 === 0 ? "26" : deg % 15 === 0 ? "21" : "17"}
                 strokeWidth={deg % 30 === 0 ? "1.1" : "0.6"}
-                transform={`rotate(${deg} 100 100)`}
+                transform={`rotate(${deg} 120 120)`}
               />
             ))}
           </g>
-          <g fill="currentColor" className="text-[#004181]/55 dark:text-[#b2cde3]/55">
+          <g fill="currentColor" className="text-[#004181]/50 dark:text-[#b2cde3]/55">
             {DOTS.map((deg) => (
               <circle
                 key={deg}
-                cx="100"
-                cy="32"
-                r="1"
-                transform={`rotate(${deg} 100 100)`}
+                cx="120"
+                cy="36"
+                r="0.95"
+                transform={`rotate(${deg} 120 120)`}
               />
             ))}
           </g>
         </svg>
+        <div className="absolute inset-16 rounded-full bg-gradient-to-b from-white/75 via-white/40 to-transparent blur-2xl dark:from-[#002966]/45 dark:via-[#001433]/20 dark:to-transparent" />
       </div>
 
-      <div className="relative z-10 space-y-5">
+      <div className="relative z-10 mx-auto max-w-3xl space-y-6">
         {eyebrow && (
-          <span className="inline-block rounded-[3px] bg-[#1e344f]/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#1e344f] dark:bg-[#b2cde3]/15 dark:text-[#b2cde3]">
+          <span className="inline-flex items-center gap-2 rounded-[3px] border border-[#004181]/20 bg-white/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#004181] backdrop-blur-sm dark:border-[#b2cde3]/25 dark:bg-white/5 dark:text-[#b2cde3]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0066ff] dark:bg-brand-lime" />
             {eyebrow}
           </span>
         )}
 
-        <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
           {words.map((word, idx) => (
             <span
               key={`${word}-${idx}`}
-              style={{ animationDelay: `${idx * 65}ms` }}
+              style={{ animationDelay: `${idx * 70}ms` }}
               className="animate-word-reveal inline-block mr-[0.26em] last:mr-0"
             >
               {word}
@@ -70,11 +81,11 @@ export default function LearnHero({
           ))}
         </h1>
 
-        <p className="animate-blur-sweep max-w-2xl text-[17px] sm:text-[18px] leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="animate-blur-sweep mx-auto max-w-2xl text-[17px] sm:text-[19px] leading-relaxed text-slate-700 dark:text-slate-200/90">
           {subtitle}
         </p>
 
-        {children && <div className="pt-1">{children}</div>}
+        {children && <div className="pt-3 flex justify-center">{children}</div>}
       </div>
     </header>
   );

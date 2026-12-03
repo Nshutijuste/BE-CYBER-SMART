@@ -22,22 +22,25 @@ export default function LearnHubNav({
   const basePath = activeKind === "all" ? "/learn" : `/learn/${activeKind}`;
 
   const tabClass = (active: boolean) =>
-    `inline-flex items-center rounded-[3px] px-4 py-2 text-[14px] sm:text-[15px] font-bold transition-colors ${
+    `inline-flex items-center rounded-[3px] px-4 py-2 text-[14px] font-bold transition-all duration-200 ${
       active
         ? "bg-[#1e344f] text-white shadow-sm dark:bg-[#b2cde3] dark:text-[#001433]"
-        : "border border-slate-300 bg-white/90 text-slate-700 hover:border-[#1e344f]/40 hover:text-slate-900 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+        : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
     }`;
 
   const pillClass = (active: boolean) =>
-    `inline-flex items-center rounded-[3px] px-3 py-1.5 text-[13px] font-semibold transition-colors ${
+    `inline-flex items-center rounded-[3px] px-3 py-1 text-[12px] font-semibold transition-all duration-200 ${
       active
-        ? "bg-[#004181] text-white dark:bg-brand-lime dark:text-[#001433]"
-        : "border border-slate-300/80 bg-white/70 text-slate-600 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
+        ? "bg-[#004181]/12 text-[#004181] ring-1 ring-[#004181]/30 dark:bg-brand-lime/15 dark:text-brand-lime dark:ring-brand-lime/35"
+        : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200"
     }`;
 
   return (
-    <div className="space-y-4">
-      <nav aria-label="Learn categories" className="flex flex-wrap gap-2">
+    <div className="flex flex-col items-center gap-3.5">
+      <nav
+        aria-label="Learn categories"
+        className="inline-flex flex-wrap justify-center gap-1 rounded-[3px] border border-slate-300/80 bg-white/80 p-1 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-[#001d47]/80"
+      >
         <Link href={`/learn${audienceQuery}`} className={tabClass(activeKind === "all")}>
           {labels.allKinds}
         </Link>
@@ -52,7 +55,7 @@ export default function LearnHubNav({
         ))}
       </nav>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap justify-center items-center gap-1.5">
         <Link href={basePath} className={pillClass(!activeAudience)}>
           {labels.allAudiences}
         </Link>
