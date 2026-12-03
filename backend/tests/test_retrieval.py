@@ -47,5 +47,17 @@ def test_triage_search_endpoint_returns_matches(kb_db):
     assert res.status_code == 200
     body = res.json()
     assert body["count"] == 3
+    assert body["below_threshold"] is False
+    assert body["fallback_message"] is None
     assert body["language"] == "en"
     assert any("sim-swap" in item["source_slug"] or "account_hijack" in item["source_slug"] for item in body["results"])
+
+
+def test_triage_search_below_threshold_returns_fallback(kb_db):
+    client = TestClient(app)
+    res = client.get("/api/v1/triage/search", params={"q": "zzqxxyy", "lang": "en", "min_score": 0.5})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["count"] == 0
+    assert body["below_threshold"] is True
+    assert "not sure" in (body["fallback_message"] or "").lower()

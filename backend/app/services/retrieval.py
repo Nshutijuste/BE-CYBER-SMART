@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models.kb import KbChunk
+from app.domain.triage import DEFAULT_RETRIEVAL_MIN_SCORE
 from app.services.embeddings import EmbeddingProvider, HashEmbeddingProvider
 
 _FOLDER_BY_KIND = {
@@ -55,7 +56,7 @@ class KbRetriever:
         *,
         language: str = "en",
         limit: int = 5,
-        min_score: float = 0.05,
+        min_score: float = DEFAULT_RETRIEVAL_MIN_SCORE,
     ) -> list[RetrievedChunk]:
         lang = language if language in ("en", "rw", "fr") else "en"
         query_vec = self.embedder.embed(query)

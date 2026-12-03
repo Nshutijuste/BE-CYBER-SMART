@@ -50,6 +50,37 @@ _RW_HINT = re.compile(r"\b(hari|nakiriye|umuntu|telefoni|amafaranga|konti|ese|na
 _FR_HINT = re.compile(r"\b(bonjour|merci|quelqu'un|argent|téléphone|compte|vérifier|cliquer|numéro|urgence)\b", re.I)
 
 
+_FALLBACK_COPY: dict[str, tuple[str, tuple[str, ...]]] = {
+    "en": (
+        "I'm not sure yet which threat this is. Pick one of the details below or add a bit more context so I don't guess wrong.",
+        (
+            "They asked me to send MoMo or enter my PIN",
+            "My WhatsApp logged out or my phone lost signal",
+            "I received a suspicious link asking to verify my account",
+            "Someone is threatening me or asking for money on a new number",
+        ),
+    ),
+    "rw": (
+        "Sindamenya neza icyo ari cyo. Hitamo kimwe mu bisobanuro bikurikira cyangwa wongereho amakuru kugira ngo ntakubeshya.",
+        (
+            "Bansabye kohereza MoMo cyangwa gushyiramo PIN yanjye",
+            "WhatsApp yanjye yasohotsemo cyangwa telefoni yabuze rezo",
+            "Nakiriye link insaba kwemeza konti cyangwa ikarita",
+            "Hari untera ubwoba cyangwa unsaba amafaranga kuri nimero nshya",
+        ),
+    ),
+    "fr": (
+        "Je ne suis pas encore sûr de la menace. Choisissez une précision ci-dessous ou ajoutez du contexte pour éviter une erreur.",
+        (
+            "On me demande d'envoyer du Mobile Money ou mon code PIN",
+            "Mon WhatsApp s'est déconnecté ou mon téléphone n'a plus de réseau",
+            "J'ai reçu un lien suspect demandant de vérifier mon compte",
+            "Quelqu'un me menace ou demande de l'argent depuis un nouveau numéro",
+        ),
+    ),
+}
+
+
 def detect_language(message: str, explicit: str | None = None) -> str:
     if explicit in ("en", "rw", "fr"):
         return explicit
@@ -93,22 +124,30 @@ class KeywordTriageClassifier:
         second_score = ranked[1][1]
 
         if top_score <= 0.0:
+            fallback_msg, questions = _FALLBACK_COPY[lang]
             return TriageResult(
                 category="safe_or_general",
                 confidence=0.25,
                 needs_clarification=True,
+                threshold_used=self.threshold,
                 language=lang,
                 matched_signals=(),
+                fallback_message=fallback_msg,
+                clarifying_questions=questions,
             )
 
         margin = max(0.0, top_score - second_score)
         confidence = min(0.98, round(0.45 + min(top_score, 6.0) * 0.07 + min(margin, 3.0) * 0.04, 2))
         needs_clarification = confidence < self.threshold or (second_score > 0 and margin < 0.8)
+        fallback_msg, questions = _FALLBACK_COPY[lang] if needs_clarification else (None, ())
 
         return TriageResult(
             category=top_cat,
             confidence=confidence,
             needs_clarification=needs_clarification,
+            threshold_used=self.threshold,
             language=lang,
             matched_signals=tuple(signals[top_cat]),
+            fallback_message=fallback_msg,
+            clarifying_questions=questions,
         )

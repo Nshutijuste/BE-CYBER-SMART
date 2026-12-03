@@ -12,6 +12,7 @@ TRIAGE_CATEGORIES = (
 )
 
 DEFAULT_CONFIDENCE_THRESHOLD = 0.55
+DEFAULT_RETRIEVAL_MIN_SCORE = 0.15
 
 
 @dataclass(frozen=True)
@@ -19,8 +20,11 @@ class TriageResult:
     category: str
     confidence: float
     needs_clarification: bool
+    threshold_used: float
     language: str
     matched_signals: tuple[str, ...]
+    fallback_message: str | None = None
+    clarifying_questions: tuple[str, ...] = ()
 
 
 class TriageClassifier(Protocol):

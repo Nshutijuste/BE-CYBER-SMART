@@ -36,6 +36,20 @@ def test_triage_marks_unclear_message_for_clarification():
     body = res.json()
     assert body["category"] == "safe_or_general"
     assert body["needs_clarification"] is True
+    assert body["threshold_used"] == 0.55
+    assert "not sure" in (body["fallback_message"] or "").lower()
+    assert len(body["clarifying_questions"]) == 4
+
+    rw_res = client.post(
+        "/api/v1/triage/classify",
+        json={"message": "hari ikintu kidasanzwe cyabaye", "language": "rw"},
+    )
+    assert rw_res.status_code == 200
+    rw_body = rw_res.json()
+    assert rw_body["needs_clarification"] is True
+    assert rw_body["language"] == "rw"
+    assert rw_body["fallback_message"] is not None
+    assert len(rw_body["clarifying_questions"]) == 4
 
 
 def test_keyword_classifier_accuracy_on_20_plus_20_eval():

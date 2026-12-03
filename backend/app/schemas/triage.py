@@ -26,8 +26,11 @@ class TriageClassifyResponse(BaseModel):
     ]
     confidence: float
     needs_clarification: bool
+    threshold_used: float
     language: Literal["en", "rw", "fr"]
     matched_signals: list[str]
+    fallback_message: str | None = None
+    clarifying_questions: list[str] = []
 
 
 class FlowStepOut(BaseModel):
@@ -66,4 +69,6 @@ class KbSearchResponse(BaseModel):
     query: str
     language: Literal["en", "rw", "fr"]
     count: int
+    below_threshold: bool
+    fallback_message: str | None = None
     results: list[KbMatchOut]

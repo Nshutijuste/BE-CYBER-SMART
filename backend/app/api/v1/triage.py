@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
+from app.domain.triage import DEFAULT_RETRIEVAL_MIN_SCORE
 from app.schemas.triage import (
     FlowStepOut,
     GuidedFlowListOut,
@@ -43,8 +44,11 @@ def classify_incident(body: TriageClassifyRequest) -> TriageClassifyResponse:
         category=result.category,  # type: ignore[arg-type]
         confidence=result.confidence,
         needs_clarification=result.needs_clarification,
+        threshold_used=result.threshold_used,
         language=result.language,  # type: ignore[arg-type]
         matched_signals=list(result.matched_signals),
+        fallback_message=result.fallback_message,
+        clarifying_questions=list(result.clarifying_questions),
     )
 
 
@@ -64,20 +68,31 @@ def get_flow_for_category(category: str, lang: str = Query(default="en")) -> Gui
     return _to_flow_out(flow)
 
 
+_SEARCH_FALLBACK = {
+    "en": "I'm not sure I found a strong match in the knowledge base. Try adding a few more details.",
+    "rw": "Simbonye ibisubizo bihagije mu bubiko bw'amakuru. Gerageza kongeraho amagambo make asobanura ikibazo.",
+    "fr": "Je n'ai pas trouvé de correspondance fiable dans la base de connaissances. Essayez d'ajouter quelques détails.",
+}
+
+
 @router.get("/search", response_model=KbSearchResponse)
 def search_kb(
     q: str = Query(min_length=2, max_length=500),
     lang: str = Query(default="en"),
     limit: int = Query(default=5, ge=1, le=10),
+    min_score: float = Query(default=DEFAULT_RETRIEVAL_MIN_SCORE, ge=0.0, le=1.0),
     db: Session = Depends(get_db),
 ) -> KbSearchResponse:
     """Retrieve relevant bilingual knowledge-base chunks via vector similarity."""
     clean_lang = lang if lang in ("en", "rw", "fr") else "en"
-    hits = _retriever.search(db, q, language=clean_lang, limit=limit)
+    hits = _retriever.search(db, q, language=clean_lang, limit=limit, min_score=min_score)
+    below_threshold = len(hits) == 0
     return KbSearchResponse(
         query=q,
         language=clean_lang,  # type: ignore[arg-type]
         count=len(hits),
+        below_threshold=below_threshold,
+        fallback_message=_SEARCH_FALLBACK[clean_lang] if below_threshold else None,
         results=[
             KbMatchOut(
                 source_kind=h.source_kind,

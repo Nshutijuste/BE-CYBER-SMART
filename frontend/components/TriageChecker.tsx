@@ -14,8 +14,11 @@ interface TriageResponse {
   category: TriageCategory;
   confidence: number;
   needs_clarification: boolean;
+  threshold_used: number;
   language: "en" | "rw" | "fr";
   matched_signals: string[];
+  fallback_message: string | null;
+  clarifying_questions: string[];
 }
 
 interface FlowStep {
@@ -141,7 +144,7 @@ export default function TriageChecker() {
           .catch(() => {}),
       ];
 
-      if (data.category !== "safe_or_general") {
+      if (data.category !== "safe_or_general" && !data.needs_clarification) {
         requests.push(
           fetch(`/api/v1/triage/flows/${data.category}?lang=${data.language}`)
             .then(async (r) => {
@@ -236,8 +239,29 @@ export default function TriageChecker() {
           </p>
 
           {result.needs_clarification && (
-            <div className="rounded-[3px] border border-amber-400/50 bg-amber-50 px-4 py-2.5 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
-              Not 100% sure yet — add a few more details (who contacted you, what they asked for, or any link).
+            <div className="rounded-[3px] border border-amber-400/50 bg-amber-50 p-4 text-[14px] text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100 space-y-3">
+              <p className="font-semibold">
+                {result.fallback_message ??
+                  "I'm not sure yet — add a few more details so I don't guess wrong."}
+              </p>
+              {result.clarifying_questions.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {result.clarifying_questions.map((question) => (
+                    <button
+                      key={question}
+                      type="button"
+                      onClick={() => {
+                        const refined = `${message.trim()} (${question})`;
+                        setMessage(refined);
+                        void runCheck(refined);
+                      }}
+                      className="rounded-[3px] border border-amber-500/40 bg-white/90 px-3 py-1.5 text-left text-[12px] font-semibold text-amber-950 hover:bg-amber-100 dark:border-amber-400/30 dark:bg-[#001433]/70 dark:text-amber-100 dark:hover:bg-amber-400/20 transition-colors"
+                    >
+                      + {question}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
