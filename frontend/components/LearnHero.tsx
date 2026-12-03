@@ -18,10 +18,10 @@ export default function LearnHero({
 
   return (
     <header className="relative overflow-hidden py-10 sm:py-16 lg:py-20 text-center">
-      {/* Centered monumental radial-tick dial inspired by Abron Studio */}
+      {/* Centered monumental radial-tick dial with clear center mask for text legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] sm:h-[560px] sm:w-[560px] opacity-80 dark:opacity-75"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[440px] w-[440px] sm:h-[580px] sm:w-[580px] opacity-85 dark:opacity-80 [mask-image:radial-gradient(circle,transparent_38%,black_62%)]"
       >
         <svg viewBox="0 0 240 240" className="h-full w-full animate-dial-spin">
           <circle
@@ -58,18 +58,17 @@ export default function LearnHero({
             ))}
           </g>
         </svg>
-        <div className="absolute inset-24 rounded-full bg-gradient-to-b from-white/50 via-white/25 to-transparent blur-2xl dark:from-[#002966]/35 dark:via-[#001433]/15 dark:to-transparent" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-3xl space-y-6">
         {eyebrow && (
-          <span className="inline-flex items-center gap-2 rounded-[3px] border border-[#004181]/20 bg-white/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#004181] backdrop-blur-sm dark:border-[#b2cde3]/25 dark:bg-white/5 dark:text-[#b2cde3]">
+          <span className="inline-flex items-center gap-2 rounded-[3px] border border-[#004181]/25 bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#004181] shadow-sm dark:border-[#b2cde3]/30 dark:bg-[#001d47]/80 dark:text-[#b2cde3]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#0066ff] dark:bg-brand-lime" />
             {eyebrow}
           </span>
         )}
 
-        <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.08]">
           {words.map((word, idx) => (
             <span
               key={`${word}-${idx}`}
@@ -81,7 +80,7 @@ export default function LearnHero({
           ))}
         </h1>
 
-        <p className="animate-blur-sweep mx-auto max-w-2xl text-[17px] sm:text-[19px] leading-relaxed text-slate-700 dark:text-slate-200/90">
+        <p className="animate-blur-sweep mx-auto max-w-2xl text-[17px] sm:text-[19px] font-medium leading-relaxed text-slate-800 dark:text-slate-100">
           {subtitle}
         </p>
 
