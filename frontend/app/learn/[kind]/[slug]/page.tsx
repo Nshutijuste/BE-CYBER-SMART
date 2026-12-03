@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import InteractiveChecklist from "@/components/InteractiveChecklist";
 import ReadingProgress from "@/components/ReadingProgress";
 import SafeMarkdown from "@/components/SafeMarkdown";
 import { getDictionary } from "@/i18n/server";
@@ -91,7 +92,11 @@ export default async function LearnDetailPage({
               )}
             </header>
 
-            <SafeMarkdown content={detail.body} />
+            {kind === "checklists" ? (
+              <InteractiveChecklist slug={detail.slug} content={detail.body} />
+            ) : (
+              <SafeMarkdown content={detail.body} />
+            )}
           </div>
         </article>
       </main>
