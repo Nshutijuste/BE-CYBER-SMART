@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getDictionary } from "@/i18n/server";
 
 const ORDER = ["learn", "help", "check", "report"] as const;
@@ -120,37 +121,50 @@ export default async function Features() {
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {ORDER.map((key) => {
             const banner = BANNERS[key];
+            const inner = (
+              <div>
+                {/* Top Graphic Banner matching the inspiration reference */}
+                <div
+                  className={`relative flex h-36 w-full items-center justify-center overflow-hidden rounded-[3px] bg-gradient-to-br ${banner.gradient} text-white shadow-inner`}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff18_1px,transparent_1px)] [background-size:12px_12px] opacity-70"
+                  />
+                  <div className="relative z-10 flex flex-col items-center gap-2 text-center px-3">
+                    <div className="grid size-11 place-items-center rounded-[3px] border border-white/20 bg-white/10 text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
+                      {banner.icon}
+                    </div>
+                    <span className="text-[12px] font-bold tracking-wider uppercase text-blue-100">
+                      {banner.tag}
+                    </span>
+                  </div>
+                </div>
+
+                <h3 className="mt-5 font-display text-lg font-bold text-slate-900 dark:text-white group-hover:text-[#004181] dark:group-hover:text-brand-lime transition-colors">
+                  {t.what.cards[key].title}
+                </h3>
+                <p className="mt-2 text-[15px] sm:text-[17px] leading-relaxed text-slate-600 dark:text-slate-300">
+                  {t.what.cards[key].body}
+                </p>
+              </div>
+            );
+
             return (
               <li
                 key={key}
                 className="group relative flex flex-col justify-between rounded-[3px] border border-slate-300/80 bg-[#d8e1eb]/60 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-blue-400/25 dark:bg-[#0b2b5c]/85 dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.18)] dark:hover:border-blue-300/40 dark:hover:bg-[#0e3570]"
               >
-                <div>
-                  {/* Top Graphic Banner matching the inspiration reference */}
-                  <div
-                    className={`relative flex h-36 w-full items-center justify-center overflow-hidden rounded-[3px] bg-gradient-to-br ${banner.gradient} text-white shadow-inner`}
+                {key === "learn" ? (
+                  <Link
+                    href="/learn"
+                    className="block rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
                   >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff18_1px,transparent_1px)] [background-size:12px_12px] opacity-70"
-                    />
-                    <div className="relative z-10 flex flex-col items-center gap-2 text-center px-3">
-                      <div className="grid size-11 place-items-center rounded-[3px] border border-white/20 bg-white/10 text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
-                        {banner.icon}
-                      </div>
-                      <span className="text-[12px] font-bold tracking-wider uppercase text-blue-100">
-                        {banner.tag}
-                      </span>
-                    </div>
-                  </div>
-
-                  <h3 className="mt-5 font-display text-lg font-bold text-slate-900 dark:text-white group-hover:text-[#004181] dark:group-hover:text-brand-lime transition-colors">
-                    {t.what.cards[key].title}
-                  </h3>
-                  <p className="mt-2 text-[15px] sm:text-[17px] leading-relaxed text-slate-600 dark:text-slate-300">
-                    {t.what.cards[key].body}
-                  </p>
-                </div>
+                    {inner}
+                  </Link>
+                ) : (
+                  inner
+                )}
               </li>
             );
           })}
