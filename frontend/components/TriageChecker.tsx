@@ -18,6 +18,23 @@ interface TriageResponse {
   matched_signals: string[];
 }
 
+interface FlowStep {
+  id: string;
+  title: string;
+  instruction: string;
+  warning: string;
+}
+
+interface GuidedFlow {
+  category: string;
+  language: string;
+  urgency: string;
+  title: string;
+  summary: string;
+  steps: FlowStep[];
+  learn_links: string[];
+}
+
 const CATEGORY_META: Record<
   TriageCategory,
   { label: string; tone: string; nextHref: string; nextLabel: string; advice: string }
@@ -70,6 +87,12 @@ export default function TriageChecker() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TriageResponse | null>(null);
+  const [flow, setFlow] = useState<GuidedFlow | null>(null);
+  const [doneSteps, setDoneSteps] = useState<string[]>([]);
+
+  const toggleStep = (id: string) => {
+    setDoneSteps((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
 
   const runCheck = async (input: string) => {
     const trimmed = input.trim();
@@ -79,6 +102,8 @@ export default function TriageChecker() {
     }
     setLoading(true);
     setError(null);
+    setFlow(null);
+    setDoneSteps([]);
     try {
       const res = await fetch("/api/v1/triage/classify", {
         method: "POST",
@@ -90,6 +115,15 @@ export default function TriageChecker() {
       }
       const data: TriageResponse = await res.json();
       setResult(data);
+
+      if (data.category !== "safe_or_general") {
+        const flowRes = await fetch(
+          `/api/v1/triage/flows/${data.category}?lang=${data.language}`,
+        );
+        if (flowRes.ok) {
+          setFlow(await flowRes.json());
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not classify message.");
     } finally {
@@ -187,6 +221,57 @@ export default function TriageChecker() {
                   {sig}
                 </span>
               ))}
+            </div>
+          )}
+
+          {flow && (
+            <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-white/10">
+              <div>
+                <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                  {flow.title}
+                </h3>
+                <p className="text-[14px] text-slate-600 dark:text-slate-300">{flow.summary}</p>
+              </div>
+              <div className="space-y-2.5">
+                {flow.steps.map((step, idx) => {
+                  const checked = doneSteps.includes(step.id);
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => toggleStep(step.id)}
+                      className={`w-full rounded-[3px] border p-3.5 text-left transition-all ${
+                        checked
+                          ? "border-[#004181]/30 bg-[#004181]/5 dark:border-brand-lime/35 dark:bg-brand-lime/10"
+                          : "border-slate-200 bg-slate-50/70 hover:border-[#004181]/40 dark:border-white/10 dark:bg-white/[0.03]"
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <span className="font-mono text-[12px] font-bold text-[#004181] dark:text-[#b2cde3] mt-0.5">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <div className="space-y-1">
+                          <p
+                            className={`font-bold text-[15px] ${
+                              checked
+                                ? "line-through text-slate-500 dark:text-slate-400"
+                                : "text-slate-900 dark:text-white"
+                            }`}
+                          >
+                            {step.title}
+                          </p>
+                          <p className="text-[14px] text-slate-700 dark:text-slate-200">
+                            {step.instruction}
+                          </p>
+                          <p className="text-[12px] font-medium text-amber-800 dark:text-amber-300">
+                            ⚠ {step.warning}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 

@@ -1,0 +1,150 @@
+{
+  "mobile_money_scam": {
+    "urgency": "high",
+    "learn_links": [
+      "/learn/scams/wrong-transfer-refund-request",
+      "/learn/checklists/before-you-pay-or-share-checklist"
+    ],
+    "en": {
+      "title": "Mobile Money Scam Response",
+      "summary": "Stop all transfers immediately. Never enter your PIN or pay a fee to claim or refund money.",
+      "steps": [
+        {"id": "mm-1", "title": "Stop and do not enter your PIN", "instruction": "Close any USSD prompt, QR screen, or payment request immediately.", "warning": "Reversing a transaction never requires typing your PIN."},
+        {"id": "mm-2", "title": "Check your real balance", "instruction": "Dial your official mobile money USSD code yourself to verify if any money actually arrived or left.", "warning": "Do not trust SMS screenshots or caller claims."},
+        {"id": "mm-3", "title": "Save evidence", "instruction": "Screenshot the SMS, caller number, and any transaction ID before blocking the number.", "warning": "Do not delete the thread if money was already sent."},
+        {"id": "mm-4", "title": "Report to your provider", "instruction": "Call your mobile money provider's official support line to flag the number and freeze any disputed funds.", "warning": "Only use the official support number, never a number sent in an SMS."}
+      ]
+    },
+    "rw": {
+      "title": "Icyo wakora ku butekamanyi bwa Mobile Money",
+      "summary": "Hagarika kohereza amafaranga ako kanya. Ntushyiremo PIN cyangwa ngo wishyure amafaranga yo gufata cyangwa gusubiza.",
+      "steps": [
+        {"id": "mm-1", "title": "Hagarara kandi ntushyiremo PIN", "instruction": "Funga ako kanya USSD, QR code cyangwa ubutumwa bugusaba kwemeza ubwishyu.", "warning": "Gusubiza amafaranga ntibisaba gushyiramo PIN yawe."},
+        {"id": "mm-2", "title": "Reba amafaranga nyayo kuri konti", "instruction": "Kanda USSD yemewe ya mobile money wowe ubwawe urebe ko hari amafaranga yinjiye cyangwa yasohotse.", "warning": "Ntukizere ifoto ya SMS cyangwa ibyo uhamagaye avuga."},
+        {"id": "mm-3", "title": "Bika ibimenyetso", "instruction": "Fata screenshot ya SMS, nimero y'uwaguhamagaye n'inomero y'igikorwa mbere yo kumublocka.", "warning": "Ntusibe ubutumwa niba hari amafaranga yamaze kugenda."},
+        {"id": "mm-4", "title": "Menyesha sosiyete y'itumanaho", "instruction": "Hamagara umurongo wemewe w'ubufasha bwa mobile money utange raporo kuri iyo nimero.", "warning": "Koresha nimero yemewe gusa, atari iyoherejwe muri SMS."}
+      ]
+    },
+    "fr": {
+      "title": "Réponse à une arnaque Mobile Money",
+      "summary": "Arrêtez tout transfert immédiatement. Ne saisissez jamais votre code PIN et ne payez aucun frais.",
+      "steps": [
+        {"id": "mm-1", "title": "Arrêtez et ne saisissez pas votre PIN", "instruction": "Fermez immédiatement toute fenêtre USSD, QR code ou demande de paiement.", "warning": "Recevoir ou annuler un transfert ne demande jamais votre PIN."},
+        {"id": "mm-2", "title": "Vérifiez votre vrai solde", "instruction": "Composez vous-même le code USSD officiel pour vérifier si de l'argent est réellement arrivé ou parti.", "warning": "Ne vous fiez pas aux captures d'écran reçues."},
+        {"id": "mm-3", "title": "Conservez les preuves", "instruction": "Faites une capture d'écran du SMS, du numéro de l'appelant et de l'ID de transaction.", "warning": "Ne supprimez pas les messages si de l'argent a été envoyé."},
+        {"id": "mm-4", "title": "Signalez à votre opérateur", "instruction": "Appelez le service client officiel de votre opérateur pour signaler le numéro.", "warning": "N'appelez jamais un numéro fourni dans un SMS suspect."}
+      ]
+    }
+  },
+  "account_hijack": {
+    "urgency": "high",
+    "learn_links": [
+      "/learn/scams/whatsapp-six-digit-code-hijack",
+      "/learn/scams/sim-swap-sudden-no-service"
+    ],
+    "en": {
+      "title": "Account Hijack & SIM Swap Recovery",
+      "summary": "Act fast to lock your SIM, recover your account, and warn your contacts not to send money.",
+      "steps": [
+        {"id": "ah-1", "title": "Lock your SIM if signal dropped", "instruction": "If your phone shows No Service, call your mobile network from another phone immediately to suspend the SIM.", "warning": "A sudden No Service can mean someone transferred your number."},
+        {"id": "ah-2", "title": "Recover and change passwords", "instruction": "Use official app recovery to sign back in, end all other active sessions, and set a new unique password.", "warning": "Never reuse your old password on any other app."},
+        {"id": "ah-3", "title": "Turn on two-step verification", "instruction": "Enable a 6-digit two-step PIN on WhatsApp and 2FA on your email and banking apps.", "warning": "Never share any 6-digit verification code with anyone."},
+        {"id": "ah-4", "title": "Warn your contacts", "instruction": "Let close family and friends know your account was targeted so they ignore urgent money requests.", "warning": "Attackers often message your contacts within minutes."}
+      ]
+    },
+    "rw": {
+      "title": "Kugarura konti yibwe cyangwa SIM swap",
+      "summary": "Kora vuba uhagarike SIM yawe, ugarure konti kandi umenyeshe inshuti ko zitaohereza amafaranga.",
+      "steps": [
+        {"id": "ah-1", "title": "Hagarika SIM niba rezo yabuze", "instruction": "Niba telefoni yerekana No Service, hamagara sosiyete yawe ukoresheje indi telefoni bahagarike SIM.", "warning": "Kubura rezo bitunguranye bishobora kuba SIM swap."},
+        {"id": "ah-2", "title": "Garura konti uhindure ijambobanga", "instruction": "Subira muri konti unyuze mu nzira zemewe, usohore ibindi bikoresho byose binjiyemo, ushyireho ijambobanga rishya.", "warning": "Ntukongere gukoresha ijambobanga rya kera."},
+        {"id": "ah-3", "title": "Fungura two-step verification", "instruction": "Shyiraho PIN y'imibare 6 kuri WhatsApp no kuri imeyili yawe.", "warning": "Ntuzigere utanga kode y'imibare 6 na rimwe."},
+        {"id": "ah-4", "title": "Burira abo muvugana", "instruction": "Menyesha umuryango n'inshuti ko konti yawe yatewe kugira ngo bataohereza amafaranga.", "warning": "Abajura bahita bandikira abo uvugana nabo mu minota mike."}
+      ]
+    },
+    "fr": {
+      "title": "Récupération de compte piraté et SIM swap",
+      "summary": "Agissez vite pour bloquer votre SIM, reprendre votre compte et prévenir vos proches.",
+      "steps": [
+        {"id": "ah-1", "title": "Bloquez votre SIM si le réseau coupe", "instruction": "En cas de coupure soudaine, appelez votre opérateur depuis un autre téléphone pour suspendre la SIM.", "warning": "Une perte de réseau brutale peut indiquer un échange de SIM."},
+        {"id": "ah-2", "title": "Changez vos mots de passe", "instruction": "Utilisez la récupération officielle, déconnectez toutes les sessions actives et créez un nouveau mot de passe.", "warning": "Ne réutilisez jamais un ancien mot de passe."},
+        {"id": "ah-3", "title": "Activez la double authentification", "instruction": "Activez le code PIN en deux étapes sur WhatsApp et la 2FA sur votre messagerie.", "warning": "Ne partagez jamais un code à 6 chiffres."},
+        {"id": "ah-4", "title": "Prévenez vos contacts", "instruction": "Informez vos proches de ne pas répondre aux demandes urgentes d'argent venant de votre compte.", "warning": "Les pirates contactent souvent vos amis immédiatement."}
+      ]
+    }
+  },
+  "phishing_link": {
+    "urgency": "high",
+    "learn_links": [
+      "/learn/scams/account-suspended-urgent-link",
+      "/learn/scams/fake-delivery-or-customs-fee"
+    ],
+    "en": {
+      "title": "Phishing & Fake Link Response",
+      "summary": "Do not open the link or submit details. If you already typed a password or card, act now.",
+      "steps": [
+        {"id": "ph-1", "title": "Close the page and do not tap again", "instruction": "Leave the website immediately and do not download any file from it.", "warning": "Urgent suspension or prize messages are designed to rush you."},
+        {"id": "ph-2", "title": "If you entered a password, change it", "instruction": "Go directly to the real app or official website and change your password and 2FA settings.", "warning": "Change the password anywhere else you used the same one."},
+        {"id": "ph-3", "title": "If you entered card or bank details", "instruction": "Call your bank immediately to freeze or replace your card and monitor transactions.", "warning": "Minutes matter when card details are exposed."},
+        {"id": "ph-4", "title": "Block and delete the message", "instruction": "Screenshot the message for evidence if needed, then block the sender and report spam.", "warning": "Do not forward the link to friends even as a warning."}
+      ]
+    },
+    "rw": {
+      "title": "Icyo wakora ku mugezi w'amahuza (Phishing)",
+      "summary": "Ntukande kuri iyo link cyangwa ngo wandikemo ibanga ryawe. Niba wamaze kubyandikamo, bikosore ako kanya.",
+      "steps": [
+        {"id": "ph-1", "title": "Funga urubuga ako kanya", "instruction": "Sohoka kuri urwo rubuga kandi ntukururemo porogaramu cyangwa dosiye iyo ari yo yose.", "warning": "Ubutumwa bukotsa igitutu buba bugamije kugushuka."},
+        {"id": "ph-2", "title": "Niba watanze ijambobanga, rihindure", "instruction": "Injira mu rubuga rwemewe cyangwa porogaramu nyayo uhindure ijambobanga ako kanya.", "warning": "Rihindure no ku zindi konti niba wakoreshaga iryo rimwe."},
+        {"id": "ph-3", "title": "Niba watanze amakuru y'ikarita ya banki", "instruction": "Hamagara banki yawe ako kanya bahagarike ikarita kandi bakurikirane konti.", "warning": "Gutinda gato bishobora gutuma amafaranga avaho."},
+        {"id": "ph-4", "title": "Blocka uwakoherereje ubutumwa", "instruction": "Fata screenshot nk'ikimenyetso hanyuma ublocke nimero kandi usibe ubutumwa.", "warning": "Ntukoherereze abandi iyo link."}
+      ]
+    },
+    "fr": {
+      "title": "Réponse à un lien de phishing",
+      "summary": "N'ouvrez pas le lien. Si vous avez déjà saisi un mot de passe ou une carte, réagissez vite.",
+      "steps": [
+        {"id": "ph-1", "title": "Fermez la page immédiatement", "instruction": "Quittez le site suspect et ne téléchargez aucun fichier.", "warning": "Les menaces de suspension urgente servent à vous faire paniquer."},
+        {"id": "ph-2", "title": "Changez votre mot de passe si saisi", "instruction": "Rendez-vous sur le site officiel (sans passer par le lien) et modifiez votre mot de passe.", "warning": "Changez-le aussi ailleurs s'il était réutilisé."},
+        {"id": "ph-3", "title": "Faites opposition si vous avez saisi votre carte", "instruction": "Appelez immédiatement votre banque pour bloquer la carte.", "warning": "Chaque minute compte en cas de fuite bancaire."},
+        {"id": "ph-4", "title": "Bloquez l'expéditeur", "instruction": "Faites une capture d'écran si nécessaire, puis bloquez le numéro ou l'adresse.", "warning": "Ne transférez jamais le lien à vos contacts."}
+      ]
+    }
+  },
+  "extortion_or_impersonation": {
+    "urgency": "high",
+    "learn_links": [
+      "/learn/scams/fake-loan-app-extortion",
+      "/learn/scams/impersonating-relative-new-number"
+    ],
+    "en": {
+      "title": "Extortion & Impersonation Response",
+      "summary": "Never pay blackmail or send money to an unverified new number. Preserve evidence and verify independently.",
+      "steps": [
+        {"id": "ex-1", "title": "Stop replying and do not pay", "instruction": "Paying blackmail or urgent requests only triggers more demands; cut off communication.", "warning": "Scammers never delete files or stop after one payment."},
+        {"id": "ex-2", "title": "Verify relatives on their saved number", "instruction": "If someone claims to be family on a new number, call their old saved number or use your family safe word.", "warning": "Profile photos and names are easily copied."},
+        {"id": "ex-3", "title": "Capture all threats as evidence", "instruction": "Screenshot messages, phone numbers, and payment handles before blocking.", "warning": "If a loan app threatens contacts, warn close family early."},
+        {"id": "ex-4", "title": "Revoke app permissions and report", "instruction": "Uninstall abusive apps, revoke contacts/storage permissions, and report to local cybercrime authorities.", "warning": "Do not install APKs outside official stores."}
+      ]
+    },
+    "rw": {
+      "title": "Icyo wakora ku iterabwoba no kwiyitirira abandi",
+      "summary": "Ntukishyure amafaranga y'iterabwoba cyangwa ngo woherereze nimero nshya utabanje kubigenzura.",
+      "steps": [
+        {"id": "ex-1", "title": "Hagarika gusubiza kandi ntutange amafaranga", "instruction": "Kwishyura abagutera ubwoba bituma bakomeza gusaba andi; hagarika kuvugana nabo.", "warning": "Abashukanyi ntibigera barekera nyuma yo kwishyurwa rimwe."},
+        {"id": "ex-2", "title": "Baza umuvandimwe kuri nimero ye isanzwe", "instruction": "Niba hari uwiyitirira umuvandimwe kuri nimero nshya, muhamagare kuri nimero ye ya kera.", "warning": "Ifoto n'izina birigana vuba."},
+        {"id": "ex-3", "title": "Bika ibimenyetso byose", "instruction": "Fata screenshot y'ubutumwa, nimero n'aho bagusaba kohereza amafaranga.", "warning": "Burira abo mu muryango hakiri kare."},
+        {"id": "ex-4", "title": "Siba porogaramu mbi utange raporo", "instruction": "Siba porogaramu zikubuza amahoro, uhagarike uburenganzira bwayo, kandi umenyeshe inzego zishinzwe umutekano.", "warning": "Ntugashyire muri telefoni porogaramu zitavuye muri Play Store cyangwa App Store."}
+      ]
+    },
+    "fr": {
+      "title": "Réponse à l'extorsion et l'usurpation",
+      "summary": "Ne payez jamais un chantage et vérifiez toujours l'identité d'un proche sur son numéro habituel.",
+      "steps": [
+        {"id": "ex-1", "title": "Cessez de répondre et ne payez pas", "instruction": "Payer un maître-chanteur entraîne toujours de nouvelles demandes ; coupez tout contact.", "warning": "Les escrocs ne s'arrêtent jamais après un premier paiement."},
+        {"id": "ex-2", "title": "Vérifiez sur le numéro enregistré", "instruction": "Appelez votre proche sur son ancien numéro habituel ou utilisez votre mot de passe familial.", "warning": "Une photo de profil se copie en quelques secondes."},
+        {"id": "ex-3", "title": "Conservez toutes les menaces", "instruction": "Capturez les messages, numéros et comptes demandés avant de bloquer.", "warning": "Prévenez vos proches si une application menace vos contacts."},
+        {"id": "ex-4", "title": "Désinstallez l'application et signalez", "instruction": "Supprimez les applications abusives, révoquez leurs autorisations et signalez aux autorités.", "warning": "N'installez jamais d'applications hors des boutiques officielles."}
+      ]
+    }
+  }
+}

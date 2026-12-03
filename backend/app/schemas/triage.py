@@ -28,3 +28,25 @@ class TriageClassifyResponse(BaseModel):
     needs_clarification: bool
     language: Literal["en", "rw", "fr"]
     matched_signals: list[str]
+
+
+class FlowStepOut(BaseModel):
+    id: str
+    title: str
+    instruction: str
+    warning: str
+
+
+class GuidedFlowOut(BaseModel):
+    category: str
+    language: Literal["en", "rw", "fr"]
+    urgency: str
+    title: str
+    summary: str
+    steps: list[FlowStepOut]
+    learn_links: list[str]
+
+
+class GuidedFlowListOut(BaseModel):
+    count: int
+    flows: list[GuidedFlowOut]
