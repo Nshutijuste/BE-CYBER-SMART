@@ -102,6 +102,7 @@ export default function TriageChecker() {
   const [result, setResult] = useState<TriageResponse | null>(null);
   const [flow, setFlow] = useState<GuidedFlow | null>(null);
   const [kbMatches, setKbMatches] = useState<KbMatch[]>([]);
+  const [streamedText, setStreamedText] = useState("");
   const [doneSteps, setDoneSteps] = useState<string[]>([]);
 
   const toggleStep = (id: string) => {
@@ -116,47 +117,63 @@ export default function TriageChecker() {
     }
     setLoading(true);
     setError(null);
+    setResult(null);
     setFlow(null);
     setKbMatches([]);
+    setStreamedText("");
     setDoneSteps([]);
     try {
-      const res = await fetch("/api/v1/triage/classify", {
+      const res = await fetch("/api/v1/triage/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: trimmed }),
       });
-      if (!res.ok) {
+      if (!res.ok || !res.body) {
         throw new Error(`Request failed (${res.status})`);
       }
-      const data: TriageResponse = await res.json();
-      setResult(data);
 
-      const requests: Promise<void>[] = [
-        fetch(
-          `/api/v1/triage/search?q=${encodeURIComponent(trimmed)}&lang=${data.language}&limit=3`,
-        )
-          .then(async (r) => {
-            if (r.ok) {
-              const body = await r.json();
-              setKbMatches(Array.isArray(body.results) ? body.results : []);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const blocks = buffer.split("\n\n");
+        buffer = blocks.pop() ?? "";
+
+        for (const block of blocks) {
+          if (!block.trim()) continue;
+          let eventName = "message";
+          let dataRaw = "{}";
+          for (const line of block.split("\n")) {
+            if (line.startsWith("event: ")) {
+              eventName = line.slice(7).trim();
+            } else if (line.startsWith("data: ")) {
+              dataRaw = line.slice(6).trim();
             }
-          })
-          .catch(() => {}),
-      ];
-
-      if (data.category !== "safe_or_general" && !data.needs_clarification) {
-        requests.push(
-          fetch(`/api/v1/triage/flows/${data.category}?lang=${data.language}`)
-            .then(async (r) => {
-              if (r.ok) {
-                setFlow(await r.json());
-              }
-            })
-            .catch(() => {}),
-        );
+          }
+          const payload = JSON.parse(dataRaw);
+          if (eventName === "meta") {
+            setResult({
+              category: payload.category,
+              confidence: payload.confidence,
+              needs_clarification: payload.needs_clarification,
+              threshold_used: payload.threshold_used,
+              language: payload.language,
+              matched_signals: payload.matched_signals ?? [],
+              fallback_message: payload.fallback_message ?? null,
+              clarifying_questions: payload.clarifying_questions ?? [],
+            });
+            setFlow(payload.flow ?? null);
+            setKbMatches(Array.isArray(payload.kb_matches) ? payload.kb_matches : []);
+          } else if (eventName === "token" && typeof payload.text === "string") {
+            setStreamedText((prev) => prev + payload.text);
+          }
+        }
       }
-
-      await Promise.all(requests);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not classify message.");
     } finally {
@@ -235,7 +252,7 @@ export default function TriageChecker() {
           </div>
 
           <p className="text-[16px] leading-relaxed text-slate-800 dark:text-slate-100">
-            {meta.advice}
+            {streamedText || meta.advice}
           </p>
 
           {result.needs_clarification && (

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
@@ -9,11 +10,13 @@ from app.schemas.triage import (
     GuidedFlowOut,
     KbMatchOut,
     KbSearchResponse,
+    TriageChatRequest,
     TriageClassifyRequest,
     TriageClassifyResponse,
 )
 from app.services.guided_flows import GuidedFlow, get_guided_flow, list_guided_flows
 from app.services.retrieval import KbRetriever
+from app.services.triage_chat import stream_triage_chat
 from app.services.triage_classifier import KeywordTriageClassifier
 
 router = APIRouter(prefix="/triage", tags=["triage"])
@@ -105,4 +108,26 @@ def search_kb(
             )
             for h in hits
         ],
+    )
+
+
+@router.post("/chat/stream")
+def chat_stream(
+    body: TriageChatRequest,
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """Stream incident triage metadata, grounded guidance tokens, and completion via SSE."""
+    return StreamingResponse(
+        stream_triage_chat(
+            db,
+            message=body.message,
+            language=body.language,
+            classifier=_classifier,
+            retriever=_retriever,
+        ),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
     )

@@ -72,3 +72,22 @@ class KbSearchResponse(BaseModel):
     below_threshold: bool
     fallback_message: str | None = None
     results: list[KbMatchOut]
+
+
+class ChatMessageIn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class TriageChatRequest(BaseModel):
+    message: str = Field(min_length=3, max_length=2000)
+    language: Literal["en", "rw", "fr"] | None = None
+    history: list[ChatMessageIn] = Field(default_factory=list, max_length=10)
+
+    @field_validator("message")
+    @classmethod
+    def strip_message(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Message must contain at least 3 non-space characters.")
+        return cleaned
