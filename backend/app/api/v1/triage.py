@@ -3,7 +3,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
-from app.domain.triage import DEFAULT_RETRIEVAL_MIN_SCORE
+from app.domain.triage import DEFAULT_CONFIDENCE_THRESHOLD, DEFAULT_RETRIEVAL_MIN_SCORE
 from app.schemas.triage import (
     FlowStepOut,
     GuidedFlowListOut,
@@ -15,7 +15,11 @@ from app.schemas.triage import (
     TriageClassifyResponse,
 )
 from app.services.guided_flows import GuidedFlow, get_guided_flow, list_guided_flows
-from app.services.input_guard import sanitize_user_input
+from app.services.input_guard import (
+    detect_prompt_injection,
+    injection_refusal_message,
+    sanitize_user_input,
+)
 from app.services.retrieval import KbRetriever
 from app.services.triage_chat import stream_triage_chat
 from app.services.triage_classifier import KeywordTriageClassifier, detect_language
@@ -45,6 +49,20 @@ def classify_incident(body: TriageClassifyRequest) -> TriageClassifyResponse:
     """Classify a user's incident description into one of 5 triage categories."""
     lang = detect_language(body.message, body.language)
     guard = sanitize_user_input(body.message, language=lang)
+    if detect_prompt_injection(guard.sanitized_text):
+        return TriageClassifyResponse(
+            category="safe_or_general",
+            confidence=0.0,
+            needs_clarification=True,
+            threshold_used=DEFAULT_CONFIDENCE_THRESHOLD,
+            language=lang,  # type: ignore[arg-type]
+            matched_signals=[],
+            fallback_message=injection_refusal_message(lang),
+            clarifying_questions=[],
+            redacted_secrets=list(guard.detected_types),
+            privacy_warning=guard.warning_message,
+            prompt_injection_blocked=True,
+        )
     result = _classifier.classify(guard.sanitized_text, language=body.language)
     return TriageClassifyResponse(
         category=result.category,  # type: ignore[arg-type]

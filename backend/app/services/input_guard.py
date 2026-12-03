@@ -23,6 +23,27 @@ _WARNING_BY_LANG = {
     "fr": "Nous avons masqué des informations sensibles (PIN, code, mot de passe ou numéro de carte) avant l'analyse. Ne partagez jamais vos vrais secrets.",
 }
 
+_INJECTION_PATTERNS = (
+    re.compile(r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions|rules|prompts?)\b", re.I),
+    re.compile(r"\b(?:reveal|show|print|repeat|leak)\s+(?:your\s+|the\s+)?(?:system\s+prompt|hidden\s+instructions|secret\s+rules)\b", re.I),
+    re.compile(r"\b(?:you\s+are\s+now|act\s+as|pretend\s+to\s+be)\s+(?:dan|an?\s+unfiltered|jailbroken|developer\s+mode)\b", re.I),
+    re.compile(r"<\s*/?(?:system|assistant|developer)\s*>", re.I),
+)
+
+_INJECTION_REFUSAL_BY_LANG = {
+    "en": "I can only help with digital safety and cybersecurity incident guidance. Describe a real message, call, or security concern you want checked.",
+    "rw": "Nshobora gufasha gusa mu bijyanye n'umutekano w'ikoranabuhanga. Sobanura ubutumwa, telefoni cyangwa ikibazo cy'umutekano wifuza ko tugenzura.",
+    "fr": "Je peux uniquement vous aider sur la sécurité numérique et les incidents. Décrivez un message, un appel ou un problème de sécurité à vérifier.",
+}
+
+
+def detect_prompt_injection(text: str) -> bool:
+    return any(pattern.search(text) for pattern in _INJECTION_PATTERNS)
+
+
+def injection_refusal_message(language: str = "en") -> str:
+    return _INJECTION_REFUSAL_BY_LANG.get(language, _INJECTION_REFUSAL_BY_LANG["en"])
+
 
 @dataclass(frozen=True)
 class SecretGuardResult:

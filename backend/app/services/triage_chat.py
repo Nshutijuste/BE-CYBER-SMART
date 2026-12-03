@@ -5,8 +5,13 @@ from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
 
+from app.domain.triage import DEFAULT_CONFIDENCE_THRESHOLD
 from app.services.guided_flows import get_guided_flow
-from app.services.input_guard import sanitize_user_input
+from app.services.input_guard import (
+    detect_prompt_injection,
+    injection_refusal_message,
+    sanitize_user_input,
+)
 from app.services.retrieval import KbRetriever
 from app.services.triage_classifier import KeywordTriageClassifier, detect_language
 
@@ -69,6 +74,31 @@ def stream_triage_chat(
     guard = sanitize_user_input(message, language=detected_lang)
     safe_message = guard.sanitized_text
 
+    if detect_prompt_injection(safe_message):
+        refusal = injection_refusal_message(detected_lang)
+        yield _sse_event(
+            "meta",
+            {
+                "category": "safe_or_general",
+                "confidence": 0.0,
+                "needs_clarification": True,
+                "threshold_used": DEFAULT_CONFIDENCE_THRESHOLD,
+                "language": detected_lang,
+                "matched_signals": [],
+                "fallback_message": refusal,
+                "clarifying_questions": [],
+                "redacted_secrets": list(guard.detected_types),
+                "privacy_warning": guard.warning_message,
+                "prompt_injection_blocked": True,
+                "flow": None,
+                "kb_matches": [],
+            },
+        )
+        for i, word in enumerate(refusal.split(" ")):
+            yield _sse_event("token", {"text": word if i == len(refusal.split(" ")) - 1 else word + " "})
+        yield _sse_event("done", {"status": "complete"})
+        return
+
     result = clf.classify(safe_message, language=language)
     kb_hits = ret.search(db, safe_message, language=result.language, limit=3)
 
@@ -112,6 +142,7 @@ def stream_triage_chat(
         "clarifying_questions": list(result.clarifying_questions),
         "redacted_secrets": list(guard.detected_types),
         "privacy_warning": guard.warning_message,
+        "prompt_injection_blocked": False,
         "flow": flow_payload,
         "kb_matches": [
             {

@@ -33,6 +33,7 @@ class TriageClassifyResponse(BaseModel):
     clarifying_questions: list[str] = []
     redacted_secrets: list[str] = []
     privacy_warning: str | None = None
+    prompt_injection_blocked: bool = False
 
 
 class FlowStepOut(BaseModel):
