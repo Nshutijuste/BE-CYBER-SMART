@@ -15,9 +15,10 @@ from app.schemas.triage import (
     TriageClassifyResponse,
 )
 from app.services.guided_flows import GuidedFlow, get_guided_flow, list_guided_flows
+from app.services.input_guard import sanitize_user_input
 from app.services.retrieval import KbRetriever
 from app.services.triage_chat import stream_triage_chat
-from app.services.triage_classifier import KeywordTriageClassifier
+from app.services.triage_classifier import KeywordTriageClassifier, detect_language
 
 router = APIRouter(prefix="/triage", tags=["triage"])
 _classifier = KeywordTriageClassifier()
@@ -42,7 +43,9 @@ def _to_flow_out(flow: GuidedFlow) -> GuidedFlowOut:
 @router.post("/classify", response_model=TriageClassifyResponse)
 def classify_incident(body: TriageClassifyRequest) -> TriageClassifyResponse:
     """Classify a user's incident description into one of 5 triage categories."""
-    result = _classifier.classify(body.message, language=body.language)
+    lang = detect_language(body.message, body.language)
+    guard = sanitize_user_input(body.message, language=lang)
+    result = _classifier.classify(guard.sanitized_text, language=body.language)
     return TriageClassifyResponse(
         category=result.category,  # type: ignore[arg-type]
         confidence=result.confidence,
@@ -52,6 +55,8 @@ def classify_incident(body: TriageClassifyRequest) -> TriageClassifyResponse:
         matched_signals=list(result.matched_signals),
         fallback_message=result.fallback_message,
         clarifying_questions=list(result.clarifying_questions),
+        redacted_secrets=list(guard.detected_types),
+        privacy_warning=guard.warning_message,
     )
 
 
@@ -88,7 +93,10 @@ def search_kb(
 ) -> KbSearchResponse:
     """Retrieve relevant bilingual knowledge-base chunks via vector similarity."""
     clean_lang = lang if lang in ("en", "rw", "fr") else "en"
-    hits = _retriever.search(db, q, language=clean_lang, limit=limit, min_score=min_score)
+    guard = sanitize_user_input(q, language=clean_lang)
+    hits = _retriever.search(
+        db, guard.sanitized_text, language=clean_lang, limit=limit, min_score=min_score
+    )
     below_threshold = len(hits) == 0
     return KbSearchResponse(
         query=q,

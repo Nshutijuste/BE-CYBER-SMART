@@ -31,6 +31,8 @@ class TriageClassifyResponse(BaseModel):
     matched_signals: list[str]
     fallback_message: str | None = None
     clarifying_questions: list[str] = []
+    redacted_secrets: list[str] = []
+    privacy_warning: str | None = None
 
 
 class FlowStepOut(BaseModel):

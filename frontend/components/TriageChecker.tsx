@@ -19,7 +19,12 @@ interface TriageResponse {
   matched_signals: string[];
   fallback_message: string | null;
   clarifying_questions: string[];
+  redacted_secrets?: string[];
+  privacy_warning?: string | null;
 }
+
+const CLIENT_SECRET_HINT =
+  /(?:\b(?:\d[ -]*?){13,19}\b|\b(?:pin|otp|password|passcode)\s*(?:is|ni|est|:|=)?\s*\S{4,})/i;
 
 interface FlowStep {
   id: string;
@@ -166,6 +171,8 @@ export default function TriageChecker() {
               matched_signals: payload.matched_signals ?? [],
               fallback_message: payload.fallback_message ?? null,
               clarifying_questions: payload.clarifying_questions ?? [],
+              redacted_secrets: payload.redacted_secrets ?? [],
+              privacy_warning: payload.privacy_warning ?? null,
             });
             setFlow(payload.flow ?? null);
             setKbMatches(Array.isArray(payload.kb_matches) ? payload.kb_matches : []);
@@ -223,6 +230,12 @@ export default function TriageChecker() {
           ))}
         </div>
 
+        {CLIENT_SECRET_HINT.test(message) && (
+          <p className="rounded-[3px] border border-amber-400/60 bg-amber-50 px-3.5 py-2 text-[13px] font-semibold text-amber-900 dark:border-amber-400/35 dark:bg-amber-400/10 dark:text-amber-200">
+            Reminder: do not enter your real PIN, OTP code, password, or bank card number. We will redact it automatically if submitted.
+          </p>
+        )}
+
         {error && (
           <p className="rounded-[3px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
             {error}
@@ -250,6 +263,12 @@ export default function TriageChecker() {
               Confidence: {Math.round(result.confidence * 100)}% · {result.language.toUpperCase()}
             </span>
           </div>
+
+          {result.privacy_warning && (
+            <div className="rounded-[3px] border border-rose-400/50 bg-rose-50 px-4 py-2.5 text-[14px] font-semibold text-rose-900 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
+              {result.privacy_warning}
+            </div>
+          )}
 
           <p className="text-[16px] leading-relaxed text-slate-800 dark:text-slate-100">
             {streamedText || meta.advice}

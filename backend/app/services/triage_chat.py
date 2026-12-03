@@ -6,8 +6,9 @@ from collections.abc import Iterator
 from sqlalchemy.orm import Session
 
 from app.services.guided_flows import get_guided_flow
+from app.services.input_guard import sanitize_user_input
 from app.services.retrieval import KbRetriever
-from app.services.triage_classifier import KeywordTriageClassifier
+from app.services.triage_classifier import KeywordTriageClassifier, detect_language
 
 
 def _sse_event(event: str, payload: dict) -> str:
@@ -64,8 +65,12 @@ def stream_triage_chat(
     clf = classifier or KeywordTriageClassifier()
     ret = retriever or KbRetriever()
 
-    result = clf.classify(message, language=language)
-    kb_hits = ret.search(db, message, language=result.language, limit=3)
+    detected_lang = detect_language(message, language)
+    guard = sanitize_user_input(message, language=detected_lang)
+    safe_message = guard.sanitized_text
+
+    result = clf.classify(safe_message, language=language)
+    kb_hits = ret.search(db, safe_message, language=result.language, limit=3)
 
     flow_payload = None
     step_titles: list[str] = []
@@ -105,6 +110,8 @@ def stream_triage_chat(
         "matched_signals": list(result.matched_signals),
         "fallback_message": result.fallback_message,
         "clarifying_questions": list(result.clarifying_questions),
+        "redacted_secrets": list(guard.detected_types),
+        "privacy_warning": guard.warning_message,
         "flow": flow_payload,
         "kb_matches": [
             {
