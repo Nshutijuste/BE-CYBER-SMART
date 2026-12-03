@@ -96,32 +96,16 @@
   }
 }
 
-/* Sleek, unobtrusive scrollbar */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 65, 129, 0.28) transparent;
+/* Hide scrollbar while keeping scroll functional */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-html.dark {
-  scrollbar-color: rgba(178, 205, 227, 0.25) transparent;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 65, 129, 0.28);
-  border-radius: 9999px;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(178, 205, 227, 0.25);
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 /* ---------- Liquid glass blob ---------- */
@@ -200,7 +184,7 @@ html.dark {
   }
 
   .animate-dial-spin {
-    animation: turn 90s linear infinite;
+    animation: turn 45s linear infinite;
   }
 }
 

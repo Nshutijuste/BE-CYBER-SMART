@@ -21,7 +21,7 @@ export default function LearnHero({
       {/* Centered monumental radial-tick dial inspired by Abron Studio */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] sm:h-[560px] sm:w-[560px] opacity-45 dark:opacity-35"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[420px] sm:h-[560px] sm:w-[560px] opacity-80 dark:opacity-75"
       >
         <svg viewBox="0 0 240 240" className="h-full w-full animate-dial-spin">
           <circle
@@ -30,10 +30,10 @@ export default function LearnHero({
             r="108"
             fill="none"
             stroke="currentColor"
-            strokeWidth="0.4"
-            className="text-[#004181]/20 dark:text-[#b2cde3]/20"
+            strokeWidth="0.7"
+            className="text-[#004181]/35 dark:text-[#b2cde3]/35"
           />
-          <g stroke="currentColor" className="text-[#004181]/35 dark:text-[#b2cde3]/40">
+          <g stroke="currentColor" className="text-[#004181]/60 dark:text-[#b2cde3]/65">
             {TICKS.map((deg) => (
               <line
                 key={deg}
@@ -41,24 +41,24 @@ export default function LearnHero({
                 y1="12"
                 x2="120"
                 y2={deg % 30 === 0 ? "26" : deg % 15 === 0 ? "21" : "17"}
-                strokeWidth={deg % 30 === 0 ? "1.1" : "0.6"}
+                strokeWidth={deg % 30 === 0 ? "1.3" : "0.8"}
                 transform={`rotate(${deg} 120 120)`}
               />
             ))}
           </g>
-          <g fill="currentColor" className="text-[#004181]/50 dark:text-[#b2cde3]/55">
+          <g fill="currentColor" className="text-[#004181]/75 dark:text-[#b2cde3]/80">
             {DOTS.map((deg) => (
               <circle
                 key={deg}
                 cx="120"
                 cy="36"
-                r="0.95"
+                r="1.15"
                 transform={`rotate(${deg} 120 120)`}
               />
             ))}
           </g>
         </svg>
-        <div className="absolute inset-16 rounded-full bg-gradient-to-b from-white/75 via-white/40 to-transparent blur-2xl dark:from-[#002966]/45 dark:via-[#001433]/20 dark:to-transparent" />
+        <div className="absolute inset-24 rounded-full bg-gradient-to-b from-white/50 via-white/25 to-transparent blur-2xl dark:from-[#002966]/35 dark:via-[#001433]/15 dark:to-transparent" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-3xl space-y-6">
