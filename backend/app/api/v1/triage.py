@@ -13,7 +13,10 @@ from app.schemas.triage import (
     TriageChatRequest,
     TriageClassifyRequest,
     TriageClassifyResponse,
+    VerifiedContactOut,
+    VerifiedContactsResponse,
 )
+from app.services.emergency_contacts import list_emergency_contacts
 from app.services.guided_flows import GuidedFlow, get_guided_flow, list_guided_flows
 from app.services.input_guard import (
     detect_prompt_injection,
@@ -156,4 +159,30 @@ def chat_stream(
             "Cache-Control": "no-cache",
             "X-Accel-Buffering": "no",
         },
+    )
+
+
+@router.get("/contacts", response_model=VerifiedContactsResponse)
+def get_verified_contacts(
+    category: str | None = Query(default=None),
+    lang: str = Query(default="en"),
+) -> VerifiedContactsResponse:
+    """Return verified official emergency and telco support contacts."""
+    clean_lang = lang if lang in ("en", "rw", "fr") else "en"
+    contacts = list_emergency_contacts(category=category, language=clean_lang)
+    return VerifiedContactsResponse(
+        language=clean_lang,  # type: ignore[arg-type]
+        count=len(contacts),
+        contacts=[
+            VerifiedContactOut(
+                id=c.id,
+                name=c.name,
+                phone=c.phone,
+                tel_href=c.tel_href,
+                official_url=c.official_url,
+                role=c.role,
+                when_to_call=c.when_to_call,
+            )
+            for c in contacts
+        ],
     )

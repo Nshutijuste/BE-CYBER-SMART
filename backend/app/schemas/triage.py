@@ -94,3 +94,19 @@ class TriageChatRequest(BaseModel):
         if len(cleaned) < 3:
             raise ValueError("Message must contain at least 3 non-space characters.")
         return cleaned
+
+
+class VerifiedContactOut(BaseModel):
+    id: str
+    name: str
+    phone: str
+    tel_href: str
+    official_url: str
+    role: str
+    when_to_call: str
+
+
+class VerifiedContactsResponse(BaseModel):
+    language: Literal["en", "rw", "fr"]
+    count: int
+    contacts: list[VerifiedContactOut]

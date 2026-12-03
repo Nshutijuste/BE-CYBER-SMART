@@ -53,6 +53,16 @@ interface KbMatch {
   href: string;
 }
 
+interface EmergencyContact {
+  id: string;
+  name: string;
+  phone: string;
+  tel_href: string;
+  official_url: string;
+  role: string;
+  when_to_call: string;
+}
+
 const CATEGORY_META: Record<
   TriageCategory,
   { label: string; tone: string; nextHref: string; nextLabel: string; advice: string }
@@ -107,6 +117,7 @@ export default function TriageChecker() {
   const [result, setResult] = useState<TriageResponse | null>(null);
   const [flow, setFlow] = useState<GuidedFlow | null>(null);
   const [kbMatches, setKbMatches] = useState<KbMatch[]>([]);
+  const [contacts, setContacts] = useState<EmergencyContact[]>([]);
   const [streamedText, setStreamedText] = useState("");
   const [doneSteps, setDoneSteps] = useState<string[]>([]);
 
@@ -125,6 +136,7 @@ export default function TriageChecker() {
     setResult(null);
     setFlow(null);
     setKbMatches([]);
+    setContacts([]);
     setStreamedText("");
     setDoneSteps([]);
     try {
@@ -176,6 +188,9 @@ export default function TriageChecker() {
             });
             setFlow(payload.flow ?? null);
             setKbMatches(Array.isArray(payload.kb_matches) ? payload.kb_matches : []);
+            setContacts(
+              Array.isArray(payload.emergency_contacts) ? payload.emergency_contacts : [],
+            );
           } else if (eventName === "token" && typeof payload.text === "string") {
             setStreamedText((prev) => prev + payload.text);
           }
@@ -392,6 +407,40 @@ export default function TriageChecker() {
                       {match.snippet}
                     </p>
                   </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {contacts.length > 0 && (
+            <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-white/10">
+              <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                Verified Emergency &amp; Support Contacts
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {contacts.map((c) => (
+                  <div
+                    key={c.id}
+                    className="rounded-[3px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03] space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[14px] text-slate-900 dark:text-white">
+                        {c.name}
+                      </span>
+                      <a
+                        href={c.tel_href}
+                        className="rounded-[3px] bg-[#004181] px-2.5 py-0.5 font-mono text-[12px] font-bold text-white hover:bg-[#003466] dark:bg-[#b2cde3] dark:text-[#001433]"
+                      >
+                        {c.phone}
+                      </a>
+                    </div>
+                    <p className="text-[12px] font-semibold text-[#004181] dark:text-[#b2cde3]">
+                      {c.role}
+                    </p>
+                    <p className="text-[12px] text-slate-600 dark:text-slate-300">
+                      {c.when_to_call}
+                    </p>
+                  </div>
                 ))}
               </div>
             </div>

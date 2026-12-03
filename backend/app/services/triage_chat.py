@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from sqlalchemy.orm import Session
 
 from app.domain.triage import DEFAULT_CONFIDENCE_THRESHOLD
+from app.services.emergency_contacts import list_emergency_contacts
 from app.services.guided_flows import get_guided_flow
 from app.services.input_guard import (
     detect_prompt_injection,
@@ -92,6 +93,7 @@ def stream_triage_chat(
                 "prompt_injection_blocked": True,
                 "flow": None,
                 "kb_matches": [],
+                "emergency_contacts": [],
             },
         )
         for i, word in enumerate(refusal.split(" ")):
@@ -131,6 +133,11 @@ def stream_triage_chat(
                 "learn_links": list(flow.learn_links),
             }
 
+    contacts = list_emergency_contacts(
+        category=None if result.needs_clarification else result.category,
+        language=result.language,
+    )
+
     meta_payload = {
         "category": result.category,
         "confidence": result.confidence,
@@ -155,6 +162,18 @@ def stream_triage_chat(
                 "href": h.href,
             }
             for h in kb_hits
+        ],
+        "emergency_contacts": [
+            {
+                "id": c.id,
+                "name": c.name,
+                "phone": c.phone,
+                "tel_href": c.tel_href,
+                "official_url": c.official_url,
+                "role": c.role,
+                "when_to_call": c.when_to_call,
+            }
+            for c in contacts
         ],
     }
     yield _sse_event("meta", meta_payload)

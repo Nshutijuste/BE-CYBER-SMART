@@ -1,0 +1,57 @@
+[
+  {
+    "id": "rib-cybercrime",
+    "name": "Rwanda Investigation Bureau (RIB)",
+    "phone": "166",
+    "tel_href": "tel:166",
+    "official_url": "https://www.rib.gov.rw",
+    "categories": ["mobile_money_scam", "account_hijack", "phishing_link", "extortion_or_impersonation", "safe_or_general"],
+    "en": {"role": "Cybercrime & fraud reporting (toll-free)", "when_to_call": "Report mobile money fraud, hacked accounts, blackmail, or online scams."},
+    "rw": {"role": "Gutanga amakuru ku byaha by'ikoranabuhanga (ku buntu)", "when_to_call": "Menyesha ubutekamanyi bwa MoMo, konti zibwe cyangwa iterabwoba ryo kuri internet."},
+    "fr": {"role": "Signalement de cybercriminalité et fraude (gratuit)", "when_to_call": "Signalez les arnaques mobile money, comptes piratés ou chantages en ligne."}
+  },
+  {
+    "id": "ncsa-rwcert",
+    "name": "NCSA / Rw-CERT",
+    "phone": "9009",
+    "tel_href": "tel:9009",
+    "official_url": "https://cert.gov.rw",
+    "categories": ["account_hijack", "phishing_link", "extortion_or_impersonation", "safe_or_general"],
+    "en": {"role": "National cybersecurity incident response", "when_to_call": "Report technical cyber incidents, malware, phishing domains, or institutional attacks (also 0781813310)."},
+    "rw": {"role": "Ikigo gishinzwe ubutabazi bw'umutekano w'ikoranabuhanga", "when_to_call": "Menyesha ibitero by'ikoranabuhanga, virusi cyangwa imbuga z'ubushukanyi (cyangwa 0781813310)."},
+    "fr": {"role": "Réponse nationale aux incidents cyber (Rw-CERT)", "when_to_call": "Signalez les incidents techniques, malwares ou sites de phishing (ou 0781813310)."}
+  },
+  {
+    "id": "mtn-rwanda",
+    "name": "MTN Rwanda / MoMo Support",
+    "phone": "100",
+    "tel_href": "tel:100",
+    "official_url": "https://www.mtn.co.rw",
+    "categories": ["mobile_money_scam", "account_hijack"],
+    "en": {"role": "Official customer & MoMo helpline (toll-free from MTN)", "when_to_call": "Call immediately to block a swapped SIM or flag a fraudulent MoMo transaction."},
+    "rw": {"role": "Ubufasha bwa MTN & MoMo (ku buntu kuri MTN)", "when_to_call": "Hamagara ako kanya uhagarike SIM yibwe cyangwa umenyeshe ubutekamanyi bwa MoMo."},
+    "fr": {"role": "Assistance MTN & MoMo (gratuit depuis MTN)", "when_to_call": "Appelez immédiatement pour bloquer une SIM ou signaler une fraude MoMo."}
+  },
+  {
+    "id": "airtel-rwanda",
+    "name": "Airtel Rwanda / Airtel Money",
+    "phone": "100",
+    "tel_href": "tel:100",
+    "official_url": "https://www.airtel.co.rw",
+    "categories": ["mobile_money_scam", "account_hijack"],
+    "en": {"role": "Official customer & Airtel Money helpline (from other networks: +250 731 100 100)", "when_to_call": "Call immediately to suspend a compromised SIM or report Airtel Money fraud."},
+    "rw": {"role": "Ubufasha bwa Airtel & Airtel Money (ku yindi mirongo: +250 731 100 100)", "when_to_call": "Hamagara ako kanya uhagarike SIM cyangwa umenyeshe ubutekamanyi bwa Airtel Money."},
+    "fr": {"role": "Assistance Airtel Money (autres réseaux : +250 731 100 100)", "when_to_call": "Appelez immédiatement pour suspendre une SIM ou signaler une fraude Airtel Money."}
+  },
+  {
+    "id": "rnp-emergency",
+    "name": "Rwanda National Police (RNP)",
+    "phone": "112",
+    "tel_href": "tel:112",
+    "official_url": "https://police.gov.rw",
+    "categories": ["extortion_or_impersonation", "safe_or_general"],
+    "en": {"role": "National emergency hotline (toll-free)", "when_to_call": "Call if an online threat involves immediate physical danger or in-person extortion."},
+    "rw": {"role": "Umurongo w'ubutabazi bwihuse wa Polisi (ku buntu)", "when_to_call": "Hamagara igihe iterabwoba ryo kuri internet rijyana n'ibyago by'umutekano wawe bwite."},
+    "fr": {"role": "Urgence Police Nationale (gratuit)", "when_to_call": "Appelez en cas de danger physique immédiat lié à une menace ou extorsion."}
+  }
+]
