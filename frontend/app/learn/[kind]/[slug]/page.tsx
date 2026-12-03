@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import SafeMarkdown from "@/components/SafeMarkdown";
+import { getDictionary } from "@/i18n/server";
+import { type Audience, fetchLearnDetail, isLearnKind } from "@/lib/learn";
+
+export default async function LearnDetailPage({
+  params,
+}: {
+  params: Promise<{ kind: string; slug: string }>;
+}) {
+  const { kind, slug } = await params;
+  if (!isLearnKind(kind)) {
+    notFound();
+  }
+
+  const { locale, t } = await getDictionary();
+  const detail = await fetchLearnDetail(kind, slug, { lang: locale });
+  if (!detail) {
+    notFound();
+  }
+
+  const kindLabel = t.learn.kinds[kind];
+  const backToKindLabel = t.learn.backToKind.replace("{kind}", kindLabel);
+  const formattedDate = detail.published_at
+    ? new Date(detail.published_at).toLocaleDateString(locale, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : null;
+
+  return (
+    <>
+      <Header />
+      <main className="min-h-screen bg-[#d8e1eb] text-slate-900 dark:bg-[#001433] dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
+        <article className="mx-auto max-w-3xl space-y-6">
+          <div className="flex flex-wrap items-center gap-3 text-[14px] font-semibold">
+            <Link
+              href={`/learn/${kind}`}
+              className="text-[#004181] hover:underline dark:text-[#b2cde3]"
+            >
+              ← {backToKindLabel}
+            </Link>
+            <span className="text-slate-400">·</span>
+            <Link
+              href="/learn"
+              className="text-slate-600 hover:underline dark:text-slate-300"
+            >
+              {t.learn.backToAll}
+            </Link>
+          </div>
+
+          <div className="rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-10 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-6">
+            <header className="space-y-4 border-b border-slate-200 pb-6 dark:border-white/10">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-[3px] bg-[#1e344f]/10 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-[#1e344f] dark:bg-[#b2cde3]/15 dark:text-[#b2cde3]">
+                  {detail.topic}
+                </span>
+                {detail.audiences.map((aud) => (
+                  <span
+                    key={aud}
+                    className="rounded-[3px] bg-slate-100 px-2.5 py-0.5 text-[12px] font-medium text-slate-600 dark:bg-white/5 dark:text-slate-300"
+                  >
+                    {t.learn.audiences[aud as Audience] ?? aud}
+                  </span>
+                ))}
+                {formattedDate && (
+                  <span className="ml-auto text-[12px] text-slate-500 dark:text-slate-400">
+                    {t.learn.publishedOn.replace("{date}", formattedDate)}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight text-slate-900 dark:text-white">
+                {detail.title}
+              </h1>
+              <p className="text-[17px] leading-relaxed text-slate-600 dark:text-slate-300">
+                {detail.summary}
+              </p>
+
+              {detail.fallback && (
+                <div className="rounded-[3px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+                  {t.learn.fallbackNote}
+                </div>
+              )}
+            </header>
+
+            <SafeMarkdown content={detail.body} />
+          </div>
+        </article>
+      </main>
+      <Footer />
+    </>
+  );
+}

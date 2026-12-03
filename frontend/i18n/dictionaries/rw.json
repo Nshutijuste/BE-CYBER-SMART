@@ -5,6 +5,7 @@
   "skip": "Simbuka ujye ku biri mu rupapuro",
     "header": { "changeLanguage": "Hindura ururimi" },
   "nav": {
+    "learn": "Iga",
     "what": "Icyo wakora",
     "how": "Uko bikora",
     "rule": "Ubwirinzi",
@@ -110,5 +111,31 @@
     "on": "Yemejwe",
     "off": "Ntiyemejwe",
     "logOut": "Sohoka"
+  },
+  "learn": {
+    "title": "Isomero ry'umutekano",
+    "subtitle": "Amasomo magufi, ingero z'uburiganya, inyoborabikorwa n'intambwe zo kurinda umuryango wawe.",
+    "allKinds": "Byose",
+    "allAudiences": "Abantu bose",
+    "fallbackNote": "Ntabwo biraboneka mu rurimi rwawe — birimo kwerekanwa mu Cyongereza.",
+    "fallbackBadge": "Icyongereza",
+    "empty": "Nta nyigisho zirashyirwa ahagaragara hano.",
+    "backToAll": "Subira mu isomero",
+    "backToKind": "Subira kuri: {kind}",
+    "readMore": "Soma",
+    "publishedOn": "Byasohotse ku wa {date}",
+    "kinds": {
+      "lessons": "Amasomo",
+      "scams": "Uburiganya",
+      "guides": "Inyoborabikorwa",
+      "checklists": "Urutonde rw'ubwirinzi"
+    },
+    "audiences": {
+      "general": "Rusange",
+      "elderly": "Abakuze",
+      "youth": "Urubyiruko",
+      "parents": "Ababyeyi",
+      "institutions": "Ibigo"
+    }
   }
 }

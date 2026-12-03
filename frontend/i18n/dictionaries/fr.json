@@ -5,6 +5,7 @@
   "skip": "Aller au contenu",
     "header": { "changeLanguage": "Changer de langue" },  
   "nav": {
+    "learn": "Centre d'apprentissage",
     "what": "Services",
     "how": "Comment ça marche",
     "rule": "Sécurité",
@@ -110,5 +111,31 @@
     "on": "Vérifiée",
     "off": "Non vérifiée",
     "logOut": "Se déconnecter"
+  },
+  "learn": {
+    "title": "Centre d'apprentissage",
+    "subtitle": "Des leçons pratiques, de vrais scénarios d'arnaques, des guides et des listes pour vous protéger.",
+    "allKinds": "Tout",
+    "allAudiences": "Pour tous",
+    "fallbackNote": "Pas encore disponible dans votre langue — affichage en anglais.",
+    "fallbackBadge": "Anglais",
+    "empty": "Aucun contenu publié ici pour le moment.",
+    "backToAll": "Retour au centre d'apprentissage",
+    "backToKind": "Retour à : {kind}",
+    "readMore": "Lire",
+    "publishedOn": "Publié le {date}",
+    "kinds": {
+      "lessons": "Leçons",
+      "scams": "Arnaques",
+      "guides": "Guides",
+      "checklists": "Listes de contrôle"
+    },
+    "audiences": {
+      "general": "Grand public",
+      "elderly": "Aînés",
+      "youth": "Jeunes",
+      "parents": "Parents",
+      "institutions": "Institutions"
+    }
   }
 }

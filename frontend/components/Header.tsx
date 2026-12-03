@@ -9,6 +9,7 @@ import Link from "next/link";
 export default async function Header() {
   const { locale, t } = await getDictionary();
   const links = [
+    { href: "/learn", label: t.nav.learn },
     { href: "/#what", label: t.nav.what },
     { href: "/#how", label: t.nav.how },
     { href: "/#rule", label: t.nav.rule },

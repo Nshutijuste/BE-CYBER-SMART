@@ -5,6 +5,7 @@
   "skip": "Skip to content",
     "header": { "changeLanguage": "Change language" },
   "nav": {
+    "learn": "Learn Hub",
     "what": "What you can do",
     "how": "How it works",
     "rule": "Stay safe",
@@ -110,5 +111,31 @@
     "on": "Verified",
     "off": "Not verified",
     "logOut": "Log out"
+  },
+  "learn": {
+    "title": "Learn Hub",
+    "subtitle": "Practical lessons, real scam patterns, guides and checklists to keep you and your family safe.",
+    "allKinds": "All",
+    "allAudiences": "Everyone",
+    "fallbackNote": "Not yet available in your language — showing English.",
+    "fallbackBadge": "English",
+    "empty": "No published items here yet.",
+    "backToAll": "Back to Learn Hub",
+    "backToKind": "Back to {kind}",
+    "readMore": "Read",
+    "publishedOn": "Published {date}",
+    "kinds": {
+      "lessons": "Lessons",
+      "scams": "Scam library",
+      "guides": "Guides",
+      "checklists": "Checklists"
+    },
+    "audiences": {
+      "general": "General",
+      "elderly": "Elderly",
+      "youth": "Youth",
+      "parents": "Parents",
+      "institutions": "Institutions"
+    }
   }
 }
