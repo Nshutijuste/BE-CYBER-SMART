@@ -1,0 +1,30 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+
+class TriageClassifyRequest(BaseModel):
+    message: str = Field(min_length=3, max_length=2000)
+    language: Literal["en", "rw", "fr"] | None = None
+
+    @field_validator("message")
+    @classmethod
+    def strip_message(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Message must contain at least 3 non-space characters.")
+        return cleaned
+
+
+class TriageClassifyResponse(BaseModel):
+    category: Literal[
+        "mobile_money_scam",
+        "account_hijack",
+        "phishing_link",
+        "extortion_or_impersonation",
+        "safe_or_general",
+    ]
+    confidence: float
+    needs_clarification: bool
+    language: Literal["en", "rw", "fr"]
+    matched_signals: list[str]

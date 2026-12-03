@@ -1,0 +1,205 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+type TriageCategory =
+  | "mobile_money_scam"
+  | "account_hijack"
+  | "phishing_link"
+  | "extortion_or_impersonation"
+  | "safe_or_general";
+
+interface TriageResponse {
+  category: TriageCategory;
+  confidence: number;
+  needs_clarification: boolean;
+  language: "en" | "rw" | "fr";
+  matched_signals: string[];
+}
+
+const CATEGORY_META: Record<
+  TriageCategory,
+  { label: string; tone: string; nextHref: string; nextLabel: string; advice: string }
+> = {
+  mobile_money_scam: {
+    label: "Mobile Money Scam",
+    tone: "border-rose-500/40 bg-rose-50 text-rose-900 dark:border-rose-400/35 dark:bg-rose-500/10 dark:text-rose-200",
+    nextHref: "/learn/checklists/before-you-pay-or-share-checklist",
+    nextLabel: "Open payment safety checklist →",
+    advice: "Do not enter your PIN, do not pay any fee, and verify your real balance via official USSD.",
+  },
+  account_hijack: {
+    label: "Account Hijack / SIM Swap",
+    tone: "border-amber-500/40 bg-amber-50 text-amber-900 dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-200",
+    nextHref: "/learn/scams/sim-swap-sudden-no-service",
+    nextLabel: "Read SIM swap & hijack guide →",
+    advice: "Contact your telco or bank immediately from another phone and change your passwords.",
+  },
+  phishing_link: {
+    label: "Phishing / Fake Link",
+    tone: "border-orange-500/40 bg-orange-50 text-orange-900 dark:border-orange-400/35 dark:bg-orange-500/10 dark:text-orange-200",
+    nextHref: "/learn/scams/account-suspended-urgent-link",
+    nextLabel: "Read phishing link guide →",
+    advice: "Do not tap the link or enter your card, ID, or password. Delete the message.",
+  },
+  extortion_or_impersonation: {
+    label: "Extortion or Impersonation",
+    tone: "border-purple-500/40 bg-purple-50 text-purple-900 dark:border-purple-400/35 dark:bg-purple-500/10 dark:text-purple-200",
+    nextHref: "/learn/scams/impersonating-relative-new-number",
+    nextLabel: "Read impersonation guide →",
+    advice: "Stop replying, do not pay blackmail or urgent requests, and verify via a known phone number.",
+  },
+  safe_or_general: {
+    label: "General Safety Question",
+    tone: "border-[#004181]/30 bg-[#004181]/5 text-[#004181] dark:border-[#b2cde3]/30 dark:bg-[#b2cde3]/10 dark:text-[#b2cde3]",
+    nextHref: "/learn/checklists/daily-digital-identity-checklist",
+    nextLabel: "Open daily digital identity checklist →",
+    advice: "Explore the Learn Hub checklists and lessons to strengthen your daily security habits.",
+  },
+};
+
+const SAMPLES = [
+  "Someone sent me 50,000 RWF by mistake on MoMo and asked me to refund it.",
+  "WhatsApp yanjye yasohotsemo nyuma yo gutanga kode y'imibare 6.",
+  "Got an SMS saying my bank account is suspended, verify my card on a link.",
+];
+
+export default function TriageChecker() {
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<TriageResponse | null>(null);
+
+  const runCheck = async (input: string) => {
+    const trimmed = input.trim();
+    if (trimmed.length < 3) {
+      setError("Please describe what happened (at least 3 characters).");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/v1/triage/classify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: trimmed }),
+      });
+      if (!res.ok) {
+        throw new Error(`Request failed (${res.status})`);
+      }
+      const data: TriageResponse = await res.json();
+      setResult(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not classify message.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const meta = result ? CATEGORY_META[result.category] : null;
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void runCheck(message);
+        }}
+        className="rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#001d47]/85 space-y-5"
+      >
+        <label
+          htmlFor="triage-message"
+          className="block font-display text-lg font-bold text-slate-900 dark:text-white"
+        >
+          Describe the message, call, or alert you received
+        </label>
+        <textarea
+          id="triage-message"
+          rows={4}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Example: Someone called saying they work for MTN and asked for my 6-digit code..."
+          className="w-full rounded-[3px] border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-[#004181] focus:outline-none dark:border-white/15 dark:bg-[#001433] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#b2cde3]"
+        />
+
+        <div className="flex flex-wrap gap-2">
+          {SAMPLES.map((sample) => (
+            <button
+              key={sample}
+              type="button"
+              onClick={() => {
+                setMessage(sample);
+                void runCheck(sample);
+              }}
+              className="rounded-[3px] border border-slate-300/80 bg-slate-50 px-3 py-1.5 text-left text-[12px] font-medium text-slate-700 hover:border-[#004181]/40 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 transition-colors"
+            >
+              {sample}
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <p className="rounded-[3px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
+            {error}
+          </p>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={loading}
+            className="rounded-[3px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433] dark:hover:bg-white transition-colors"
+          >
+            {loading ? "Checking..." : "Check incident"}
+          </button>
+        </div>
+      </form>
+
+      {result && meta && (
+        <div className="motion-safe:animate-rise rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/85 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className={`rounded-[3px] border px-3 py-1 text-[13px] font-bold ${meta.tone}`}>
+              {meta.label}
+            </span>
+            <span className="font-mono text-[13px] font-semibold text-slate-600 dark:text-slate-300">
+              Confidence: {Math.round(result.confidence * 100)}% · {result.language.toUpperCase()}
+            </span>
+          </div>
+
+          <p className="text-[16px] leading-relaxed text-slate-800 dark:text-slate-100">
+            {meta.advice}
+          </p>
+
+          {result.needs_clarification && (
+            <div className="rounded-[3px] border border-amber-400/50 bg-amber-50 px-4 py-2.5 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+              Not 100% sure yet — add a few more details (who contacted you, what they asked for, or any link).
+            </div>
+          )}
+
+          {result.matched_signals.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {result.matched_signals.map((sig) => (
+                <span
+                  key={sig}
+                  className="rounded-[3px] bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                >
+                  {sig}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-slate-200 dark:border-white/10">
+            <Link
+              href={meta.nextHref}
+              className="inline-flex items-center font-bold text-[#004181] hover:underline dark:text-[#b2cde3]"
+            >
+              {meta.nextLabel}
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
