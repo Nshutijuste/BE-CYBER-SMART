@@ -17,6 +17,10 @@ interface DetectTextResult {
   language: "en" | "rw" | "fr";
   summary: string;
   signals: Signal[];
+  ai_risk_score?: number;
+  ai_risk_level?: "low" | "medium" | "high";
+  ai_indicators?: Signal[];
+  ai_disclaimer?: string;
   redacted_secrets: string[];
   privacy_warning: string | null;
 }
@@ -190,6 +194,36 @@ export default function ScamTextAnalyzer() {
               </div>
             </div>
           )}
+
+          <div className="rounded-[3px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03] space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                AI-Scam Risk Indicators · {result.ai_risk_score ?? 0}/100 ({result.ai_risk_level ?? "low"})
+              </span>
+              <span className="rounded-[3px] bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                Risk signal · Never proof
+              </span>
+            </div>
+            {result.ai_disclaimer && (
+              <p className="text-[12px] text-slate-600 dark:text-slate-300">{result.ai_disclaimer}</p>
+            )}
+            {result.ai_indicators && result.ai_indicators.length > 0 && (
+              <div className="space-y-1.5 pt-1">
+                {result.ai_indicators.map((ind) => (
+                  <div
+                    key={ind.id}
+                    className="rounded-[3px] border border-slate-200 bg-white px-3 py-2 text-xs dark:border-white/10 dark:bg-[#051a3f]"
+                  >
+                    <div className="flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-white">
+                      <span>{ind.label}</span>
+                      <span className="font-mono text-[#004181] dark:text-[#b2cde3]">+{ind.weight}</span>
+                    </div>
+                    <p className="mt-0.5 text-slate-600 dark:text-slate-300">{ind.explanation}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           <div className="flex flex-wrap gap-4 pt-2 border-t border-slate-200 dark:border-white/10 text-[14px] font-bold">
             <Link href="/triage" className="text-[#004181] hover:underline dark:text-[#b2cde3]">

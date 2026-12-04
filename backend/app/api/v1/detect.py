@@ -43,6 +43,10 @@ def detect_scam_text(body: DetectTextRequest) -> DetectTextResponse:
         language=res.language,  # type: ignore[arg-type]
         summary=res.summary,
         signals=_to_signal_out(res.signals),
+        ai_risk_score=res.ai_risk_score,
+        ai_risk_level=res.ai_risk_level,  # type: ignore[arg-type]
+        ai_indicators=_to_signal_out(res.ai_indicators),
+        ai_disclaimer=res.ai_disclaimer,
         redacted_secrets=list(guard.detected_types),
         privacy_warning=guard.warning_message,
     )

@@ -30,6 +30,10 @@ class DetectTextResponse(BaseModel):
     language: Literal["en", "rw", "fr"]
     summary: str
     signals: list[DetectedSignalOut]
+    ai_risk_score: int = 0
+    ai_risk_level: Literal["low", "medium", "high"] = "low"
+    ai_indicators: list[DetectedSignalOut] = []
+    ai_disclaimer: str = ""
     redacted_secrets: list[str] = []
     privacy_warning: str | None = None
 

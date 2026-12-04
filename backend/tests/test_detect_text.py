@@ -49,3 +49,24 @@ def test_detect_text_rejects_short_input_and_redacts_secrets():
     )
     assert res.status_code == 200
     assert "pin" in res.json()["redacted_secrets"]
+
+
+def test_detect_text_returns_ai_scam_indicators_with_never_proof_disclaimer():
+    res = client.post(
+        "/api/v1/detect/text",
+        json={
+            "text": (
+                "Dear valued customer, I cannot talk right now so listen to this voice note. "
+                "Account verification required by compliance department for [Customer_Name]."
+            )
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["ai_risk_score"] >= 55
+    assert body["ai_risk_level"] == "high"
+    ai_ids = {s["id"] for s in body["ai_indicators"]}
+    assert "generic_template_salutation" in ai_ids
+    assert "synthetic_voice_or_video_lure" in ai_ids
+    assert "template_placeholder_leak" in ai_ids
+    assert "never proof" in body["ai_disclaimer"].lower()
