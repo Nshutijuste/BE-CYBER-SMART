@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
 import json
-from pathlib import Path
 import random
 import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 DEFAULT_DATASET_PATH = Path(__file__).resolve().parents[2] / "data" / "synthetic_scam_dataset.jsonl"
 

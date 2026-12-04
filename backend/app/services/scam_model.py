@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
 import math
-from pathlib import Path
 import random
+from dataclasses import dataclass
+from pathlib import Path
 
 from app.services.scam_analyzer import analyze_scam_text
 from app.services.synthetic_dataset import (
@@ -124,7 +124,7 @@ class IsolationForestModel:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "IsolationForestModel":
+    def from_dict(cls, data: dict) -> IsolationForestModel:
         return cls(
             n_trees=int(data["n_trees"]),
             sample_size=int(data["sample_size"]),
