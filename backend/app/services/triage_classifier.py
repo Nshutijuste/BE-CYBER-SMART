@@ -71,7 +71,8 @@ _CATEGORY_SIGNALS: dict[str, tuple[tuple[str, float, str], ...]] = {
 }
 
 _RW_HINT = re.compile(
-    r"\b(hari|nakiriye|umuntu|telefoni|amafaranga|konti|ese|nakora|ubutumwa|nimero|byihuse|yanjye|nyuma|kode|imibare|yasohotsemo|gutanga)\b",
+    r"\b(hari|nakiriye|umuntu|telefoni|amafaranga|konti|ese|nakora|ubutumwa|nimero|byihuse|yanjye|nyuma|kode|imibare|yasohotsemo|gutanga|"
+    r"muraho|amakuru|mfasha|ndabaza|kuki|bite|niba|ntabwo|kugira|ngo|kandi|ariko|cyangwa|umutekano|ikoranabuhanga|virusi|nshobora|ushobora|bashobora|yawe|cyabaye|ikintu|nte)\b",
     re.IGNORECASE,
 )
 _FR_HINT = re.compile(r"\b(bonjour|merci|quelqu'un|argent|téléphone|compte|vérifier|cliquer|numéro|urgence)\b", re.IGNORECASE)

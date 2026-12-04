@@ -60,13 +60,18 @@ def _build_chat_messages(
     if contacts:
         contacts_summary = "; ".join(f"{c.name} ({c.phone})" for c in contacts[:3])
         context_lines.append(f"Verified official contacts: {contacts_summary}")
+    if not flow_title and not kb_hits:
+        context_lines.append(
+            "No local database entry matched directly. Use your general cybersecurity and outside-world knowledge to give a helpful, accurate answer."
+        )
 
     system_prompt = (
-        "You are Be Cyber Smart, a calm, practical cybersecurity triage assistant for Rwanda. "
-        f"Respond in {lang_name} in 2 to 4 short, clear sentences grounded ONLY in the context below. "
-        "Give immediate protective advice first. "
-        "NEVER ask for PINs, OTP codes, passwords, or bank card numbers. "
-        "NEVER invent phone numbers, USSD codes, or URLs not listed in the context.\n\n"
+        "You are Be Cyber Smart, a helpful, intelligent cybersecurity assistant for Rwanda. "
+        f"Reason carefully and respond naturally in {lang_name} (matching the user's language, especially Kinyarwanda, English, or French). "
+        "You may use both the verified local context below AND your broader real-world cybersecurity and technical knowledge to answer clearly and practically. "
+        "Give immediate protective advice first when an incident is described. "
+        "NEVER ask for real PINs, OTP codes, passwords, or bank card numbers. "
+        "When citing local emergency hotlines, only use verified numbers from the context.\n\n"
         + "\n".join(context_lines)
     )
 
@@ -248,11 +253,7 @@ def stream_triage_chat(
     yield _sse_event("meta", meta_payload)
 
     emitted_any = False
-    if (
-        not result.needs_clarification
-        and active_client is not None
-        and active_client.is_configured
-    ):
+    if active_client is not None and active_client.is_configured:
         messages = _build_chat_messages(
             safe_message=safe_message,
             language=result.language,

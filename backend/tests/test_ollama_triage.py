@@ -391,7 +391,7 @@ def test_stream_triage_chat_skips_ollama_when_clarification_needed_and_handles_e
     )
     events = _parse_sse(raw)
     assert events[0][1]["needs_clarification"] is True
-    assert calls == [False]  # Streaming chat was NOT invoked for low-confidence clarification.
+    assert calls == [False, True]  # Streaming chat reasons openly even when unclear, and falls back on empty stream.
 
     # Now test empty stream fallback when classification succeeded.
     def empty_stream_handler(request: httpx.Request) -> httpx.Response:
