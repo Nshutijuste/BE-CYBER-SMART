@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import base64
-from dataclasses import dataclass, field
 import ipaddress
 import re
 import socket
+from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 import httpx
@@ -268,7 +268,7 @@ def lookup_virustotal_url(normalized_url: str) -> VirusTotalSummary:
             harmless=int(stats.get("harmless", 0)),
             undetected=int(stats.get("undetected", 0)),
         )
-    except Exception:
+    except (httpx.HTTPError, ValueError, OSError):
         return VirusTotalSummary(
             status="unavailable",
             gui_url=gui_url,

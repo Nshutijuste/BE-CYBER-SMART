@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
 import json
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.services.scam_model import (
@@ -95,7 +95,7 @@ def evaluate_detection_models(
         hybrid_preds.append((sample, hybrid_pred))
 
     report = {
-        "recorded_at": datetime.now(timezone.utc).isoformat(),
+        "recorded_at": datetime.now(UTC).isoformat(),
         "test_split_size": len(test_records),
         "models": [
             asdict(_compute_metrics("isolation_forest", if_preds)),

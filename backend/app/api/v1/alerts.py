@@ -1,13 +1,12 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
 from app.api.auth_deps import CurrentUser, require_permission
-from app.api.deps import get_db
+from app.api.deps import DbSession
 from app.core.permissions import Permission
 from app.db.models.alert import CommunityAlert
 from app.schemas.alert import CommunityAlertOut, CreateCommunityAlertRequest
@@ -27,7 +26,7 @@ _BASELINE_ALERTS: list[CommunityAlertOut] = [
             "to dial a USSD code or send a refund. Always verify your real balance via *182# first."
         ),
         indicators=["Fake reversal SMS", "*182* refund lure", "Never share MoMo PIN"],
-        created_at=datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc),
+        created_at=datetime(2026, 12, 1, 9, 0, tzinfo=UTC),
     ),
     CommunityAlertOut(
         id="baseline-lookalike-links",
@@ -40,7 +39,7 @@ _BASELINE_ALERTS: list[CommunityAlertOut] = [
             "Only trust official domains like mtn.co.rw, irembo.gov.rw, and bk.rw."
         ),
         indicators=["mtn-momo-verify.xyz", "irembo-gov-rw.top", "Shortened SMS links"],
-        created_at=datetime(2026, 12, 2, 10, 30, tzinfo=timezone.utc),
+        created_at=datetime(2026, 12, 2, 10, 30, tzinfo=UTC),
     ),
     CommunityAlertOut(
         id="baseline-whatsapp-otp",
@@ -53,14 +52,14 @@ _BASELINE_ALERTS: list[CommunityAlertOut] = [
             "Enable Two-Step Verification inside WhatsApp Settings -> Account."
         ),
         indicators=["6-digit SMS OTP request", "Hijacked friend account"],
-        created_at=datetime(2026, 12, 3, 14, 15, tzinfo=timezone.utc),
+        created_at=datetime(2026, 12, 3, 14, 15, tzinfo=UTC),
     ),
 ]
 
 
 @router.get("", response_model=list[CommunityAlertOut])
 def list_community_alerts(
-    db: Session = Depends(get_db),
+    db: DbSession,
     severity: str | None = Query(default=None),
     lang: str | None = Query(default=None),
 ) -> list[CommunityAlertOut]:
@@ -107,7 +106,7 @@ def list_community_alerts(
 def publish_community_alert(
     body: CreateCommunityAlertRequest,
     analyst: Annotated[CurrentUser, Depends(require_permission(Permission.PUBLISH_ALERTS))],
-    db: Session = Depends(get_db),
+    db: DbSession,
 ) -> CommunityAlertOut:
     """Publish a sanitized non-PII community scam alert (analyst role required)."""
     safe_summary = sanitize_user_input(body.summary, language=body.language).sanitized_text

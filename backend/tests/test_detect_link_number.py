@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import socket
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 
 from app.main import app
 from app.services import link_number_checker

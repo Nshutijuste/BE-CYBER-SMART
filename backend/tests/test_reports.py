@@ -138,6 +138,7 @@ def test_submit_named_report_encrypts_pii_with_aad_binding(report_db):
 
 def test_analyst_case_workflow_rbac_and_status_updates(report_db):
     import uuid
+
     from app.api.auth_deps import CurrentUser, get_current_user
     from app.core.permissions import Permission
 

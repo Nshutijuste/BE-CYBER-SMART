@@ -11,7 +11,7 @@ from app.api.auth_deps import (
     get_optional_current_user,
     require_permission,
 )
-from app.api.deps import get_db, get_field_cipher
+from app.api.deps import DbSession, get_field_cipher
 from app.core.crypto import FieldCipher
 from app.core.permissions import Permission
 from app.db.models.report import ScamReport
@@ -42,7 +42,7 @@ def _generate_reference_code(db: Session) -> str:
 @router.post("", response_model=CreateReportResponse, status_code=status.HTTP_201_CREATED)
 def submit_report(
     body: CreateReportRequest,
-    db: Session = Depends(get_db),
+    db: DbSession,
     cipher: Annotated[FieldCipher, Depends(get_field_cipher)] = None,  # type: ignore[assignment]
     current_user: Annotated[CurrentUser | None, Depends(get_optional_current_user)] = None,
 ) -> CreateReportResponse:
@@ -158,7 +158,7 @@ def _build_case_status(report: ScamReport) -> ReportStatusResponse:
 @router.get("/mine", response_model=list[ReportStatusResponse])
 def list_my_reports(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    db: Session = Depends(get_db),
+    db: DbSession,
 ) -> list[ReportStatusResponse]:
     """Return non-PII case tracking status for reports submitted by the signed-in user."""
     rows = db.scalars(
@@ -173,7 +173,7 @@ def list_my_reports(
 @router.get("/queue", response_model=list[AnalystCaseOut])
 def list_analyst_case_queue(
     _analyst: Annotated[CurrentUser, Depends(require_permission(Permission.REVIEW_CASES))],
-    db: Session = Depends(get_db),
+    db: DbSession,
     cipher: Annotated[FieldCipher, Depends(get_field_cipher)] = None,  # type: ignore[assignment]
     status_filter: str | None = Query(default=None, alias="status"),
 ) -> list[AnalystCaseOut]:
@@ -208,7 +208,7 @@ def update_case_status(
     reference_code: str,
     body: UpdateCaseStatusRequest,
     _analyst: Annotated[CurrentUser, Depends(require_permission(Permission.REVIEW_CASES))],
-    db: Session = Depends(get_db),
+    db: DbSession,
 ) -> ReportStatusResponse:
     """Transition a scam report through analyst workflow stages."""
     report = db.scalar(
@@ -224,7 +224,7 @@ def update_case_status(
 
 
 @router.get("/{reference_code}", response_model=ReportStatusResponse)
-def lookup_report_status(reference_code: str, db: Session = Depends(get_db)) -> ReportStatusResponse:
+def lookup_report_status(reference_code: str, db: DbSession) -> ReportStatusResponse:
     """Look up non-PII case tracking status and timeline for a submitted scam report."""
     report = db.scalar(
         select(ScamReport).where(ScamReport.reference_code == reference_code.strip().upper())
@@ -237,7 +237,7 @@ def lookup_report_status(reference_code: str, db: Session = Depends(get_db)) -> 
 @router.get("/{reference_code}/pdf")
 def download_report_pdf(
     reference_code: str,
-    db: Session = Depends(get_db),
+    db: DbSession,
     cipher: Annotated[FieldCipher, Depends(get_field_cipher)] = None,  # type: ignore[assignment]
 ) -> Response:
     """Generate and download a shareable PDF evidence summary for a report."""

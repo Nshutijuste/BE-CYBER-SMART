@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import hashlib
 import re
+from dataclasses import dataclass, field
 
 import httpx
 
@@ -56,7 +56,7 @@ def _fetch_hibp_range(prefix: str, timeout: float = 6.0) -> str | None:
             )
         if resp.status_code == 200:
             return resp.text
-    except Exception:
+    except (httpx.HTTPError, ValueError, OSError):
         return None
     return None
 

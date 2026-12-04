@@ -21,7 +21,11 @@ from app.services.link_number_checker import check_link_safety, check_phone_numb
 from app.services.scam_analyzer import analyze_scam_text
 from app.services.scam_eval import evaluate_detection_models
 from app.services.scam_model import FEATURE_NAMES, load_or_train_isolation_forest
-from app.services.synthetic_dataset import extract_sample_features, generate_synthetic_dataset, summarize_dataset
+from app.services.synthetic_dataset import (
+    extract_sample_features,
+    generate_synthetic_dataset,
+    summarize_dataset,
+)
 from app.services.triage_classifier import detect_language
 
 router = APIRouter(prefix="/detect", tags=["detect"])

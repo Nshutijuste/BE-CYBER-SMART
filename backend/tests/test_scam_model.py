@@ -10,7 +10,10 @@ from app.services.scam_model import (
     predict_rules_baseline,
     train_isolation_forest,
 )
-from app.services.synthetic_dataset import extract_sample_features, generate_synthetic_dataset
+from app.services.synthetic_dataset import (
+    extract_sample_features,
+    generate_synthetic_dataset,
+)
 
 client = TestClient(app)
 
