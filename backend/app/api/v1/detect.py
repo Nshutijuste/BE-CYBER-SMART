@@ -9,12 +9,14 @@ from app.schemas.detect import (
     DetectNumberResponse,
     DetectTextRequest,
     DetectTextResponse,
+    ModelEvalResponse,
     ModelStatusResponse,
     VirusTotalOut,
 )
 from app.services.input_guard import sanitize_user_input
 from app.services.link_number_checker import check_link_safety, check_phone_number
 from app.services.scam_analyzer import analyze_scam_text
+from app.services.scam_eval import evaluate_detection_models
 from app.services.scam_model import FEATURE_NAMES, load_or_train_isolation_forest
 from app.services.synthetic_dataset import generate_synthetic_dataset, summarize_dataset
 from app.services.triage_classifier import detect_language
@@ -129,3 +131,9 @@ def get_detection_models_status() -> ModelStatusResponse:
         feature_names=list(FEATURE_NAMES),
         rules_baseline_threshold=25,
     )
+
+
+@router.get("/models/eval", response_model=ModelEvalResponse)
+def get_detection_models_eval() -> ModelEvalResponse:
+    """Return recorded precision, recall, and false-positive metrics on the held-out test split."""
+    return ModelEvalResponse(**evaluate_detection_models())

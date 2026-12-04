@@ -1,0 +1,45 @@
+{
+  "recorded_at": "2026-12-04T13:59:08.415637+00:00",
+  "test_split_size": 60,
+  "models": [
+    {
+      "model_name": "isolation_forest",
+      "total_test": 60,
+      "tp": 40,
+      "fp": 0,
+      "tn": 20,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "lookalike_recall": 1.0
+    },
+    {
+      "model_name": "rules_only_baseline",
+      "total_test": 60,
+      "tp": 40,
+      "fp": 0,
+      "tn": 20,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "lookalike_recall": 1.0
+    },
+    {
+      "model_name": "hybrid_if_plus_rules",
+      "total_test": 60,
+      "tp": 40,
+      "fp": 0,
+      "tn": 20,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "lookalike_recall": 1.0
+    }
+  ]
+}

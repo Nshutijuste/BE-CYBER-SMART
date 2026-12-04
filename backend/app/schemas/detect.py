@@ -65,6 +65,26 @@ class ModelStatusResponse(BaseModel):
     rules_baseline_threshold: int = 25
 
 
+class ModelEvalEntryOut(BaseModel):
+    model_name: str
+    total_test: int
+    tp: int
+    fp: int
+    tn: int
+    fn: int
+    precision: float
+    recall: float
+    f1: float
+    false_positive_rate: float
+    lookalike_recall: float
+
+
+class ModelEvalResponse(BaseModel):
+    recorded_at: str
+    test_split_size: int
+    models: list[ModelEvalEntryOut]
+
+
 class DetectLinkRequest(BaseModel):
     url: str = Field(min_length=4, max_length=2048)
     language: Literal["en", "rw", "fr"] | None = None
@@ -154,3 +174,23 @@ class ModelStatusResponse(BaseModel):
     trained_benign_count: int
     feature_names: list[str]
     rules_baseline_threshold: int = 25
+
+
+class ModelEvalEntryOut(BaseModel):
+    model_name: str
+    total_test: int
+    tp: int
+    fp: int
+    tn: int
+    fn: int
+    precision: float
+    recall: float
+    f1: float
+    false_positive_rate: float
+    lookalike_recall: float
+
+
+class ModelEvalResponse(BaseModel):
+    recorded_at: str
+    test_split_size: int
+    models: list[ModelEvalEntryOut]

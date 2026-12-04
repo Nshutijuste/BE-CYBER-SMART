@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.services.scam_eval import DEFAULT_EVAL_PATH, evaluate_detection_models
 from app.services.scam_model import (
     IsolationForestModel,
     load_or_train_isolation_forest,
@@ -7,6 +11,8 @@ from app.services.scam_model import (
     train_isolation_forest,
 )
 from app.services.synthetic_dataset import extract_sample_features, generate_synthetic_dataset
+
+client = TestClient(app)
 
 
 def test_isolation_forest_trains_and_flags_scam_lookalike() -> None:
@@ -47,3 +53,20 @@ def test_model_serialization_and_rules_baseline() -> None:
     )
     assert pred_scam == 1 and score_scam >= 30
     assert pred_benign == 0 and score_benign < 25
+
+
+def test_evaluation_records_precision_recall_and_false_positives() -> None:
+    report = evaluate_detection_models()
+    assert report["test_split_size"] == 60
+    assert DEFAULT_EVAL_PATH.exists()
+    names = {m["model_name"] for m in report["models"]}
+    assert names == {"isolation_forest", "rules_only_baseline", "hybrid_if_plus_rules"}
+    for m in report["models"]:
+        assert m["precision"] >= 0.90
+        assert m["recall"] >= 0.90
+        assert m["false_positive_rate"] <= 0.10
+        assert m["lookalike_recall"] >= 0.90
+
+    resp = client.get("/api/v1/detect/models/eval")
+    assert resp.status_code == 200
+    assert resp.json()["test_split_size"] == 60
