@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.schemas.detect import (
+    DatasetSummaryResponse,
     DetectedSignalOut,
     DetectLinkRequest,
     DetectLinkResponse,
@@ -13,6 +14,7 @@ from app.schemas.detect import (
 from app.services.input_guard import sanitize_user_input
 from app.services.link_number_checker import check_link_safety, check_phone_number
 from app.services.scam_analyzer import analyze_scam_text
+from app.services.synthetic_dataset import generate_synthetic_dataset, summarize_dataset
 from app.services.triage_classifier import detect_language
 
 router = APIRouter(prefix="/detect", tags=["detect"])
@@ -103,3 +105,11 @@ def detect_suspicious_number(body: DetectNumberRequest) -> DetectNumberResponse:
         redacted_secrets=list(guard.detected_types) if guard else [],
         privacy_warning=guard.warning_message if guard else None,
     )
+
+
+@router.get("/dataset/summary", response_model=DatasetSummaryResponse)
+def get_synthetic_dataset_summary() -> DatasetSummaryResponse:
+    """Return summary counts and lookalike examples from the synthetic evaluation dataset."""
+    records = generate_synthetic_dataset()
+    summary = summarize_dataset(records)
+    return DatasetSummaryResponse(**summary)

@@ -38,6 +38,24 @@ class DetectTextResponse(BaseModel):
     privacy_warning: str | None = None
 
 
+class LookalikeExampleOut(BaseModel):
+    id: str
+    language: str
+    lookalike_target: str | None = None
+    lookalike_technique: str | None = None
+    url: str | None = None
+    text: str
+
+
+class DatasetSummaryResponse(BaseModel):
+    total: int
+    by_category: dict[str, int]
+    by_language: dict[str, int]
+    by_split: dict[str, int]
+    by_lookalike_technique: dict[str, int]
+    lookalike_examples: list[LookalikeExampleOut]
+
+
 class DetectLinkRequest(BaseModel):
     url: str = Field(min_length=4, max_length=2048)
     language: Literal["en", "rw", "fr"] | None = None
@@ -100,3 +118,21 @@ class DetectNumberResponse(BaseModel):
     guidance: list[str]
     redacted_secrets: list[str] = []
     privacy_warning: str | None = None
+
+
+class LookalikeExampleOut(BaseModel):
+    id: str
+    language: str
+    lookalike_target: str | None = None
+    lookalike_technique: str | None = None
+    url: str | None = None
+    text: str
+
+
+class DatasetSummaryResponse(BaseModel):
+    total: int
+    by_category: dict[str, int]
+    by_language: dict[str, int]
+    by_split: dict[str, int]
+    by_lookalike_technique: dict[str, int]
+    lookalike_examples: list[LookalikeExampleOut]
