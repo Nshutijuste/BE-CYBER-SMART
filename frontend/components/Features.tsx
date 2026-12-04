@@ -167,7 +167,9 @@ export default async function Features() {
                         ? "/learn"
                         : key === "report"
                           ? "/report"
-                          : "/triage"
+                          : key === "check"
+                            ? "/detect"
+                            : "/triage"
                     }
                     className="block rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
                   >
