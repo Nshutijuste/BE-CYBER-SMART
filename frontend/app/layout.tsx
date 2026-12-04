@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
+import IncidentChatWidget from "@/components/IncidentChatWidget";
 import { getDictionary } from "@/i18n/server";
 
 const inter = Inter({
@@ -38,6 +39,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen overflow-x-hidden bg-[#d8e1eb] font-sans text-slate-900 antialiased selection:bg-brand-lime selection:text-brand-navy transition-colors duration-300 dark:bg-[#001433] dark:text-slate-100">
         {children}
+        <IncidentChatWidget />
       </body>
     </html>
   );
