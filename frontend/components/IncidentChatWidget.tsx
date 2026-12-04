@@ -65,7 +65,10 @@ export default function IncidentChatWidget() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"home" | "chat">("home");
-  const [wide, setWide] = useState(false);
+  const [size, setSize] = useState<{ width: number; height: number }>({
+    width: 460,
+    height: 620,
+  });
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -89,6 +92,46 @@ export default function IncidentChatWidget() {
   if (pathname === "/triage") {
     return null;
   }
+
+  const isWide = size.width >= 620;
+
+  const toggleWide = () => {
+    setSize((prev) =>
+      prev.width >= 620 ? { width: 460, height: 620 } : { width: 720, height: 680 },
+    );
+  };
+
+  const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startW = size.width;
+    const startH = size.height;
+
+    const onMove = (ev: PointerEvent) => {
+      const nextW = Math.min(Math.max(360, startW + (startX - ev.clientX)), Math.min(860, window.innerWidth - 32));
+      const nextH = Math.min(Math.max(460, startH + (startY - ev.clientY)), Math.floor(window.innerHeight * 0.86));
+      setSize({ width: nextW, height: nextH });
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
+  const startNewChat = () => {
+    abortRef.current?.abort();
+    setMessages([]);
+    setError(null);
+    setLastFailedPrompt(null);
+    setInput("");
+    setLoading(false);
+    setView("chat");
+  };
 
   const sendMessage = async (rawText: string) => {
     const trimmed = rawText.trim();
@@ -202,18 +245,28 @@ export default function IncidentChatWidget() {
       {open && (
         <section
           aria-label="Incident helper chat"
-          className={`motion-safe:animate-rise flex flex-col overflow-hidden rounded-2xl border border-slate-300/90 bg-white shadow-[0_24px_64px_-12px_rgba(0,20,51,0.5)] transition-[width,height] duration-300 ease-out dark:border-white/15 dark:bg-[#001638] ${
-            wide
-              ? "h-[630px] max-h-[82vh] w-[calc(100vw-2.5rem)] sm:w-[680px]"
-              : "h-[560px] max-h-[80vh] w-[calc(100vw-2.5rem)] sm:w-[400px]"
-          }`}
+          style={{
+            width: `min(calc(100vw - 2rem), ${size.width}px)`,
+            height: `min(84vh, ${size.height}px)`,
+          }}
+          className="motion-safe:animate-rise relative flex flex-col overflow-hidden rounded-2xl border border-[#004181]/25 bg-white shadow-[0_24px_64px_-12px_rgba(0,20,51,0.45)] dark:border-white/15 dark:bg-[#001638]"
         >
+          {/* Top-left angle drag-to-resize handle */}
+          <div
+            onPointerDown={startResize}
+            title="Drag corner to resize"
+            aria-label="Resize chat window"
+            className="group/resize absolute left-0 top-0 z-30 flex h-6 w-6 cursor-nwse-resize items-start justify-start p-1.5"
+          >
+            <span className="h-2.5 w-2.5 rounded-tl-sm border-l-2 border-t-2 border-white/50 group-hover/resize:border-[#4db814] transition-colors" />
+          </div>
+
           {view === "home" ? (
             /* ---------- HOME VIEW ---------- */
-            <div className="flex flex-1 flex-col overflow-y-auto bg-[#0b2559] text-white">
-              <div className="px-5 pt-5 pb-4 space-y-3">
+            <div className="flex flex-1 flex-col overflow-y-auto bg-gradient-to-b from-[#004181] via-[#003366] to-[#002255] text-white">
+              <div className="px-6 pt-6 pb-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-[#4db814]">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-[#4db814]">
                     <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
                       <path d="M12 2 4 5.5v6.2c0 5 3.4 9.6 8 10.8 4.6-1.2 8-5.8 8-10.8V5.5L12 2zm-1 13.4-3.2-3.2 1.4-1.4 1.8 1.8 4.1-4.1 1.4 1.4-5.5 5.5z" />
                     </svg>
@@ -221,18 +274,18 @@ export default function IncidentChatWidget() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      aria-label={wide ? "Compact chat view" : "Widen chat view"}
-                      title={wide ? "Compact view" : "Wider view"}
-                      onClick={() => setWide((w) => !w)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[14px] text-white hover:bg-white/25 transition-colors"
+                      aria-label={isWide ? "Compact chat view" : "Widen chat view"}
+                      title={isWide ? "Compact view" : "Wider view"}
+                      onClick={toggleWide}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[15px] text-white hover:bg-white/25 transition-colors"
                     >
-                      {wide ? "⤡" : "⤢"}
+                      {isWide ? "⤡" : "⤢"}
                     </button>
                     <button
                       type="button"
                       aria-label="Close chat"
                       onClick={() => setOpen(false)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[14px] text-white hover:bg-white/25 transition-colors"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[15px] text-white hover:bg-white/25 transition-colors"
                     >
                       ✕
                     </button>
@@ -242,25 +295,25 @@ export default function IncidentChatWidget() {
                   <h2 className="font-display text-2xl font-extrabold text-white">
                     Hello! Need any help?
                   </h2>
-                  <p className="mt-1 text-[13px] text-sky-100">
+                  <p className="mt-1 text-[14px] text-sky-100">
                     Check a suspicious message, explore guides, or reach emergency support.
                   </p>
                 </div>
               </div>
 
-              <div className="flex-1 space-y-3 px-4 pb-5">
+              <div className="flex-1 space-y-3.5 px-5 pb-6">
                 {/* Chat with us card */}
                 <div className="overflow-hidden rounded-xl bg-white text-slate-900 shadow-md">
                   <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                    <p className="font-display text-[14px] font-extrabold text-slate-900">
+                    <p className="font-display text-[15px] font-extrabold text-slate-900">
                       Chat with Safety Helper
                     </p>
                     <button
                       type="button"
-                      onClick={() => setView("chat")}
-                      className="text-[12px] font-bold text-[#0052cc] hover:underline"
+                      onClick={startNewChat}
+                      className="rounded-full bg-[#004181]/10 px-3 py-1 text-[12px] font-bold text-[#004181] hover:bg-[#004181]/20 transition-colors"
                     >
-                      Open chat →
+                      + New chat
                     </button>
                   </div>
                   <div className="divide-y divide-slate-100">
@@ -269,9 +322,9 @@ export default function IncidentChatWidget() {
                         key={topic.label}
                         type="button"
                         onClick={() => void sendMessage(topic.prompt)}
-                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[13px] font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-[14px] font-semibold text-slate-800 hover:bg-sky-50 transition-colors"
                       >
-                        <span className="text-base">{topic.icon}</span>
+                        <span className="text-lg">{topic.icon}</span>
                         <span className="flex-1">{topic.label}</span>
                         <span className="text-slate-400">›</span>
                       </button>
@@ -281,14 +334,14 @@ export default function IncidentChatWidget() {
 
                 {/* Knowledge base card */}
                 <div className="overflow-hidden rounded-xl bg-white text-slate-900 shadow-md">
-                  <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5">
-                    <p className="font-display text-[14px] font-extrabold text-slate-900">
+                  <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                    <p className="font-display text-[15px] font-extrabold text-slate-900">
                       Knowledge base
                     </p>
                     <Link
                       href="/learn"
                       onClick={() => setOpen(false)}
-                      className="text-[12px] font-bold text-[#0052cc] hover:underline"
+                      className="text-[13px] font-bold text-[#004181] hover:underline"
                     >
                       View all →
                     </Link>
@@ -299,7 +352,7 @@ export default function IncidentChatWidget() {
                         key={item.href}
                         href={item.href}
                         onClick={() => setOpen(false)}
-                        className="flex items-center justify-between px-4 py-2.5 text-[13px] font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+                        className="flex items-center justify-between px-4 py-3 text-[14px] font-semibold text-slate-800 hover:bg-sky-50 transition-colors"
                       >
                         <span>{item.label}</span>
                         <span className="text-slate-400">↗</span>
@@ -312,7 +365,7 @@ export default function IncidentChatWidget() {
                 <Link
                   href="/triage"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-xl bg-white px-4 py-3 text-[13px] font-extrabold text-[#0b2559] shadow-md hover:bg-sky-50 transition-colors"
+                  className="flex items-center justify-between rounded-xl bg-white px-4 py-3.5 text-[14px] font-extrabold text-[#004181] shadow-md hover:bg-sky-50 transition-colors"
                 >
                   <span>Emergency Contacts (RIB 166 · RNP 112)</span>
                   <span>→</span>
@@ -322,8 +375,8 @@ export default function IncidentChatWidget() {
           ) : (
             /* ---------- CONVERSATION VIEW ---------- */
             <>
-              <div className="flex items-center justify-between bg-[#0b2559] px-4 py-3.5 text-white">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-between bg-[#004181] px-5 py-3.5 text-white dark:bg-[#002966]">
+                <div className="flex items-center gap-2.5 pl-2">
                   <button
                     type="button"
                     aria-label="Back to helper home"
@@ -333,29 +386,37 @@ export default function IncidentChatWidget() {
                     ←
                   </button>
                   <div>
-                    <p className="font-display text-[15px] font-extrabold leading-tight text-white">
+                    <p className="font-display text-[16px] font-extrabold leading-tight text-white">
                       Safety Helper
                     </p>
-                    <p className="text-[11px] font-medium text-sky-100">
-                      EN · RW · FR · Typically replies instantly
+                    <p className="text-[12px] font-medium text-sky-100">
+                      EN · RW · FR · Instant guidance
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    aria-label={wide ? "Compact chat view" : "Widen chat view"}
-                    title={wide ? "Compact view" : "Wider view"}
-                    onClick={() => setWide((w) => !w)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[14px] text-white hover:bg-white/25 transition-colors"
+                    onClick={startNewChat}
+                    title="Start a new chat"
+                    className="rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-white hover:bg-white/25 transition-colors"
                   >
-                    {wide ? "⤡" : "⤢"}
+                    + New chat
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={isWide ? "Compact chat view" : "Widen chat view"}
+                    title={isWide ? "Compact view" : "Wider view"}
+                    onClick={toggleWide}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[15px] text-white hover:bg-white/25 transition-colors"
+                  >
+                    {isWide ? "⤡" : "⤢"}
                   </button>
                   <button
                     type="button"
                     aria-label="Close chat"
                     onClick={() => setOpen(false)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[14px] text-white hover:bg-white/25 transition-colors"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[15px] text-white hover:bg-white/25 transition-colors"
                   >
                     ✕
                   </button>
@@ -363,37 +424,37 @@ export default function IncidentChatWidget() {
               </div>
 
               {/* Privacy notice */}
-              <div className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-[11px] font-medium text-slate-600 dark:border-white/10 dark:bg-[#001d47] dark:text-slate-300">
+              <div className="border-b border-slate-200 bg-[#eef3f8] px-4 py-2 text-[12px] font-medium text-slate-700 dark:border-white/10 dark:bg-[#001d47] dark:text-slate-200">
                 Never share real PINs, OTP codes, passwords, or card numbers.{" "}
                 <Link
                   href="/triage"
                   onClick={() => setOpen(false)}
-                  className="font-bold text-[#0052cc] hover:underline dark:text-sky-300"
+                  className="font-bold text-[#004181] hover:underline dark:text-sky-300"
                 >
                   Open full view
                 </Link>
               </div>
 
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-white dark:bg-[#00122e]">
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#f7f9fc] dark:bg-[#00122e]">
                 {messages.length === 0 && (
                   <div className="flex items-start gap-2.5">
-                    <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0b2559] text-[#4db814]">
+                    <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#004181] text-[#4db814]">
                       <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
                         <path d="M12 2 4 5.5v6.2c0 5 3.4 9.6 8 10.8 4.6-1.2 8-5.8 8-10.8V5.5L12 2z" />
                       </svg>
                     </span>
-                    <div className="space-y-2">
-                      <p className="rounded-2xl rounded-tl-sm bg-slate-100 px-3.5 py-2.5 text-[14px] font-medium text-slate-900 dark:bg-[#002255] dark:text-white">
+                    <div className="space-y-2.5">
+                      <p className="rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3 text-[15px] font-medium leading-relaxed text-slate-900 shadow-xs dark:border-white/10 dark:bg-[#002255] dark:text-white">
                         Hello! Paste a suspicious SMS, WhatsApp message, or link below and I will help you check it.
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {CHAT_TOPICS.slice(0, 3).map((t) => (
                           <button
                             key={t.label}
                             type="button"
                             onClick={() => void sendMessage(t.prompt)}
-                            className="rounded-full border border-[#0052cc]/40 bg-white px-3 py-1 text-[12px] font-semibold text-[#004181] hover:bg-sky-50 dark:border-sky-300/30 dark:bg-[#001d47] dark:text-sky-100 dark:hover:bg-[#002966]"
+                            className="rounded-full border border-[#004181]/35 bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#004181] hover:bg-sky-50 dark:border-sky-300/30 dark:bg-[#001d47] dark:text-sky-100 dark:hover:bg-[#002966]"
                           >
                             {t.label}
                           </button>
@@ -408,18 +469,18 @@ export default function IncidentChatWidget() {
                     key={msg.id}
                     className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
                   >
-                    <span className="mb-1 text-[11px] font-bold text-slate-500 dark:text-slate-300">
+                    <span className="mb-1 text-[12px] font-bold text-slate-600 dark:text-slate-300">
                       {msg.role === "user" ? "You" : "Be Cyber Smart"}
                     </span>
                     <div
-                      className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed space-y-2.5 ${
+                      className={`max-w-[90%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed space-y-2.5 shadow-xs ${
                         msg.role === "user"
-                          ? "rounded-br-sm bg-[#0b2559] text-white font-medium dark:bg-[#0066ff]"
-                          : "rounded-tl-sm bg-slate-100 text-slate-900 dark:bg-[#002255] dark:text-white"
+                          ? "rounded-br-sm bg-[#004181] text-white font-medium dark:bg-[#0066ff]"
+                          : "rounded-tl-sm border border-slate-200 bg-white text-slate-900 dark:border-white/15 dark:bg-[#002255] dark:text-white"
                       }`}
                     >
                       {msg.privacyWarning && (
-                        <p className="rounded-lg border border-rose-400/50 bg-rose-50 px-2.5 py-1.5 text-[12px] font-semibold text-rose-900 dark:bg-rose-500/20 dark:text-rose-100">
+                        <p className="rounded-lg border border-rose-400/50 bg-rose-50 px-3 py-2 text-[13px] font-semibold text-rose-900 dark:bg-rose-500/20 dark:text-rose-100">
                           {msg.privacyWarning}
                         </p>
                       )}
@@ -431,7 +492,7 @@ export default function IncidentChatWidget() {
                           <span className="h-2 w-2 animate-bounce rounded-full bg-current [animation-delay:-0.2s]" />
                           <span className="h-2 w-2 animate-bounce rounded-full bg-current [animation-delay:-0.1s]" />
                           <span className="h-2 w-2 animate-bounce rounded-full bg-current" />
-                          <span className="ml-1.5 text-[13px] font-semibold">
+                          <span className="ml-1.5 text-[14px] font-semibold">
                             Checking safety guides...
                           </span>
                         </div>
@@ -444,7 +505,7 @@ export default function IncidentChatWidget() {
                               key={q}
                               type="button"
                               onClick={() => void sendMessage(q)}
-                              className="rounded-full border border-amber-500/60 bg-amber-50 px-3 py-1 text-left text-[12px] font-semibold text-amber-950 hover:bg-amber-100 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-100"
+                              className="rounded-full border border-amber-500/60 bg-amber-50 px-3 py-1 text-left text-[13px] font-semibold text-amber-950 hover:bg-amber-100 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-100"
                             >
                               + {q}
                             </button>
@@ -453,13 +514,13 @@ export default function IncidentChatWidget() {
                       )}
 
                       {msg.kbLinks && msg.kbLinks.length > 0 && (
-                        <div className="space-y-1 border-t border-slate-200 pt-2 dark:border-white/15">
+                        <div className="space-y-1.5 border-t border-slate-200 pt-2 dark:border-white/15">
                           {msg.kbLinks.map((k) => (
                             <Link
                               key={`${k.source_kind}-${k.source_slug}`}
                               href={k.href}
                               onClick={() => setOpen(false)}
-                              className="block text-[12px] font-bold text-[#0052cc] hover:underline dark:text-sky-200"
+                              className="block text-[13px] font-bold text-[#004181] hover:underline dark:text-sky-200"
                             >
                               ↗ {k.title}
                             </Link>
@@ -468,12 +529,12 @@ export default function IncidentChatWidget() {
                       )}
 
                       {msg.contacts && msg.contacts.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
+                        <div className="flex flex-wrap gap-2 pt-1">
                           {msg.contacts.map((c) => (
                             <a
                               key={c.id}
                               href={c.tel_href}
-                              className="rounded-full bg-white px-2.5 py-1 font-mono text-[12px] font-bold text-[#0b2559] shadow-xs hover:bg-slate-50 dark:bg-white/15 dark:text-white"
+                              className="rounded-full bg-[#eef3f8] px-3 py-1 font-mono text-[13px] font-bold text-[#004181] hover:bg-sky-100 dark:bg-white/15 dark:text-white"
                             >
                               {c.name.split(" ")[0]}: {c.phone}
                             </a>
@@ -485,13 +546,13 @@ export default function IncidentChatWidget() {
                 ))}
 
                 {error && (
-                  <div className="rounded-xl border border-rose-500/60 bg-rose-50 p-3 text-[13px] font-medium text-rose-950 dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-rose-100 flex items-center justify-between gap-2">
+                  <div className="rounded-xl border border-rose-500/60 bg-rose-50 p-3.5 text-[14px] font-medium text-rose-950 dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-rose-100 flex items-center justify-between gap-2">
                     <span>{error}</span>
                     {lastFailedPrompt && (
                       <button
                         type="button"
                         onClick={() => void sendMessage(lastFailedPrompt)}
-                        className="shrink-0 rounded-full bg-rose-700 px-3 py-1 text-[12px] font-bold text-white hover:bg-rose-800"
+                        className="shrink-0 rounded-full bg-rose-700 px-3.5 py-1.5 text-[13px] font-bold text-white hover:bg-rose-800"
                       >
                         Retry
                       </button>
@@ -508,10 +569,10 @@ export default function IncidentChatWidget() {
                   e.preventDefault();
                   void sendMessage(input);
                 }}
-                className="border-t border-slate-200 bg-white p-3 dark:border-white/15 dark:bg-[#001638] space-y-2"
+                className="border-t border-slate-200 bg-white p-3.5 dark:border-white/15 dark:bg-[#001638] space-y-2"
               >
                 {SECRET_HINT.test(input) && (
-                  <p className="text-[12px] font-semibold text-amber-800 dark:text-amber-300">
+                  <p className="text-[13px] font-semibold text-amber-800 dark:text-amber-300">
                     Do not enter real PINs, OTPs, passwords, or card numbers.
                   </p>
                 )}
@@ -522,13 +583,13 @@ export default function IncidentChatWidget() {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask or paste a suspicious message..."
                     aria-label="Message"
-                    className="flex-1 rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-[14px] text-slate-900 placeholder:text-slate-500 focus:border-[#0052cc] focus:bg-white focus:outline-none dark:border-white/25 dark:bg-[#00112b] dark:text-white dark:placeholder:text-slate-300 dark:focus:border-[#4db814]"
+                    className="flex-1 rounded-full border border-slate-300 bg-[#f7f9fc] px-4 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-500 focus:border-[#004181] focus:bg-white focus:outline-none dark:border-white/25 dark:bg-[#00112b] dark:text-white dark:placeholder:text-slate-300 dark:focus:border-[#4db814]"
                   />
                   {loading ? (
                     <button
                       type="button"
                       onClick={() => abortRef.current?.abort()}
-                      className="rounded-full bg-rose-600 px-4 py-2 text-[13px] font-bold text-white hover:bg-rose-700"
+                      className="rounded-full bg-rose-600 px-4 py-2.5 text-[14px] font-bold text-white hover:bg-rose-700"
                     >
                       Stop
                     </button>
@@ -536,7 +597,7 @@ export default function IncidentChatWidget() {
                     <button
                       type="submit"
                       disabled={input.trim().length < 3}
-                      className="rounded-full bg-[#0b2559] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#003d99] disabled:opacity-50 dark:bg-[#4db814] dark:text-[#001433] dark:hover:bg-[#5cd11c]"
+                      className="rounded-full bg-[#004181] px-5 py-2.5 text-[14px] font-bold text-white hover:bg-[#003466] disabled:opacity-50 dark:bg-[#4db814] dark:text-[#001433] dark:hover:bg-[#5cd11c]"
                     >
                       Send
                     </button>
@@ -554,7 +615,7 @@ export default function IncidentChatWidget() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close safety helper" : "Open safety helper"}
         title="Ask Safety Helper"
-        className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-[#0052cc] text-white shadow-[0_10px_28px_rgba(0,41,102,0.45)] ring-2 ring-[#4db814]/80 transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:bg-[#0066ff]"
+        className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-[#004181] text-white shadow-[0_10px_28px_rgba(0,41,102,0.45)] ring-2 ring-[#4db814]/85 transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:bg-[#0052cc]"
       >
         {open ? (
           <span className="text-xl font-bold leading-none">✕</span>
