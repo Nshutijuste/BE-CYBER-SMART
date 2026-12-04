@@ -9,7 +9,12 @@ from app.api.auth_deps import CurrentUser, get_optional_current_user
 from app.api.deps import get_db, get_field_cipher
 from app.core.crypto import FieldCipher
 from app.db.models.report import ScamReport
-from app.schemas.report import CreateReportRequest, CreateReportResponse, ReportStatusResponse
+from app.schemas.report import (
+    CaseStageOut,
+    CreateReportRequest,
+    CreateReportResponse,
+    ReportStatusResponse,
+)
 from app.services.input_guard import sanitize_user_input
 from app.services.report_crypto import encrypt_optional
 from app.services.report_pdf import build_report_pdf
@@ -78,22 +83,94 @@ def submit_report(
     )
 
 
-@router.get("/{reference_code}", response_model=ReportStatusResponse)
-def lookup_report_status(reference_code: str, db: Session = Depends(get_db)) -> ReportStatusResponse:
-    """Look up non-PII status for a submitted scam report by reference code."""
-    report = db.scalar(
-        select(ScamReport).where(ScamReport.reference_code == reference_code.strip().upper())
-    )
-    if report is None:
-        raise HTTPException(status_code=404, detail="Report not found")
+_STATUS_META: dict[str, tuple[str, str, int]] = {
+    "submitted": (
+        "Submitted",
+        "Your report was received and encrypted. An analyst will triage it shortly.",
+        0,
+    ),
+    "triaged": (
+        "Triaged",
+        "Your report has been categorized and queued for review.",
+        1,
+    ),
+    "investigating": (
+        "Investigating",
+        "An analyst is reviewing the indicators and evidence details.",
+        2,
+    ),
+    "resolved": (
+        "Resolved",
+        "Review is complete. Keep your reference code and PDF if reporting to RIB (166).",
+        3,
+    ),
+    "closed": (
+        "Closed",
+        "This case has been closed. You can still download the evidence PDF.",
+        3,
+    ),
+}
+
+_TRACK_STAGES: tuple[tuple[str, str], ...] = (
+    ("submitted", "Submitted"),
+    ("triaged", "Triaged"),
+    ("investigating", "Investigating"),
+    ("resolved", "Resolved"),
+)
+
+
+def _build_case_status(report: ScamReport) -> ReportStatusResponse:
+    status_key = report.status if report.status in _STATUS_META else "submitted"
+    label, desc, current_idx = _STATUS_META[status_key]
+    stages = []
+    for idx, (stage_id, stage_label) in enumerate(_TRACK_STAGES):
+        if idx < current_idx:
+            state = "completed"
+        elif idx == current_idx:
+            state = "current"
+        else:
+            state = "upcoming"
+        stages.append(CaseStageOut(id=stage_id, label=stage_label, state=state))  # type: ignore[arg-type]
+
     return ReportStatusResponse(
         reference_code=report.reference_code,
         is_anonymous=report.is_anonymous,
         category=report.category,
         channel=report.channel,
         status=report.status,
+        status_label=label,
+        status_description=desc,
+        stages=stages,
+        pdf_url=f"/api/v1/reports/{report.reference_code}/pdf",
         created_at=report.created_at,
+        updated_at=report.updated_at,
     )
+
+
+@router.get("/mine", response_model=list[ReportStatusResponse])
+def list_my_reports(
+    current_user: CurrentUser,
+    db: Session = Depends(get_db),
+) -> list[ReportStatusResponse]:
+    """Return non-PII case tracking status for reports submitted by the signed-in user."""
+    rows = db.scalars(
+        select(ScamReport)
+        .where(ScamReport.user_id == current_user.id)
+        .order_by(ScamReport.created_at.desc())
+        .limit(50)
+    ).all()
+    return [_build_case_status(r) for r in rows]
+
+
+@router.get("/{reference_code}", response_model=ReportStatusResponse)
+def lookup_report_status(reference_code: str, db: Session = Depends(get_db)) -> ReportStatusResponse:
+    """Look up non-PII case tracking status and timeline for a submitted scam report."""
+    report = db.scalar(
+        select(ScamReport).where(ScamReport.reference_code == reference_code.strip().upper())
+    )
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    return _build_case_status(report)
 
 
 @router.get("/{reference_code}/pdf")

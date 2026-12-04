@@ -102,6 +102,27 @@ def test_submit_named_report_encrypts_pii_with_aad_binding(report_db):
     assert lookup.status_code == 200
     assert lookup.json()["reference_code"] == ref
     assert lookup.json()["status"] == "submitted"
+    assert lookup.json()["status_label"] == "Submitted"
+    assert lookup.json()["pdf_url"] == f"/api/v1/reports/{ref}/pdf"
+    assert [s["state"] for s in lookup.json()["stages"]] == [
+        "current",
+        "upcoming",
+        "upcoming",
+        "upcoming",
+    ]
+
+    # Advance status to investigating and verify timeline updates
+    stored.status = "investigating"
+    report_db.commit()
+    inv_lookup = client.get(f"/api/v1/reports/{ref}")
+    assert inv_lookup.status_code == 200
+    assert inv_lookup.json()["status_label"] == "Investigating"
+    assert [s["state"] for s in inv_lookup.json()["stages"]] == [
+        "completed",
+        "completed",
+        "current",
+        "upcoming",
+    ]
 
     assert client.get("/api/v1/reports/BCS-MISSING").status_code == 404
 

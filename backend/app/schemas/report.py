@@ -40,10 +40,21 @@ class CreateReportResponse(BaseModel):
     created_at: datetime
 
 
+class CaseStageOut(BaseModel):
+    id: str
+    label: str
+    state: Literal["completed", "current", "upcoming"]
+
+
 class ReportStatusResponse(BaseModel):
     reference_code: str
     is_anonymous: bool
     category: str
     channel: str
     status: str
+    status_label: str
+    status_description: str
+    stages: list[CaseStageOut]
+    pdf_url: str
     created_at: datetime
+    updated_at: datetime
