@@ -116,3 +116,27 @@ def test_detect_ussd_and_international_scam_context() -> None:
     signal_ids = {s["id"] for s in data["signals"]}
     assert "international_number" in signal_ids
     assert "context_secret_request" in signal_ids
+
+
+def test_chatbot_scans_link_with_short_accurate_reply(monkeypatch) -> None:
+    real_getaddrinfo = socket.getaddrinfo
+
+    def _selective_getaddrinfo(host, port, *args, **kwargs):
+        if host == "mtn-momo-verify.xyz":
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 80))]
+        return real_getaddrinfo(host, port, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", _selective_getaddrinfo)
+    monkeypatch.setattr("app.services.retrieval.KbRetriever.search", lambda self, *a, **kw: [])
+    resp = client.post(
+        "/api/v1/triage/chat/stream",
+        json={"message": "Can you check http://mtn-momo-verify.xyz/login", "language": "en", "history": []},
+    )
+    assert resp.status_code == 200
+    body = resp.text
+    assert "event: done" in body
+    assert "mtn-momo-verify.xyz" in body
+    assert "virustotal.com/gui/url/" in body
+    # Ensure it stays concise (short, nice, accurate)
+    done_line = [line for line in body.splitlines() if line.startswith("data: ") and '"reply"' in line][-1]
+    assert len(done_line) < 600

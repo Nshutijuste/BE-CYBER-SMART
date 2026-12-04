@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
@@ -14,6 +15,7 @@ from app.services.input_guard import (
     injection_refusal_message,
     sanitize_user_input,
 )
+from app.services.link_number_checker import LinkCheckResult, check_link_safety
 from app.services.ollama_client import OllamaClient, OllamaError
 from app.services.retrieval import KbRetriever, RetrievedChunk
 from app.services.triage_classifier import (
@@ -29,6 +31,73 @@ _LANGUAGE_NAMES = {
     "rw": "Kinyarwanda",
     "fr": "French",
 }
+
+
+_URL_IN_CHAT_RE = re.compile(
+    r"(?:https?://|www\.)[^\s<>\"']+|(?<![@\w.])(?:[a-z0-9-]+\.)+(?:com|org|net|rw|co\.rw|gov\.rw|xyz|top|tk|ml|ga|cf|gq|ly|io|ai|me)(?:/[^\s<>\"']*)?",
+    re.IGNORECASE,
+)
+
+
+def _extract_first_url(text: str) -> str | None:
+    match = _URL_IN_CHAT_RE.search(text)
+    if not match:
+        return None
+    return match.group(0).rstrip(".,!?;:)")
+
+
+def _format_short_link_reply(res: LinkCheckResult) -> str:
+    lang = res.language
+    badge = "High risk" if res.risk_level == "high" else "Medium risk" if res.risk_level == "medium" else "Low risk"
+    if lang == "rw":
+        badge = "Ibyago byinshi" if res.risk_level == "high" else "Ibyago biringaniye" if res.risk_level == "medium" else "Ibyago bike"
+    elif lang == "fr":
+        badge = "Risque élevé" if res.risk_level == "high" else "Risque moyen" if res.risk_level == "medium" else "Risque faible"
+
+    target = res.hostname or res.normalized_url
+    lines = [f"**{badge} ({res.risk_score}/100)** — `{target}`"]
+
+    if res.ssrf_blocked and res.blocked_reason:
+        lines.append(res.blocked_reason)
+    elif res.signals:
+        top_reasons = "; ".join(s.label for s in res.signals[:2])
+        lines.append(top_reasons + ".")
+    else:
+        lines.append(res.summary)
+
+    if res.virustotal:
+        vt = res.virustotal
+        if vt.status == "live":
+            lines.append(f"VirusTotal: {vt.malicious} malicious, {vt.suspicious} suspicious — {vt.gui_url}")
+        elif vt.status != "skipped":
+            lines.append(f"VirusTotal: {vt.gui_url}")
+
+    if res.risk_level == "high":
+        tip = (
+            "Ntugafungure iyi link kandi ntutange PIN cyangwa kode."
+            if lang == "rw"
+            else "N'ouvrez pas ce lien et ne saisissez aucun PIN/OTP."
+            if lang == "fr"
+            else "Do not open this link or enter any PIN, OTP, or password."
+        )
+    elif res.risk_level == "medium":
+        tip = (
+            "Banza ugenzure ku rubuga rwemewe mbere yo gukanda."
+            if lang == "rw"
+            else "Vérifiez sur le site officiel avant de cliquer."
+            if lang == "fr"
+            else "Verify on the official site before clicking."
+        )
+    else:
+        tip = (
+            "Nta kibazo kigaragara ako kanya, ariko komeza ube maso."
+            if lang == "rw"
+            else "Aucun signal fort détecté, restez toutefois vigilant."
+            if lang == "fr"
+            else "Looks clean locally, but always double-check unexpected links."
+        )
+    lines.append(tip)
+    return "\n".join(lines)
 
 
 def _sse_event(event: str, payload: dict) -> str:
@@ -71,6 +140,7 @@ def _build_chat_messages(
         f"Reason carefully and respond naturally in {target_lang}. "
         "You may use both the verified local context below AND your broader real-world cybersecurity and technical knowledge to answer clearly and practically. "
         "Give immediate protective advice first when an incident is described. "
+        "Keep replies short, friendly, and accurate (3-5 concise sentences or bullets max unless asked for more). "
         "NEVER ask for real PINs, OTP codes, passwords, or bank card numbers. "
         "When citing local emergency hotlines, only use verified numbers from the context.\n\n"
         + "\n".join(context_lines)
@@ -252,6 +322,15 @@ def stream_triage_chat(
         ],
     }
     yield _sse_event("meta", meta_payload)
+
+    found_url = _extract_first_url(safe_message)
+    if found_url:
+        link_res = check_link_safety(found_url, language=result.language)
+        short_reply = _format_short_link_reply(link_res)
+        for token in short_reply.split(" "):
+            yield _sse_event("token", {"text": token + " "})
+        yield _sse_event("done", {"reply": short_reply, "used_fallback": False})
+        return
 
     emitted_any = False
     # When the user writes in Kinyarwanda and we have verified Kinyarwanda guidance (flow or KB match),
