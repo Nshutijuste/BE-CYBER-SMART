@@ -271,7 +271,7 @@ export default function IncidentChatWidget() {
 
           {view === "home" ? (
             /* ---------- HOME VIEW ---------- */
-            <div className="flex flex-1 flex-col overflow-y-auto bg-gradient-to-b from-[#004181] via-[#003366] to-[#002255] dark:from-[#001d47] dark:via-[#001433] dark:to-[#000e24] text-white">
+            <div className="flex flex-1 flex-col overflow-y-auto bg-gradient-to-b from-[#004181] via-[#003366] to-[#002255] text-white">
               <div className="px-6 pt-6 pb-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-[#4db814]">
@@ -311,59 +311,59 @@ export default function IncidentChatWidget() {
 
               <div className="flex-1 space-y-3.5 px-5 pb-6">
                 {/* Chat with us card */}
-                <div className="overflow-hidden rounded-xl bg-white text-slate-900 shadow-md dark:border dark:border-white/15 dark:bg-[#001d47] dark:text-white">
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-white/10">
-                    <p className="font-display text-[15px] font-extrabold text-slate-900 dark:text-white">
+                <div className="overflow-hidden rounded-xl bg-white text-slate-900 shadow-md">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+                    <p className="font-display text-[15px] font-extrabold text-slate-900">
                       Chat with Safety Helper
                     </p>
                     <button
                       type="button"
                       onClick={startNewChat}
-                      className="shrink-0 whitespace-nowrap rounded-full bg-[#004181]/10 px-3 py-1 text-[12px] font-bold text-[#004181] hover:bg-[#004181]/20 dark:bg-[#4db814]/15 dark:text-[#4db814] dark:hover:bg-[#4db814]/25 transition-colors"
+                      className="shrink-0 whitespace-nowrap rounded-full bg-[#004181]/10 px-3 py-1 text-[12px] font-bold text-[#004181] hover:bg-[#004181]/20 transition-colors"
                     >
                       + New chat
                     </button>
                   </div>
-                  <div className="divide-y divide-slate-100 dark:divide-white/10">
+                  <div className="divide-y divide-slate-100">
                     {CHAT_TOPICS.map((topic) => (
                       <button
                         key={topic.label}
                         type="button"
                         onClick={() => void sendMessage(topic.prompt)}
-                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-[14px] font-semibold text-slate-800 hover:bg-sky-50 dark:text-slate-100 dark:hover:bg-[#002966] transition-colors"
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-[14px] font-semibold text-slate-800 hover:bg-sky-50 transition-colors"
                       >
                         <span className="text-lg">{topic.icon}</span>
                         <span className="flex-1">{topic.label}</span>
-                        <span className="text-slate-400 dark:text-slate-500">›</span>
+                        <span className="text-slate-400">›</span>
                       </button>
                     ))}
                   </div>
                 </div>
 
                 {/* Knowledge base card */}
-                <div className="overflow-hidden rounded-xl bg-white text-slate-900 shadow-md dark:border dark:border-white/15 dark:bg-[#001d47] dark:text-white">
-                  <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-white/10">
-                    <p className="font-display text-[15px] font-extrabold text-slate-900 dark:text-white">
+                <div className="overflow-hidden rounded-xl bg-white text-slate-900 shadow-md">
+                  <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                    <p className="font-display text-[15px] font-extrabold text-slate-900">
                       Knowledge base
                     </p>
                     <Link
                       href="/learn"
                       onClick={() => setOpen(false)}
-                      className="text-[13px] font-bold text-[#004181] hover:underline dark:text-sky-300"
+                      className="text-[13px] font-bold text-[#004181] hover:underline"
                     >
                       View all →
                     </Link>
                   </div>
-                  <div className="divide-y divide-slate-100 dark:divide-white/10">
+                  <div className="divide-y divide-slate-100">
                     {KB_SHORTCUTS.map((item) => (
                       <Link
                         key={item.href}
                         href={item.href}
                         onClick={() => setOpen(false)}
-                        className="flex items-center justify-between px-4 py-3 text-[14px] font-semibold text-slate-800 hover:bg-sky-50 dark:text-slate-100 dark:hover:bg-[#002966] transition-colors"
+                        className="flex items-center justify-between px-4 py-3 text-[14px] font-semibold text-slate-800 hover:bg-sky-50 transition-colors"
                       >
                         <span>{item.label}</span>
-                        <span className="text-slate-400 dark:text-slate-500">↗</span>
+                        <span className="text-slate-400">↗</span>
                       </Link>
                     ))}
                   </div>
@@ -373,7 +373,7 @@ export default function IncidentChatWidget() {
                 <Link
                   href="/triage"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between rounded-xl bg-white px-4 py-3.5 text-[14px] font-extrabold text-[#004181] shadow-md hover:bg-sky-50 dark:border dark:border-white/15 dark:bg-[#001d47] dark:text-sky-200 dark:hover:bg-[#002966] transition-colors"
+                  className="flex items-center justify-between rounded-xl bg-white px-4 py-3.5 text-[14px] font-extrabold text-[#004181] shadow-md hover:bg-sky-50 transition-colors"
                 >
                   <span>Emergency Contacts (RIB 166 · RNP 112)</span>
                   <span>→</span>
