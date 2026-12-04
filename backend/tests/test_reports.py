@@ -133,3 +133,61 @@ def test_submit_named_report_encrypts_pii_with_aad_binding(report_db):
 
     assert client.get("/api/v1/reports/BCS-MISSING/pdf").status_code == 404
     assert client.get("/api/v1/reports/mine").status_code == 401
+    assert client.get("/api/v1/reports/queue").status_code == 401
+
+
+def test_analyst_case_workflow_rbac_and_status_updates(report_db):
+    import uuid
+    from app.api.auth_deps import CurrentUser, get_current_user
+    from app.core.permissions import Permission
+
+    client = TestClient(app)
+    create_res = client.post(
+        "/api/v1/reports",
+        json={
+            "is_anonymous": True,
+            "category": "mobile_money_scam",
+            "channel": "sms",
+            "suspect_identifier": "+250788999000",
+            "summary": "Fake MoMo reversal scam attempt requesting PIN confirmation.",
+        },
+    )
+    assert create_res.status_code == 201
+    ref = create_res.json()["reference_code"]
+
+    # Subscriber lacks REVIEW_CASES -> 403
+    sub_user = CurrentUser(
+        id=uuid.uuid4(),
+        role="subscriber",
+        permissions=frozenset({Permission.MANAGE_OWN_REPORTS}),
+        mfa_verified=False,
+    )
+    app.dependency_overrides[get_current_user] = lambda: sub_user
+    try:
+        assert client.get("/api/v1/reports/queue").status_code == 403
+        assert (
+            client.patch(f"/api/v1/reports/{ref}/status", json={"status": "triaged"}).status_code
+            == 403
+        )
+
+        # Analyst with REVIEW_CASES -> 200
+        analyst_user = CurrentUser(
+            id=uuid.uuid4(),
+            role="analyst",
+            permissions=frozenset({Permission.REVIEW_CASES, Permission.PUBLISH_ALERTS}),
+            mfa_verified=True,
+        )
+        app.dependency_overrides[get_current_user] = lambda: analyst_user
+        queue_res = client.get("/api/v1/reports/queue")
+        assert queue_res.status_code == 200
+        matching = [item for item in queue_res.json() if item["reference_code"] == ref]
+        assert len(matching) == 1
+        assert matching[0]["suspect_identifier"] == "+250788999000"
+        assert "Fake MoMo reversal" in matching[0]["summary"]
+
+        patch_res = client.patch(f"/api/v1/reports/{ref}/status", json={"status": "resolved"})
+        assert patch_res.status_code == 200
+        assert patch_res.json()["status"] == "resolved"
+        assert patch_res.json()["status_label"] == "Resolved"
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)

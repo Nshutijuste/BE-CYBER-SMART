@@ -117,6 +117,14 @@ export default function SubscriberDashboard() {
           >
             Breach Check
           </Link>
+          {user.role === "analyst" && (
+            <Link
+              href="/analyst"
+              className="rounded-[3px] border border-[#004197]/40 bg-[#004197]/10 px-3.5 py-2 text-xs font-semibold text-[#004197] hover:bg-[#004197]/20 dark:border-[#7fb8ff]/40 dark:bg-[#7fb8ff]/10 dark:text-[#7fb8ff]"
+            >
+              Analyst Queue
+            </Link>
+          )}
         </div>
       </div>
 

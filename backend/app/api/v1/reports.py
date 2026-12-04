@@ -1,22 +1,30 @@
 import secrets
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.auth_deps import CurrentUser, get_current_user, get_optional_current_user
+from app.api.auth_deps import (
+    CurrentUser,
+    get_current_user,
+    get_optional_current_user,
+    require_permission,
+)
 from app.api.deps import get_db, get_field_cipher
 from app.core.crypto import FieldCipher
+from app.core.permissions import Permission
 from app.db.models.report import ScamReport
 from app.schemas.report import (
+    AnalystCaseOut,
     CaseStageOut,
     CreateReportRequest,
     CreateReportResponse,
     ReportStatusResponse,
+    UpdateCaseStatusRequest,
 )
 from app.services.input_guard import sanitize_user_input
-from app.services.report_crypto import encrypt_optional
+from app.services.report_crypto import decrypt_report_fields, encrypt_optional
 from app.services.report_pdf import build_report_pdf
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -160,6 +168,59 @@ def list_my_reports(
         .limit(50)
     ).all()
     return [_build_case_status(r) for r in rows]
+
+
+@router.get("/queue", response_model=list[AnalystCaseOut])
+def list_analyst_case_queue(
+    _analyst: Annotated[CurrentUser, Depends(require_permission(Permission.REVIEW_CASES))],
+    db: Session = Depends(get_db),
+    cipher: Annotated[FieldCipher, Depends(get_field_cipher)] = None,  # type: ignore[assignment]
+    status_filter: str | None = Query(default=None, alias="status"),
+) -> list[AnalystCaseOut]:
+    """Return decrypted scam reports for analyst triage and investigation."""
+    stmt = select(ScamReport).order_by(ScamReport.created_at.desc()).limit(100)
+    if status_filter:
+        stmt = stmt.where(ScamReport.status == status_filter.strip().lower())
+    rows = db.scalars(stmt).all()
+    results: list[AnalystCaseOut] = []
+    for r in rows:
+        dec = decrypt_report_fields(r, cipher)
+        results.append(
+            AnalystCaseOut(
+                reference_code=r.reference_code,
+                is_anonymous=r.is_anonymous,
+                category=r.category,
+                channel=r.channel,
+                status=r.status,
+                amount_lost_rwf=r.amount_lost_rwf,
+                suspect_identifier=dec.get("suspect_identifier"),
+                summary=dec.get("summary") or "",
+                pdf_url=f"/api/v1/reports/{r.reference_code}/pdf",
+                created_at=r.created_at,
+                updated_at=r.updated_at,
+            )
+        )
+    return results
+
+
+@router.patch("/{reference_code}/status", response_model=ReportStatusResponse)
+def update_case_status(
+    reference_code: str,
+    body: UpdateCaseStatusRequest,
+    _analyst: Annotated[CurrentUser, Depends(require_permission(Permission.REVIEW_CASES))],
+    db: Session = Depends(get_db),
+) -> ReportStatusResponse:
+    """Transition a scam report through analyst workflow stages."""
+    report = db.scalar(
+        select(ScamReport).where(ScamReport.reference_code == reference_code.strip().upper())
+    )
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    report.status = body.status
+    db.add(report)
+    db.commit()
+    db.refresh(report)
+    return _build_case_status(report)
 
 
 @router.get("/{reference_code}", response_model=ReportStatusResponse)

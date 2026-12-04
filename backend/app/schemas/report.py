@@ -58,3 +58,21 @@ class ReportStatusResponse(BaseModel):
     pdf_url: str
     created_at: datetime
     updated_at: datetime
+
+
+class AnalystCaseOut(BaseModel):
+    reference_code: str
+    is_anonymous: bool
+    category: str
+    channel: str
+    status: str
+    amount_lost_rwf: int | None = None
+    suspect_identifier: str | None = None
+    summary: str
+    pdf_url: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class UpdateCaseStatusRequest(BaseModel):
+    status: Literal["submitted", "triaged", "investigating", "resolved", "closed"]
