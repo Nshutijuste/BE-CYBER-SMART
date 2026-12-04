@@ -96,15 +96,13 @@
   }
 }
 
-/* Hide scrollbar while keeping scroll functional */
-html,
-body {
+/* Hide scrollbars globally while keeping scroll functional */
+* {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
+*::-webkit-scrollbar {
   display: none;
 }
 
