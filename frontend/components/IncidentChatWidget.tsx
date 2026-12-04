@@ -247,22 +247,24 @@ export default function IncidentChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-12 right-5 sm:right-7 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-12 right-4 sm:right-7 z-50 flex flex-col items-end gap-3">
       {open && (
         <section
           aria-label="Incident helper chat"
-          style={{
-            width: `min(calc(100vw - 2rem), ${size.width}px)`,
-            height: `min(84vh, ${size.height}px)`,
-          }}
-          className="motion-safe:animate-rise relative flex flex-col overflow-hidden rounded-2xl border border-[#004181]/25 bg-white shadow-[0_24px_64px_-12px_rgba(0,20,51,0.45)] dark:border-white/15 dark:bg-[#001638]"
+          style={
+            {
+              "--chat-w": `${size.width}px`,
+              "--chat-h": `${size.height}px`,
+            } as React.CSSProperties
+          }
+          className="motion-safe:animate-rise fixed inset-x-3 top-20 bottom-28 sm:static sm:inset-auto sm:w-[min(calc(100vw-3rem),var(--chat-w))] sm:h-[min(calc(100dvh-8.5rem),var(--chat-h))] flex flex-col overflow-hidden rounded-2xl border border-[#004181]/25 bg-white shadow-[0_24px_64px_-12px_rgba(0,20,51,0.45)] dark:border-white/15 dark:bg-[#001638]"
         >
-          {/* Top-left angle drag-to-resize handle */}
+          {/* Top-left angle drag-to-resize handle (desktop) */}
           <div
             onPointerDown={startResize}
             title="Drag corner to resize"
             aria-label="Resize chat window"
-            className="group/resize absolute left-0 top-0 z-30 flex h-6 w-6 cursor-nwse-resize items-start justify-start p-1.5"
+            className="group/resize hidden sm:flex absolute left-0 top-0 z-30 h-6 w-6 cursor-nwse-resize items-start justify-start p-1.5"
           >
             <span className="h-2.5 w-2.5 rounded-tl-sm border-l-2 border-t-2 border-white/50 group-hover/resize:border-[#4db814] transition-colors" />
           </div>
@@ -283,7 +285,7 @@ export default function IncidentChatWidget() {
                       aria-label={isWide ? "Compact chat view" : "Widen chat view"}
                       title={isWide ? "Compact view" : "Wider view"}
                       onClick={toggleWide}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[15px] text-white hover:bg-white/25 transition-colors"
+                      className="hidden sm:flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[15px] text-white hover:bg-white/25 transition-colors"
                     >
                       {isWide ? "⤡" : "⤢"}
                     </button>
@@ -310,14 +312,14 @@ export default function IncidentChatWidget() {
               <div className="flex-1 space-y-3.5 px-5 pb-6">
                 {/* Chat with us card */}
                 <div className="overflow-hidden rounded-xl bg-white text-slate-900 shadow-md">
-                  <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
                     <p className="font-display text-[15px] font-extrabold text-slate-900">
                       Chat with Safety Helper
                     </p>
                     <button
                       type="button"
                       onClick={startNewChat}
-                      className="rounded-full bg-[#004181]/10 px-3 py-1 text-[12px] font-bold text-[#004181] hover:bg-[#004181]/20 transition-colors"
+                      className="shrink-0 whitespace-nowrap rounded-full bg-[#004181]/10 px-3 py-1 text-[12px] font-bold text-[#004181] hover:bg-[#004181]/20 transition-colors"
                     >
                       + New chat
                     </button>
@@ -405,7 +407,7 @@ export default function IncidentChatWidget() {
                     type="button"
                     onClick={startNewChat}
                     title="Start a new chat"
-                    className="rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-white hover:bg-white/25 transition-colors"
+                    className="shrink-0 whitespace-nowrap rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-white hover:bg-white/25 transition-colors"
                   >
                     + New chat
                   </button>
@@ -414,7 +416,7 @@ export default function IncidentChatWidget() {
                     aria-label={isWide ? "Compact chat view" : "Widen chat view"}
                     title={isWide ? "Compact view" : "Wider view"}
                     onClick={toggleWide}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[15px] text-white hover:bg-white/25 transition-colors"
+                    className="hidden sm:flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-[15px] text-white hover:bg-white/25 transition-colors"
                   >
                     {isWide ? "⤡" : "⤢"}
                   </button>
@@ -589,7 +591,7 @@ export default function IncidentChatWidget() {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask or paste a suspicious message..."
                     aria-label="Message"
-                    className="flex-1 rounded-full border border-slate-300 bg-[#f7f9fc] px-4 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-500 focus:border-[#004181] focus:bg-white focus:outline-none dark:border-white/25 dark:bg-[#00112b] dark:text-white dark:placeholder:text-slate-300 dark:focus:border-[#4db814]"
+                    className="min-w-0 flex-1 rounded-full border border-slate-300 bg-[#f7f9fc] px-4 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-500 focus:border-[#004181] focus:bg-white focus:outline-none dark:border-white/25 dark:bg-[#00112b] dark:text-white dark:placeholder:text-slate-300 dark:focus:border-[#4db814]"
                   />
                   {loading ? (
                     <button
