@@ -133,6 +133,12 @@ export default function ReportScamForm() {
           >
             Check incident steps →
           </Link>
+          <Link
+            href="/learn/checklists/scam-evidence-checklist"
+            className="rounded-[3px] border border-[#004181]/30 px-5 py-2.5 text-[14px] font-bold text-[#004181] hover:bg-sky-50 dark:border-[#b2cde3]/30 dark:text-[#b2cde3] dark:hover:bg-white/10"
+          >
+            Evidence checklist →
+          </Link>
         </div>
       </div>
     );
