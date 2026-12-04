@@ -132,3 +132,4 @@ def test_submit_named_report_encrypts_pii_with_aad_binding(report_db):
     assert pdf_res.content.startswith(b"%PDF-")
 
     assert client.get("/api/v1/reports/BCS-MISSING/pdf").status_code == 404
+    assert client.get("/api/v1/reports/mine").status_code == 401

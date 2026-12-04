@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.auth_deps import CurrentUser, get_optional_current_user
+from app.api.auth_deps import CurrentUser, get_current_user, get_optional_current_user
 from app.api.deps import get_db, get_field_cipher
 from app.core.crypto import FieldCipher
 from app.db.models.report import ScamReport
@@ -149,7 +149,7 @@ def _build_case_status(report: ScamReport) -> ReportStatusResponse:
 
 @router.get("/mine", response_model=list[ReportStatusResponse])
 def list_my_reports(
-    current_user: CurrentUser,
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Session = Depends(get_db),
 ) -> list[ReportStatusResponse]:
     """Return non-PII case tracking status for reports submitted by the signed-in user."""
