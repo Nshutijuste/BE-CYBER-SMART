@@ -1,7 +1,7 @@
+import DetectWorkspace from "@/components/DetectWorkspace";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LearnHero from "@/components/LearnHero";
-import ScamTextAnalyzer from "@/components/ScamTextAnalyzer";
 
 export default function DetectPage() {
   return (
@@ -11,10 +11,10 @@ export default function DetectPage() {
         <div className="mx-auto max-w-7xl space-y-10">
           <LearnHero
             eyebrow="Scam Detection"
-            title="Scam text analyzer"
-            subtitle="Paste a suspicious message in English, Kinyarwanda, or French to score scam signals and see the exact evidence behind the risk score."
+            title="Scam, link & number checker"
+            subtitle="Inspect suspicious messages, check links safely with SSRF protection and VirusTotal, or verify phone numbers and USSD codes."
           />
-          <ScamTextAnalyzer />
+          <DetectWorkspace />
         </div>
       </main>
       <Footer />

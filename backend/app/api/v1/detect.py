@@ -1,11 +1,34 @@
 from fastapi import APIRouter
 
-from app.schemas.detect import DetectedSignalOut, DetectTextRequest, DetectTextResponse
+from app.schemas.detect import (
+    DetectedSignalOut,
+    DetectLinkRequest,
+    DetectLinkResponse,
+    DetectNumberRequest,
+    DetectNumberResponse,
+    DetectTextRequest,
+    DetectTextResponse,
+    VirusTotalOut,
+)
 from app.services.input_guard import sanitize_user_input
+from app.services.link_number_checker import check_link_safety, check_phone_number
 from app.services.scam_analyzer import analyze_scam_text
 from app.services.triage_classifier import detect_language
 
 router = APIRouter(prefix="/detect", tags=["detect"])
+
+
+def _to_signal_out(signals: list) -> list[DetectedSignalOut]:
+    return [
+        DetectedSignalOut(
+            id=s.id,
+            label=s.label,
+            weight=s.weight,
+            matched_excerpt=s.matched_excerpt,
+            explanation=s.explanation,
+        )
+        for s in signals
+    ]
 
 
 @router.post("/text", response_model=DetectTextResponse)
@@ -19,16 +42,60 @@ def detect_scam_text(body: DetectTextRequest) -> DetectTextResponse:
         risk_level=res.risk_level,  # type: ignore[arg-type]
         language=res.language,  # type: ignore[arg-type]
         summary=res.summary,
-        signals=[
-            DetectedSignalOut(
-                id=s.id,
-                label=s.label,
-                weight=s.weight,
-                matched_excerpt=s.matched_excerpt,
-                explanation=s.explanation,
-            )
-            for s in res.signals
-        ],
+        signals=_to_signal_out(res.signals),
         redacted_secrets=list(guard.detected_types),
         privacy_warning=guard.warning_message,
+    )
+
+
+@router.post("/link", response_model=DetectLinkResponse)
+def detect_suspicious_link(body: DetectLinkRequest) -> DetectLinkResponse:
+    """Check a URL for SSRF safety, lookalike phishing indicators, and optional VirusTotal status."""
+    lang = body.language or "en"
+    res = check_link_safety(body.url, language=lang)
+    vt = res.virustotal
+    return DetectLinkResponse(
+        normalized_url=res.normalized_url,
+        hostname=res.hostname,
+        ssrf_blocked=res.ssrf_blocked,
+        blocked_reason=res.blocked_reason,
+        risk_score=res.risk_score,
+        risk_level=res.risk_level,  # type: ignore[arg-type]
+        language=res.language,  # type: ignore[arg-type]
+        summary=res.summary,
+        signals=_to_signal_out(res.signals),
+        virustotal=VirusTotalOut(
+            status=vt.status if vt else "not_configured",
+            gui_url=vt.gui_url if vt else "https://www.virustotal.com/gui/home/url",
+            malicious=vt.malicious if vt else 0,
+            suspicious=vt.suspicious if vt else 0,
+            harmless=vt.harmless if vt else 0,
+            undetected=vt.undetected if vt else 0,
+            note=vt.note if vt else None,
+        ),
+    )
+
+
+@router.post("/number", response_model=DetectNumberResponse)
+def detect_suspicious_number(body: DetectNumberRequest) -> DetectNumberResponse:
+    """Analyze a phone number, Rwanda shortcode, or USSD code with optional caller context."""
+    lang = detect_language(body.context or body.number, body.language)
+    guard = sanitize_user_input(body.context, language=lang) if body.context else None
+    res = check_phone_number(
+        body.number,
+        context=guard.sanitized_text if guard else "",
+        language=lang,
+    )
+    return DetectNumberResponse(
+        normalized_number=res.normalized_number,
+        number_type=res.number_type,
+        carrier_or_region=res.carrier_or_region,
+        risk_score=res.risk_score,
+        risk_level=res.risk_level,  # type: ignore[arg-type]
+        language=res.language,  # type: ignore[arg-type]
+        summary=res.summary,
+        signals=_to_signal_out(res.signals),
+        guidance=res.guidance,
+        redacted_secrets=list(guard.detected_types) if guard else [],
+        privacy_warning=guard.warning_message if guard else None,
     )

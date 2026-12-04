@@ -32,3 +32,67 @@ class DetectTextResponse(BaseModel):
     signals: list[DetectedSignalOut]
     redacted_secrets: list[str] = []
     privacy_warning: str | None = None
+
+
+class DetectLinkRequest(BaseModel):
+    url: str = Field(min_length=4, max_length=2048)
+    language: Literal["en", "rw", "fr"] | None = None
+
+    @field_validator("url")
+    @classmethod
+    def clean_url(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 4:
+            raise ValueError("URL must contain at least 4 characters.")
+        return cleaned
+
+
+class VirusTotalOut(BaseModel):
+    status: str
+    gui_url: str
+    malicious: int = 0
+    suspicious: int = 0
+    harmless: int = 0
+    undetected: int = 0
+    note: str | None = None
+
+
+class DetectLinkResponse(BaseModel):
+    normalized_url: str
+    hostname: str
+    ssrf_blocked: bool
+    blocked_reason: str | None = None
+    risk_score: int
+    risk_level: Literal["low", "medium", "high"]
+    language: Literal["en", "rw", "fr"]
+    summary: str
+    signals: list[DetectedSignalOut]
+    virustotal: VirusTotalOut
+
+
+class DetectNumberRequest(BaseModel):
+    number: str = Field(min_length=3, max_length=64)
+    context: str = Field(default="", max_length=500)
+    language: Literal["en", "rw", "fr"] | None = None
+
+    @field_validator("number")
+    @classmethod
+    def clean_number(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Number must contain at least 3 characters.")
+        return cleaned
+
+
+class DetectNumberResponse(BaseModel):
+    normalized_number: str
+    number_type: str
+    carrier_or_region: str
+    risk_score: int
+    risk_level: Literal["low", "medium", "high"]
+    language: Literal["en", "rw", "fr"]
+    summary: str
+    signals: list[DetectedSignalOut]
+    guidance: list[str]
+    redacted_secrets: list[str] = []
+    privacy_warning: str | None = None
