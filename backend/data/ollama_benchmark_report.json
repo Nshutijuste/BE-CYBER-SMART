@@ -1,0 +1,42 @@
+[
+  {
+    "model": "gemma2:2b",
+    "total": 40,
+    "accuracy": 0.5,
+    "en_accuracy": 0.6,
+    "rw_accuracy": 0.4,
+    "json_rate": 1.0,
+    "avg_ms": 410.5,
+    "p95_ms": 340.9
+  },
+  {
+    "model": "qwen2.5:1.5b",
+    "total": 40,
+    "accuracy": 0.6,
+    "en_accuracy": 0.75,
+    "rw_accuracy": 0.45,
+    "json_rate": 1.0,
+    "avg_ms": 167.5,
+    "p95_ms": 162.6
+  },
+  {
+    "model": "llama3.2:1b",
+    "total": 40,
+    "accuracy": 0.3,
+    "en_accuracy": 0.4,
+    "rw_accuracy": 0.2,
+    "json_rate": 1.0,
+    "avg_ms": 156.7,
+    "p95_ms": 138.9
+  },
+  {
+    "model": "llama3.2:latest",
+    "total": 40,
+    "accuracy": 0.5,
+    "en_accuracy": 0.65,
+    "rw_accuracy": 0.35,
+    "json_rate": 1.0,
+    "avg_ms": 359.6,
+    "p95_ms": 426.7
+  }
+]
