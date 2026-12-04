@@ -6,10 +6,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.auth_deps import CurrentUser, get_optional_current_user
-from app.api.deps import get_db
+from app.api.deps import get_db, get_field_cipher
+from app.core.crypto import FieldCipher
 from app.db.models.report import ScamReport
 from app.schemas.report import CreateReportRequest, CreateReportResponse, ReportStatusResponse
 from app.services.input_guard import sanitize_user_input
+from app.services.report_crypto import encrypt_optional
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -27,34 +29,36 @@ def _generate_reference_code(db: Session) -> str:
 def submit_report(
     body: CreateReportRequest,
     db: Session = Depends(get_db),
+    cipher: Annotated[FieldCipher, Depends(get_field_cipher)] = None,  # type: ignore[assignment]
     current_user: Annotated[CurrentUser | None, Depends(get_optional_current_user)] = None,
 ) -> CreateReportResponse:
     """Submit a scam or incident report anonymously or with optional contact details."""
     guard = sanitize_user_input(body.summary, language="en")
-    suspect_guard = (
+    suspect_plain = (
         sanitize_user_input(body.suspect_identifier.strip(), language="en").sanitized_text
         if body.suspect_identifier and body.suspect_identifier.strip()
         else None
     )
 
     # Enforce anonymity: never store name, contact, or user_id when is_anonymous is True.
-    reporter_name = None if body.is_anonymous else (body.reporter_name.strip() if body.reporter_name else None)
-    reporter_contact = (
+    reporter_name_plain = None if body.is_anonymous else (body.reporter_name.strip() if body.reporter_name else None)
+    reporter_contact_plain = (
         None if body.is_anonymous else (body.reporter_contact.strip() if body.reporter_contact else None)
     )
     user_id = None if body.is_anonymous or current_user is None else current_user.id
 
+    ref_code = _generate_reference_code(db)
     report = ScamReport(
-        reference_code=_generate_reference_code(db),
+        reference_code=ref_code,
         user_id=user_id,
         is_anonymous=body.is_anonymous,
-        reporter_name=reporter_name or None,
-        reporter_contact=reporter_contact or None,
+        reporter_name=encrypt_optional(cipher, reporter_name_plain or None, reference_code=ref_code),
+        reporter_contact=encrypt_optional(cipher, reporter_contact_plain or None, reference_code=ref_code),
         category=body.category,
         channel=body.channel,
-        suspect_identifier=suspect_guard,
+        suspect_identifier=encrypt_optional(cipher, suspect_plain, reference_code=ref_code),
         amount_lost_rwf=body.amount_lost_rwf,
-        summary=guard.sanitized_text,
+        summary=cipher.encrypt(guard.sanitized_text, aad=ref_code.encode("utf-8")),
         status="submitted",
     )
     db.add(report)

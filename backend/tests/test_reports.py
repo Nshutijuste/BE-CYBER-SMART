@@ -1,14 +1,19 @@
 import pytest
+from cryptography.exceptions import InvalidTag
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from app.api.deps import get_db
+from app.api.deps import get_db, get_field_cipher
+from app.core.crypto import FieldCipher
 from app.db.base import Base
 from app.db.models.report import ScamReport
 from app.db.models.user import Role, User
 from app.main import app
+from app.services.report_crypto import decrypt_report_fields
+
+TEST_CIPHER = FieldCipher("test-secret-key-for-aes-256-gcm-reports")
 
 
 @pytest.fixture
@@ -19,11 +24,12 @@ def report_db():
     Base.metadata.create_all(engine, tables=[Role.__table__, User.__table__, ScamReport.__table__])
     with Session(engine) as session:
         app.dependency_overrides[get_db] = lambda: session
+        app.dependency_overrides[get_field_cipher] = lambda: TEST_CIPHER
         yield session
     app.dependency_overrides.clear()
 
 
-def test_submit_anonymous_report_strips_identity_and_redacts_pin(report_db):
+def test_submit_anonymous_report_strips_identity_and_encrypts_summary(report_db):
     client = TestClient(app)
     res = client.post(
         "/api/v1/reports",
@@ -40,21 +46,28 @@ def test_submit_anonymous_report_strips_identity_and_redacts_pin(report_db):
     )
     assert res.status_code == 201
     body = res.json()
-    assert body["reference_code"].startswith("BCS-")
+    ref = body["reference_code"]
+    assert ref.startswith("BCS-")
     assert body["is_anonymous"] is True
     assert body["status"] == "submitted"
     assert "pin" in body["redacted_secrets"]
 
-    stored = report_db.scalar(
-        select(ScamReport).where(ScamReport.reference_code == body["reference_code"])
-    )
+    stored = report_db.scalar(select(ScamReport).where(ScamReport.reference_code == ref))
     assert stored is not None
     assert stored.reporter_name is None
     assert stored.reporter_contact is None
-    assert "4829" not in stored.summary
+    assert stored.summary.startswith("v1.")
+    assert stored.suspect_identifier is not None and stored.suspect_identifier.startswith("v1.")
+    assert "MTN support" not in stored.summary
+    assert "+250788123456" not in stored.suspect_identifier
+
+    decrypted = decrypt_report_fields(stored, TEST_CIPHER)
+    assert "MTN support" in (decrypted["summary"] or "")
+    assert "4829" not in (decrypted["summary"] or "")
+    assert decrypted["suspect_identifier"] == "+250788123456"
 
 
-def test_submit_named_report_and_lookup_status(report_db):
+def test_submit_named_report_encrypts_pii_with_aad_binding(report_db):
     client = TestClient(app)
     res = client.post(
         "/api/v1/reports",
@@ -72,8 +85,18 @@ def test_submit_named_report_and_lookup_status(report_db):
 
     stored = report_db.scalar(select(ScamReport).where(ScamReport.reference_code == ref))
     assert stored is not None
-    assert stored.reporter_name == "Jean Bosco"
-    assert stored.reporter_contact == "jean@example.com"
+    assert stored.reporter_name is not None and stored.reporter_name.startswith("v1.")
+    assert stored.reporter_contact is not None and stored.reporter_contact.startswith("v1.")
+    assert "Jean Bosco" not in stored.reporter_name
+    assert "jean@example.com" not in stored.reporter_contact
+
+    decrypted = decrypt_report_fields(stored, TEST_CIPHER)
+    assert decrypted["reporter_name"] == "Jean Bosco"
+    assert decrypted["reporter_contact"] == "jean@example.com"
+
+    # AAD binds ciphertext to this reference_code; wrong AAD must fail authentication.
+    with pytest.raises(InvalidTag):
+        TEST_CIPHER.decrypt(stored.reporter_name, aad=b"BCS-WRONGREF")
 
     lookup = client.get(f"/api/v1/reports/{ref.lower()}")
     assert lookup.status_code == 200
