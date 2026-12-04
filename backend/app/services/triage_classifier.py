@@ -1,11 +1,31 @@
-"""Weighted multilingual (EN/RW/FR) 5-category incident triage classifier."""
+"""Weighted multilingual (EN/RW/FR) 5-category incident triage classifier with Ollama + keyword fallback."""
 
+import json
+import logging
 import re
 
+from app.core.config import Settings, get_settings
 from app.domain.triage import (
     DEFAULT_CONFIDENCE_THRESHOLD,
     TRIAGE_CATEGORIES,
     TriageResult,
+)
+from app.services.ollama_client import OllamaClient, OllamaError
+
+logger = logging.getLogger(__name__)
+
+_OLLAMA_CLASSIFY_SYSTEM_PROMPT = (
+    "You are a cybersecurity triage classifier for Be Cyber Smart (Rwanda). "
+    "Classify the user's message (English, Kinyarwanda, or French) into exactly one category from: "
+    f"{', '.join(TRIAGE_CATEGORIES)}. "
+    "Category guide: "
+    "mobile_money_scam (MoMo/Airtel Money wrong transfer, fake prize fee, *182* PIN trap, QR withdrawal trap), "
+    "account_hijack (WhatsApp/Gmail/Facebook/Instagram takeover, SIM swap or sudden No Service, unsolicited 6-digit OTP codes, unexpected password change), "
+    "phishing_link (suspicious URL/link, fake bank/parcel/grant form asking for card, PIN, national ID, or password), "
+    "extortion_or_impersonation (new WhatsApp number impersonating family/friend, loan app blackmail/edited photos, romance emergency, crypto doubling), "
+    "safe_or_general (preventive safety questions, how-to questions, or vague/unclear messages). "
+    'If the message is vague or lacks enough detail to identify a threat, set category to "safe_or_general" and confidence below 0.4. '
+    'Respond ONLY with valid JSON: {"category": "<one_category>", "confidence": 0.0}.'
 )
 
 # (pattern, weight, human_signal_label)
@@ -50,7 +70,10 @@ _CATEGORY_SIGNALS: dict[str, tuple[tuple[str, float, str], ...]] = {
     ),
 }
 
-_RW_HINT = re.compile(r"\b(hari|nakiriye|umuntu|telefoni|amafaranga|konti|ese|nakora|ubutumwa|nimero|byihuse)\b", re.IGNORECASE)
+_RW_HINT = re.compile(
+    r"\b(hari|nakiriye|umuntu|telefoni|amafaranga|konti|ese|nakora|ubutumwa|nimero|byihuse|yanjye|nyuma|kode|imibare|yasohotsemo|gutanga)\b",
+    re.IGNORECASE,
+)
 _FR_HINT = re.compile(r"\b(bonjour|merci|quelqu'un|argent|téléphone|compte|vérifier|cliquer|numéro|urgence)\b", re.IGNORECASE)
 
 
@@ -155,3 +178,112 @@ class KeywordTriageClassifier:
             fallback_message=fallback_msg,
             clarifying_questions=questions,
         )
+
+
+def parse_ollama_classification(raw_text: str) -> tuple[str, float] | None:
+    """Extract (category, confidence) from an Ollama JSON or plain-text response."""
+    text = raw_text.strip()
+    if text.startswith("```"):
+        lines = [line for line in text.splitlines() if not line.strip().startswith("```")]
+        text = "\n".join(lines).strip()
+
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            cat = parsed.get("category")
+            if isinstance(cat, str) and cat in TRIAGE_CATEGORIES:
+                raw_conf = parsed.get("confidence", 0.75)
+                try:
+                    conf = float(raw_conf)
+                except (TypeError, ValueError):
+                    conf = 0.75
+                conf = round(max(0.0, min(1.0, conf)), 2)
+                return cat, conf
+    except json.JSONDecodeError:
+        pass
+
+    lowered = text.lower()
+    for cat in TRIAGE_CATEGORIES:
+        if cat in lowered:
+            return cat, 0.7
+    return None
+
+
+class OllamaTriageClassifier:
+    """Live Ollama-backed triage classifier with automatic KeywordTriageClassifier fallback."""
+
+    def __init__(
+        self,
+        client: OllamaClient | None = None,
+        *,
+        fallback: KeywordTriageClassifier | None = None,
+        threshold: float = DEFAULT_CONFIDENCE_THRESHOLD,
+    ) -> None:
+        self.client = client
+        self.fallback = fallback or KeywordTriageClassifier(threshold=threshold)
+        self.threshold = threshold
+
+    def classify(self, message: str, *, language: str | None = None) -> TriageResult:
+        text = message.strip()
+        lang = detect_language(text, language)
+
+        if self.client is None or not self.client.is_configured:
+            return self.fallback.classify(text, language=lang)
+
+        try:
+            raw = self.client.chat(
+                [
+                    {"role": "system", "content": _OLLAMA_CLASSIFY_SYSTEM_PROMPT},
+                    {"role": "user", "content": text},
+                ],
+                json_mode=True,
+                temperature=0.0,
+            )
+        except OllamaError as exc:
+            logger.warning("Ollama classification unavailable, using keyword fallback: %s", exc)
+            return self.fallback.classify(text, language=lang)
+
+        parsed = parse_ollama_classification(raw)
+        if parsed is None:
+            logger.warning("Ollama returned unparseable classification payload, using keyword fallback.")
+            return self.fallback.classify(text, language=lang)
+
+        category, confidence = parsed
+        needs_clarification = confidence < self.threshold
+        fallback_msg, questions = _FALLBACK_COPY[lang] if needs_clarification else (None, ())
+
+        keyword_result = self.fallback.classify(text, language=lang)
+        matched_signals = (
+            keyword_result.matched_signals if keyword_result.category == category else ()
+        )
+        if not matched_signals and not needs_clarification:
+            matched_signals = ("ai_classified",)
+
+        return TriageResult(
+            category=category,
+            confidence=confidence,
+            needs_clarification=needs_clarification,
+            threshold_used=self.threshold,
+            language=lang,
+            matched_signals=matched_signals,
+            fallback_message=fallback_msg,
+            clarifying_questions=questions,
+        )
+
+
+def build_ollama_client(settings: Settings | None = None) -> OllamaClient:
+    """Construct an OllamaClient from application settings."""
+    cfg = settings or get_settings()
+    return OllamaClient(
+        base_url=cfg.ollama_url,
+        model=cfg.ollama_model,
+        timeout=cfg.ollama_timeout_seconds,
+    )
+
+
+def build_triage_classifier(settings: Settings | None = None) -> OllamaTriageClassifier:
+    """Construct the default live triage classifier (Ollama with keyword fallback)."""
+    return OllamaTriageClassifier(
+        client=build_ollama_client(settings),
+        fallback=KeywordTriageClassifier(),
+    )

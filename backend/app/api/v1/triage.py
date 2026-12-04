@@ -24,10 +24,9 @@ from app.services.input_guard import (
 )
 from app.services.retrieval import KbRetriever
 from app.services.triage_chat import stream_triage_chat
-from app.services.triage_classifier import KeywordTriageClassifier, detect_language
+from app.services.triage_classifier import build_triage_classifier, detect_language
 
 router = APIRouter(prefix="/triage", tags=["triage"])
-_classifier = KeywordTriageClassifier()
 _retriever = KbRetriever()
 
 
@@ -65,7 +64,8 @@ def classify_incident(body: TriageClassifyRequest) -> TriageClassifyResponse:
             privacy_warning=guard.warning_message,
             prompt_injection_blocked=True,
         )
-    result = _classifier.classify(guard.sanitized_text, language=body.language)
+    classifier = build_triage_classifier()
+    result = classifier.classify(guard.sanitized_text, language=body.language)
     return TriageClassifyResponse(
         category=result.category,  # type: ignore[arg-type]
         confidence=result.confidence,
@@ -145,13 +145,17 @@ def chat_stream(
     db: DbSession,
 ) -> StreamingResponse:
     """Stream incident triage metadata, grounded guidance tokens, and completion via SSE."""
+    classifier = build_triage_classifier()
+    history = [{"role": m.role, "content": m.content} for m in body.history]
     return StreamingResponse(
         stream_triage_chat(
             db,
             message=body.message,
             language=body.language,
-            classifier=_classifier,
+            history=history,
+            classifier=classifier,
             retriever=_retriever,
+            ollama_client=classifier.client,
         ),
         media_type="text/event-stream",
         headers={

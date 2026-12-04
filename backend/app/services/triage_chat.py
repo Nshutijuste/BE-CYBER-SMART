@@ -1,24 +1,88 @@
-"""SSE streaming incident triage chat service."""
+"""SSE streaming incident triage chat service with Ollama + deterministic template fallback."""
 
 import json
+import logging
 from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
 
-from app.domain.triage import DEFAULT_CONFIDENCE_THRESHOLD
-from app.services.emergency_contacts import list_emergency_contacts
+from app.domain.triage import DEFAULT_CONFIDENCE_THRESHOLD, TriageClassifier
+from app.services.emergency_contacts import VerifiedContact, list_emergency_contacts
 from app.services.guided_flows import get_guided_flow
 from app.services.input_guard import (
     detect_prompt_injection,
     injection_refusal_message,
     sanitize_user_input,
 )
-from app.services.retrieval import KbRetriever
-from app.services.triage_classifier import KeywordTriageClassifier, detect_language
+from app.services.ollama_client import OllamaClient, OllamaError
+from app.services.retrieval import KbRetriever, RetrievedChunk
+from app.services.triage_classifier import (
+    OllamaTriageClassifier,
+    build_triage_classifier,
+    detect_language,
+)
+
+logger = logging.getLogger(__name__)
+
+_LANGUAGE_NAMES = {
+    "en": "English",
+    "rw": "Kinyarwanda",
+    "fr": "French",
+}
 
 
 def _sse_event(event: str, payload: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+def _build_chat_messages(
+    *,
+    safe_message: str,
+    language: str,
+    category: str,
+    flow_title: str | None,
+    flow_summary: str | None,
+    step_titles: list[str],
+    kb_hits: list[RetrievedChunk],
+    contacts: list[VerifiedContact],
+    history: list[dict[str, str]] | None = None,
+) -> list[dict[str, str]]:
+    lang_name = _LANGUAGE_NAMES.get(language, "English")
+    context_lines = [f"Incident category: {category}."]
+    if flow_title and flow_summary:
+        steps_text = "; ".join(f"{i + 1}. {title}" for i, title in enumerate(step_titles))
+        context_lines.append(f"Guided flow: {flow_title} — {flow_summary}")
+        if steps_text:
+            context_lines.append(f"Key action steps: {steps_text}")
+    if kb_hits:
+        kb_summary = "; ".join(f"{h.title}: {h.snippet}" for h in kb_hits[:3])
+        context_lines.append(f"Knowledge base references: {kb_summary}")
+    if contacts:
+        contacts_summary = "; ".join(f"{c.name} ({c.phone})" for c in contacts[:3])
+        context_lines.append(f"Verified official contacts: {contacts_summary}")
+
+    system_prompt = (
+        "You are Be Cyber Smart, a calm, practical cybersecurity triage assistant for Rwanda. "
+        f"Respond in {lang_name} in 2 to 4 short, clear sentences grounded ONLY in the context below. "
+        "Give immediate protective advice first. "
+        "NEVER ask for PINs, OTP codes, passwords, or bank card numbers. "
+        "NEVER invent phone numbers, USSD codes, or URLs not listed in the context.\n\n"
+        + "\n".join(context_lines)
+    )
+
+    messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+    if history:
+        for turn in history[-6:]:
+            role = turn.get("role")
+            content = str(turn.get("content", "")).strip()
+            if role not in ("user", "assistant") or not content:
+                continue
+            sanitized_turn = sanitize_user_input(content, language=language).sanitized_text
+            if role == "user" and detect_prompt_injection(sanitized_turn):
+                continue
+            messages.append({"role": role, "content": sanitized_turn})
+    messages.append({"role": "user", "content": safe_message})
+    return messages
 
 
 def _compose_reply_text(
@@ -65,11 +129,16 @@ def stream_triage_chat(
     *,
     message: str,
     language: str | None = None,
-    classifier: KeywordTriageClassifier | None = None,
+    history: list[dict[str, str]] | None = None,
+    classifier: TriageClassifier | None = None,
     retriever: KbRetriever | None = None,
+    ollama_client: OllamaClient | None = None,
 ) -> Iterator[str]:
-    clf = classifier or KeywordTriageClassifier()
+    clf: TriageClassifier = classifier or build_triage_classifier()
     ret = retriever or KbRetriever()
+    active_client = ollama_client
+    if active_client is None and isinstance(clf, OllamaTriageClassifier):
+        active_client = clf.client
 
     detected_lang = detect_language(message, language)
     guard = sanitize_user_input(message, language=detected_lang)
@@ -178,19 +247,45 @@ def stream_triage_chat(
     }
     yield _sse_event("meta", meta_payload)
 
-    reply = _compose_reply_text(
-        category=result.category,
-        needs_clarification=result.needs_clarification,
-        fallback_message=result.fallback_message,
-        language=result.language,
-        flow_title=flow_title,
-        flow_summary=flow_summary,
-        step_titles=step_titles,
-    )
+    emitted_any = False
+    if (
+        not result.needs_clarification
+        and active_client is not None
+        and active_client.is_configured
+    ):
+        messages = _build_chat_messages(
+            safe_message=safe_message,
+            language=result.language,
+            category=result.category,
+            flow_title=flow_title,
+            flow_summary=flow_summary,
+            step_titles=step_titles,
+            kb_hits=kb_hits,
+            contacts=contacts,
+            history=history,
+        )
+        try:
+            for chunk in active_client.stream_chat(messages):
+                if chunk:
+                    emitted_any = True
+                    yield _sse_event("token", {"text": chunk})
+        except OllamaError as exc:
+            logger.warning("Ollama streaming chat unavailable, using template fallback: %s", exc)
 
-    words = reply.split(" ")
-    for i, word in enumerate(words):
-        chunk = word if i == len(words) - 1 else word + " "
-        yield _sse_event("token", {"text": chunk})
+    if not emitted_any:
+        reply = _compose_reply_text(
+            category=result.category,
+            needs_clarification=result.needs_clarification,
+            fallback_message=result.fallback_message,
+            language=result.language,
+            flow_title=flow_title,
+            flow_summary=flow_summary,
+            step_titles=step_titles,
+        )
+
+        words = reply.split(" ")
+        for i, word in enumerate(words):
+            chunk = word if i == len(words) - 1 else word + " "
+            yield _sse_event("token", {"text": chunk})
 
     yield _sse_event("done", {"status": "complete"})

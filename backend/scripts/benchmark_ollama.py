@@ -80,7 +80,7 @@ def extract_category(raw_text: str) -> str | None:
     return None
 
 
-def query_ollama(base_url: str, model: str, message: str, timeout: float = 60.0) -> tuple[str, float]:
+def query_ollama(base_url: str, model: str, message: str, timeout: float = 180.0) -> tuple[str, float]:
     url = f"{base_url.rstrip('/')}/api/chat"
     payload = {
         "model": model,

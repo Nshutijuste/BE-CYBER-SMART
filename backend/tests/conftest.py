@@ -1,7 +1,8 @@
 import os
 
-# Safe fake settings, so tests never need a real .env or a real database.
+# Safe fake settings, so tests never need a real .env, database, or live Ollama server.
 os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("OLLAMA_URL", "")
 os.environ.setdefault("DATABASE_URL", "postgresql://test:test@localhost:5432/test")
 os.environ.setdefault("JWT_SIGNING_KEY", "test-only-not-a-secret-jwt")
 os.environ.setdefault("HMAC_SECRET", "test-only-not-a-secret-hmac")

@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     frontend_origin: str = "http://localhost:3000"
     ollama_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:1.5b"
+    ollama_timeout_seconds: float = 20.0
     access_token_minutes: int = 15
     refresh_token_days: int = 14
 
