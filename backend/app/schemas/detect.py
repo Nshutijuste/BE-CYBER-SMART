@@ -56,6 +56,15 @@ class DatasetSummaryResponse(BaseModel):
     lookalike_examples: list[LookalikeExampleOut]
 
 
+class ModelStatusResponse(BaseModel):
+    isolation_forest_trees: int
+    sample_size: int
+    threshold: float
+    trained_benign_count: int
+    feature_names: list[str]
+    rules_baseline_threshold: int = 25
+
+
 class DetectLinkRequest(BaseModel):
     url: str = Field(min_length=4, max_length=2048)
     language: Literal["en", "rw", "fr"] | None = None
@@ -136,3 +145,12 @@ class DatasetSummaryResponse(BaseModel):
     by_split: dict[str, int]
     by_lookalike_technique: dict[str, int]
     lookalike_examples: list[LookalikeExampleOut]
+
+
+class ModelStatusResponse(BaseModel):
+    isolation_forest_trees: int
+    sample_size: int
+    threshold: float
+    trained_benign_count: int
+    feature_names: list[str]
+    rules_baseline_threshold: int = 25

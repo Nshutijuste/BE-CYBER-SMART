@@ -9,11 +9,13 @@ from app.schemas.detect import (
     DetectNumberResponse,
     DetectTextRequest,
     DetectTextResponse,
+    ModelStatusResponse,
     VirusTotalOut,
 )
 from app.services.input_guard import sanitize_user_input
 from app.services.link_number_checker import check_link_safety, check_phone_number
 from app.services.scam_analyzer import analyze_scam_text
+from app.services.scam_model import FEATURE_NAMES, load_or_train_isolation_forest
 from app.services.synthetic_dataset import generate_synthetic_dataset, summarize_dataset
 from app.services.triage_classifier import detect_language
 
@@ -113,3 +115,17 @@ def get_synthetic_dataset_summary() -> DatasetSummaryResponse:
     records = generate_synthetic_dataset()
     summary = summarize_dataset(records)
     return DatasetSummaryResponse(**summary)
+
+
+@router.get("/models/status", response_model=ModelStatusResponse)
+def get_detection_models_status() -> ModelStatusResponse:
+    """Return metadata for the trained Isolation Forest model and rules-only baseline."""
+    model = load_or_train_isolation_forest()
+    return ModelStatusResponse(
+        isolation_forest_trees=model.n_trees,
+        sample_size=model.sample_size,
+        threshold=model.threshold,
+        trained_benign_count=model.trained_benign_count,
+        feature_names=list(FEATURE_NAMES),
+        rules_baseline_threshold=25,
+    )
