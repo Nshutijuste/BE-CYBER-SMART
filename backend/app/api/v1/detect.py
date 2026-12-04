@@ -1,7 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from app.schemas.detect import (
     DatasetSummaryResponse,
+    DetectBreachRequest,
+    DetectBreachResponse,
     DetectedSignalOut,
     DetectLinkRequest,
     DetectLinkResponse,
@@ -13,6 +15,7 @@ from app.schemas.detect import (
     ModelStatusResponse,
     VirusTotalOut,
 )
+from app.services.breach_checker import check_email_breach, check_password_breach
 from app.services.input_guard import sanitize_user_input
 from app.services.link_number_checker import check_link_safety, check_phone_number
 from app.services.scam_analyzer import analyze_scam_text
@@ -167,3 +170,30 @@ def get_detection_models_status() -> ModelStatusResponse:
 def get_detection_models_eval() -> ModelEvalResponse:
     """Return recorded precision, recall, and false-positive metrics on the held-out test split."""
     return ModelEvalResponse(**evaluate_detection_models())
+
+
+@router.post("/breach", response_model=DetectBreachResponse)
+def detect_breach_status(body: DetectBreachRequest) -> DetectBreachResponse:
+    """Check password k-anonymity or email breach hygiene without storing or logging input."""
+    lang = body.language or "en"
+    if body.kind == "password":
+        res = check_password_breach(body.value, language=lang)
+    else:
+        try:
+            res = check_email_breach(body.value, language=lang)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return DetectBreachResponse(
+        kind=res.kind,  # type: ignore[arg-type]
+        breached=res.breached,
+        exposure_count=res.exposure_count,
+        risk_level=res.risk_level,  # type: ignore[arg-type]
+        source=res.source,
+        data_stored=res.data_stored,
+        masked_target=res.masked_target,
+        k_anonymity_prefix=res.k_anonymity_prefix,
+        summary=res.summary,
+        recommendations=res.recommendations,
+        hibp_url=res.hibp_url,
+    )

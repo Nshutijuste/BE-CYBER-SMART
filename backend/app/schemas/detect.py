@@ -87,6 +87,26 @@ class ModelEvalResponse(BaseModel):
     models: list[ModelEvalEntryOut]
 
 
+class DetectBreachRequest(BaseModel):
+    kind: Literal["password", "email"]
+    value: str = Field(min_length=4, max_length=256)
+    language: Literal["en", "rw", "fr"] | None = None
+
+
+class DetectBreachResponse(BaseModel):
+    kind: Literal["password", "email"]
+    breached: bool
+    exposure_count: int
+    risk_level: Literal["low", "medium", "high"]
+    source: str
+    data_stored: bool
+    masked_target: str
+    k_anonymity_prefix: str | None = None
+    summary: str
+    recommendations: list[str]
+    hibp_url: str
+
+
 class DetectLinkRequest(BaseModel):
     url: str = Field(min_length=4, max_length=2048)
     language: Literal["en", "rw", "fr"] | None = None
@@ -198,3 +218,23 @@ class ModelEvalResponse(BaseModel):
     recorded_at: str
     test_split_size: int
     models: list[ModelEvalEntryOut]
+
+
+class DetectBreachRequest(BaseModel):
+    kind: Literal["password", "email"]
+    value: str = Field(min_length=4, max_length=256)
+    language: Literal["en", "rw", "fr"] | None = None
+
+
+class DetectBreachResponse(BaseModel):
+    kind: Literal["password", "email"]
+    breached: bool
+    exposure_count: int
+    risk_level: Literal["low", "medium", "high"]
+    source: str
+    data_stored: bool
+    masked_target: str
+    k_anonymity_prefix: str | None = None
+    summary: str
+    recommendations: list[str]
+    hibp_url: str
