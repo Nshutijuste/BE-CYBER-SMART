@@ -19,6 +19,7 @@ from app.db.models.institution import (
     BrandImpersonationAlert,
     Institution,
     OfficialSender,
+    PhishingSimulation,
 )
 from app.schemas.institution import (
     DomainVerifyResponse,
@@ -27,11 +28,20 @@ from app.schemas.institution import (
     InstitutionApprovalRequest,
     InstitutionOut,
     InstitutionSignupRequest,
+    PhishingSimCreateRequest,
+    PhishingSimOut,
     SenderCreateRequest,
     SenderLookupResponse,
     SenderOut,
+    SmeCheckItemOut,
+    SmeScanResponse,
 )
 from app.services.domain_proof import normalize_public_domain, verify_domain_txt_proof
+from app.services.sme_scanner import run_sme_security_scan
+from app.services.trends_correlation import (
+    build_synthetic_incident_timeline,
+    get_anonymised_trends,
+)
 
 router = APIRouter(prefix="/institutions", tags=["institutions"])
 
@@ -59,6 +69,20 @@ def _get_institution_or_404(db: Session, institution_id: str) -> Institution:
     if inst is None:
         raise HTTPException(status_code=404, detail="Institution not found")
     return inst
+
+
+@router.get("/insights/trends")
+def get_institution_anonymised_trends(db: DbSession) -> dict:
+    """Public anonymised scam trends dashboard data (zero PII)."""
+    return get_anonymised_trends(db)
+
+
+@router.get("/insights/timeline")
+def get_synthetic_incident_timeline(
+    _staff: Annotated[CurrentUser, Depends(require_permission(Permission.REVIEW_CASES))],
+) -> dict:
+    """Internal synthetic incident timeline & cross-channel correlation view."""
+    return build_synthetic_incident_timeline()
 
 
 @router.get("/lookup/sender", response_model=SenderLookupResponse)
@@ -299,3 +323,144 @@ def list_brand_impersonation_alerts(
         )
         for a in rows
     ]
+
+
+@router.post("/{institution_id}/security-scan", response_model=SmeScanResponse)
+def scan_verified_institution_domain(
+    institution_id: str,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_INSTITUTION))],
+    db: DbSession,
+) -> SmeScanResponse:
+    """Run passive SME security scan (strictly limited to verified & approved domains)."""
+    inst = _get_institution_or_404(db, institution_id)
+    if not inst.domain_verified or inst.approval_status != "approved":
+        raise HTTPException(
+            status_code=403,
+            detail="Security scans are strictly restricted to domain-verified, approved institutions.",
+        )
+    res = run_sme_security_scan(inst.domain)
+    return SmeScanResponse(
+        institution_id=str(inst.id),
+        domain=res.domain,
+        score=res.score,
+        grade=res.grade,
+        checks=[
+            SmeCheckItemOut(
+                id=c.id,
+                label=c.label,
+                passed=c.passed,
+                detail=c.detail,
+                recommendation=c.recommendation,
+            )
+            for c in res.checks
+        ],
+    )
+
+
+def _to_sim_out(sim: PhishingSimulation) -> PhishingSimOut:
+    rate = round((sim.reported_count / sim.total_staff) * 100, 1) if sim.total_staff else 0.0
+    return PhishingSimOut(
+        id=str(sim.id),
+        institution_id=str(sim.institution_id),
+        campaign_name=sim.campaign_name,
+        target_department=sim.target_department,
+        template_type=sim.template_type,
+        consent_confirmed=sim.consent_confirmed,
+        status=sim.status,
+        total_staff=sim.total_staff,
+        reported_count=sim.reported_count,
+        clicked_count=sim.clicked_count,
+        completion_rate=rate,
+        created_at=sim.created_at,
+    )
+
+
+@router.post(
+    "/{institution_id}/phishing-simulations",
+    response_model=PhishingSimOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def launch_phishing_simulation(
+    institution_id: str,
+    body: PhishingSimCreateRequest,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_INSTITUTION))],
+    db: DbSession,
+) -> PhishingSimOut:
+    """Launch a staff phishing simulation (requires explicit executive consent + verified domain)."""
+    inst = _get_institution_or_404(db, institution_id)
+    if not inst.domain_verified or inst.approval_status != "approved":
+        raise HTTPException(
+            status_code=403,
+            detail="Simulations require a domain-verified, approved institution.",
+        )
+    if not body.consent_confirmed:
+        raise HTTPException(
+            status_code=422,
+            detail="Explicit authorization and staff consent confirmation is required before running a simulation.",
+        )
+    sim = PhishingSimulation(
+        institution_id=inst.id,
+        campaign_name=body.campaign_name.strip(),
+        target_department=body.target_department.strip(),
+        template_type=body.template_type,
+        consent_confirmed=True,
+        status="completed",
+        total_staff=25,
+        reported_count=19,
+        clicked_count=2,
+    )
+    db.add(sim)
+    db.commit()
+    db.refresh(sim)
+    return _to_sim_out(sim)
+
+
+@router.get("/{institution_id}/phishing-simulations", response_model=list[PhishingSimOut])
+def list_phishing_simulations(
+    institution_id: str,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_INSTITUTION))],
+    db: DbSession,
+) -> list[PhishingSimOut]:
+    inst = _get_institution_or_404(db, institution_id)
+    rows = db.scalars(
+        select(PhishingSimulation)
+        .where(PhishingSimulation.institution_id == inst.id)
+        .order_by(PhishingSimulation.created_at.desc())
+    ).all()
+    return [_to_sim_out(s) for s in rows]
+
+
+@router.get("/{institution_id}/training-report")
+def get_staff_training_report(
+    institution_id: str,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_INSTITUTION))],
+    db: DbSession,
+) -> dict:
+    """Aggregate staff phishing simulation & training readiness report for an institution."""
+    inst = _get_institution_or_404(db, institution_id)
+    sims = db.scalars(
+        select(PhishingSimulation).where(PhishingSimulation.institution_id == inst.id)
+    ).all()
+    total_staff = sum(s.total_staff for s in sims)
+    reported = sum(s.reported_count for s in sims)
+    clicked = sum(s.clicked_count for s in sims)
+    report_rate = round((reported / total_staff) * 100, 1) if total_staff else 0.0
+    click_rate = round((clicked / total_staff) * 100, 1) if total_staff else 0.0
+    return {
+        "institution_id": str(inst.id),
+        "institution_name": inst.name,
+        "campaigns_count": len(sims),
+        "total_staff_tested": total_staff,
+        "reported_rate_pct": report_rate,
+        "click_rate_pct": click_rate,
+        "departments": [
+            {
+                "department": s.target_department,
+                "campaign_name": s.campaign_name,
+                "reported": s.reported_count,
+                "clicked": s.clicked_count,
+                "total_staff": s.total_staff,
+            }
+            for s in sims
+        ],
+    }

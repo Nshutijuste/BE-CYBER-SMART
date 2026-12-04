@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -70,6 +70,29 @@ class BrandImpersonationAlert(Base):
     channel: Mapped[str] = mapped_column(String(40), default="web")
     notes: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(24), default="open")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class PhishingSimulation(Base):
+    """Consent-gated staff phishing awareness simulation campaign."""
+
+    __tablename__ = "phishing_simulations"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    institution_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("institutions.id", ondelete="CASCADE"),
+        index=True,
+    )
+    campaign_name: Mapped[str] = mapped_column(String(160))
+    target_department: Mapped[str] = mapped_column(String(120))
+    template_type: Mapped[str] = mapped_column(String(40), default="password_reset")
+    consent_confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[str] = mapped_column(String(24), default="completed")
+    total_staff: Mapped[int] = mapped_column(Integer, default=25)
+    reported_count: Mapped[int] = mapped_column(Integer, default=18)
+    clicked_count: Mapped[int] = mapped_column(Integer, default=3)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

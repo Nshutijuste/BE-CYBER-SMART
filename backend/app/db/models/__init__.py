@@ -6,6 +6,7 @@ from app.db.models.institution import (
     BrandImpersonationAlert,
     Institution,
     OfficialSender,
+    PhishingSimulation,
 )
 from app.db.models.kb import KbChunk
 from app.db.models.known_device import KnownDevice
@@ -31,6 +32,7 @@ __all__ = [
     "LoginAttempt",
     "MfaCredential",
     "OfficialSender",
+    "PhishingSimulation",
     "RefreshToken",
     "Role",
     "ScamReport",

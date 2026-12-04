@@ -71,3 +71,41 @@ class ImpersonationAlertOut(BaseModel):
 
 class InstitutionApprovalRequest(BaseModel):
     approval_status: Literal["approved", "rejected"]
+
+
+class SmeCheckItemOut(BaseModel):
+    id: str
+    label: str
+    passed: bool
+    detail: str
+    recommendation: str
+
+
+class SmeScanResponse(BaseModel):
+    institution_id: str
+    domain: str
+    score: int
+    grade: str
+    checks: list[SmeCheckItemOut]
+
+
+class PhishingSimCreateRequest(BaseModel):
+    campaign_name: str = Field(min_length=3, max_length=160)
+    target_department: str = Field(min_length=2, max_length=120)
+    consent_confirmed: bool
+    template_type: Literal["momo_invoice", "password_reset", "hr_policy"] = "password_reset"
+
+
+class PhishingSimOut(BaseModel):
+    id: str
+    institution_id: str
+    campaign_name: str
+    target_department: str
+    template_type: str
+    consent_confirmed: bool
+    status: str
+    total_staff: int
+    reported_count: int
+    clicked_count: int
+    completion_rate: float
+    created_at: datetime
