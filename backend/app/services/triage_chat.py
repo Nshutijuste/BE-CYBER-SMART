@@ -65,9 +65,10 @@ def _build_chat_messages(
             "No local database entry matched directly. Use your general cybersecurity and outside-world knowledge to give a helpful, accurate answer."
         )
 
+    target_lang = "simple, clear English" if language == "rw" else lang_name
     system_prompt = (
         "You are Be Cyber Smart, a helpful, intelligent cybersecurity assistant for Rwanda. "
-        f"Reason carefully and respond naturally in {lang_name} (matching the user's language, especially Kinyarwanda, English, or French). "
+        f"Reason carefully and respond naturally in {target_lang}. "
         "You may use both the verified local context below AND your broader real-world cybersecurity and technical knowledge to answer clearly and practically. "
         "Give immediate protective advice first when an incident is described. "
         "NEVER ask for real PINs, OTP codes, passwords, or bank card numbers. "
@@ -253,7 +254,43 @@ def stream_triage_chat(
     yield _sse_event("meta", meta_payload)
 
     emitted_any = False
-    if active_client is not None and active_client.is_configured:
+    # When the user writes in Kinyarwanda and we have verified Kinyarwanda guidance (flow or KB match),
+    # stream the fluent, verified Kinyarwanda response directly instead of letting a small LLM mangle RW grammar.
+    has_verified_rw = result.language == "rw" and (
+        (flow_title is not None and not result.needs_clarification) or len(kb_hits) > 0
+    )
+
+    if has_verified_rw:
+        if flow_title and flow_summary:
+            rw_reply = _compose_reply_text(
+                category=result.category,
+                needs_clarification=result.needs_clarification,
+                fallback_message=result.fallback_message,
+                language="rw",
+                flow_title=flow_title,
+                flow_summary=flow_summary,
+                step_titles=step_titles,
+            )
+        else:
+            top = kb_hits[0]
+            rw_reply = f"{top.title}: {top.snippet}"
+        for i, word in enumerate(rw_reply.split(" ")):
+            chunk = word if i == len(rw_reply.split(" ")) - 1 else word + " "
+            emitted_any = True
+            yield _sse_event("token", {"text": chunk})
+
+    if (
+        not has_verified_rw
+        and active_client is not None
+        and active_client.is_configured
+    ):
+        if result.language == "rw":
+            rw_note = (
+                "Ntabwo mfite Kinyarwanda ihagije kuri iki kibazo cyihariye; "
+                "dore igisubizo cyoroshye mu Cyongereza:\n\n"
+            )
+            yield _sse_event("token", {"text": rw_note})
+
         messages = _build_chat_messages(
             safe_message=safe_message,
             language=result.language,
