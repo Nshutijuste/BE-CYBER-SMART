@@ -1,0 +1,310 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+interface ReportReceipt {
+  reference_code: string;
+  is_anonymous: boolean;
+  category: string;
+  channel: string;
+  status: string;
+  redacted_secrets: string[];
+  privacy_warning: string | null;
+  created_at: string;
+}
+
+const CATEGORIES = [
+  { value: "mobile_money_scam", label: "Mobile Money / MoMo Scam" },
+  { value: "account_hijack", label: "Account Hijack / SIM Swap" },
+  { value: "phishing_link", label: "Phishing / Fake Link" },
+  { value: "extortion_or_impersonation", label: "Extortion or Impersonation" },
+  { value: "other", label: "Other Cyber Incident" },
+];
+
+const CHANNELS = [
+  { value: "whatsapp", label: "WhatsApp" },
+  { value: "sms", label: "SMS" },
+  { value: "call", label: "Phone Call" },
+  { value: "website", label: "Website / Link" },
+  { value: "app", label: "Mobile App" },
+  { value: "other", label: "Other" },
+];
+
+export default function ReportScamForm() {
+  const [isAnonymous, setIsAnonymous] = useState(true);
+  const [reporterName, setReporterName] = useState("");
+  const [reporterContact, setReporterContact] = useState("");
+  const [category, setCategory] = useState("mobile_money_scam");
+  const [channel, setChannel] = useState("whatsapp");
+  const [suspectIdentifier, setSuspectIdentifier] = useState("");
+  const [amountLost, setAmountLost] = useState("");
+  const [summary, setSummary] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<ReportReceipt | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (summary.trim().length < 10) {
+      setError("Please describe what happened (at least 10 characters).");
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const parsedAmount = amountLost.trim() ? Number(amountLost.trim()) : null;
+      const res = await fetch("/api/v1/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          is_anonymous: isAnonymous,
+          reporter_name: isAnonymous ? null : reporterName.trim() || null,
+          reporter_contact: isAnonymous ? null : reporterContact.trim() || null,
+          category,
+          channel,
+          suspect_identifier: suspectIdentifier.trim() || null,
+          amount_lost_rwf: parsedAmount !== null && !Number.isNaN(parsedAmount) ? parsedAmount : null,
+          summary: summary.trim(),
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`Could not submit report (HTTP ${res.status}).`);
+      }
+      setReceipt(await res.json());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not submit report.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (receipt) {
+    return (
+      <div className="mx-auto max-w-2xl motion-safe:animate-rise rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="rounded-[3px] bg-[#4db814]/15 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[#078a0f] dark:text-[#4db814]">
+            Report {receipt.status}
+          </span>
+          <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">
+            {receipt.is_anonymous ? "Anonymous" : "Named report"}
+          </span>
+        </div>
+
+        <div className="space-y-1">
+          <p className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">
+            Your tracking reference code
+          </p>
+          <p className="font-mono text-2xl sm:text-3xl font-extrabold text-[#004181] dark:text-[#b2cde3]">
+            {receipt.reference_code}
+          </p>
+        </div>
+
+        {receipt.privacy_warning && (
+          <div className="rounded-[3px] border border-amber-400/50 bg-amber-50 p-3 text-[13px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+            {receipt.privacy_warning}
+          </div>
+        )}
+
+        <p className="text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
+          Save this reference code to check your case status. If money was taken or your SIM was swapped, call{" "}
+          <a href="tel:166" className="font-bold text-[#004181] underline dark:text-[#b2cde3]">
+            RIB 166
+          </a>{" "}
+          or your mobile network (<a href="tel:100" className="font-bold text-[#004181] underline dark:text-[#b2cde3]">100</a>) right away.
+        </p>
+
+        <div className="flex flex-wrap gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              setReceipt(null);
+              setSummary("");
+              setSuspectIdentifier("");
+              setAmountLost("");
+            }}
+            className="rounded-[3px] bg-[#004181] px-5 py-2.5 text-[14px] font-bold text-white hover:bg-[#003466] dark:bg-[#b2cde3] dark:text-[#001433]"
+          >
+            Submit another report
+          </button>
+          <Link
+            href="/triage"
+            className="rounded-[3px] border border-slate-300 px-5 py-2.5 text-[14px] font-bold text-slate-800 hover:bg-slate-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+          >
+            Check incident steps →
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto max-w-2xl rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-6"
+    >
+      {/* Anonymous vs Named selector */}
+      <div className="space-y-2">
+        <span className="block text-[14px] font-bold text-slate-900 dark:text-white">
+          How would you like to report?
+        </span>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => setIsAnonymous(true)}
+            className={`rounded-[3px] border px-4 py-3 text-left transition-all ${
+              isAnonymous
+                ? "border-[#004181] bg-[#004181] text-white dark:border-[#b2cde3] dark:bg-[#b2cde3] dark:text-[#001433]"
+                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-white"
+            }`}
+          >
+            <span className="block font-bold text-[14px]">Anonymous</span>
+            <span className="block text-[12px] opacity-85">No name or contact stored</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAnonymous(false)}
+            className={`rounded-[3px] border px-4 py-3 text-left transition-all ${
+              !isAnonymous
+                ? "border-[#004181] bg-[#004181] text-white dark:border-[#b2cde3] dark:bg-[#b2cde3] dark:text-[#001433]"
+                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-white"
+            }`}
+          >
+            <span className="block font-bold text-[14px]">Named</span>
+            <span className="block text-[12px] opacity-85">Include contact for follow-up</span>
+          </button>
+        </div>
+      </div>
+
+      {!isAnonymous && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label htmlFor="rep-name" className="block text-[13px] font-bold text-slate-800 dark:text-slate-200">
+              Your name
+            </label>
+            <input
+              id="rep-name"
+              type="text"
+              value={reporterName}
+              onChange={(e) => setReporterName(e.target.value)}
+              placeholder="Optional name"
+              className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="rep-contact" className="block text-[13px] font-bold text-slate-800 dark:text-slate-200">
+              Phone or email
+            </label>
+            <input
+              id="rep-contact"
+              type="text"
+              value={reporterContact}
+              onChange={(e) => setReporterContact(e.target.value)}
+              placeholder="+250... or email"
+              className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <label htmlFor="rep-cat" className="block text-[13px] font-bold text-slate-800 dark:text-slate-200">
+            Scam / incident type
+          </label>
+          <select
+            id="rep-cat"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="rep-chan" className="block text-[13px] font-bold text-slate-800 dark:text-slate-200">
+            Where it happened
+          </label>
+          <select
+            id="rep-chan"
+            value={channel}
+            onChange={(e) => setChannel(e.target.value)}
+            className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+          >
+            {CHANNELS.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <label htmlFor="rep-suspect" className="block text-[13px] font-bold text-slate-800 dark:text-slate-200">
+            Scammer phone, handle, or link (optional)
+          </label>
+          <input
+            id="rep-suspect"
+            type="text"
+            value={suspectIdentifier}
+            onChange={(e) => setSuspectIdentifier(e.target.value)}
+            placeholder="e.g. +25078... or fake link"
+            className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="rep-amount" className="block text-[13px] font-bold text-slate-800 dark:text-slate-200">
+            Amount lost in RWF (optional)
+          </label>
+          <input
+            id="rep-amount"
+            type="number"
+            min={0}
+            value={amountLost}
+            onChange={(e) => setAmountLost(e.target.value)}
+            placeholder="0"
+            className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="rep-summary" className="block text-[13px] font-bold text-slate-800 dark:text-slate-200">
+          What happened? (Do not include your real PIN, OTP, or password)
+        </label>
+        <textarea
+          id="rep-summary"
+          rows={4}
+          value={summary}
+          onChange={(e) => setSummary(e.target.value)}
+          placeholder="Describe what the scammer sent or asked you to do..."
+          className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+        />
+      </div>
+
+      {error && (
+        <p className="rounded-[3px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
+          {error}
+        </p>
+      )}
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="rounded-[3px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433]"
+        >
+          {submitting ? "Submitting..." : "Submit report"}
+        </button>
+      </div>
+    </form>
+  );
+}

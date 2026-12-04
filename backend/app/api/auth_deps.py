@@ -61,6 +61,17 @@ def get_current_user(
     )
 
 
+def get_optional_current_user(
+    request: Request,
+    tokens: Annotated[TokenService, Depends(get_token_service)],
+    users: Annotated[UserRepository, Depends(get_user_repository)],
+) -> CurrentUser | None:
+    try:
+        return get_current_user(request, tokens, users)
+    except NotAuthenticatedError:
+        return None
+
+
 def require_permission(permission: Permission) -> Callable[..., CurrentUser]:
     def check(user: Annotated[CurrentUser, Depends(get_current_user)]) -> CurrentUser:
         if user.role in MFA_REQUIRED_ROLES and not user.mfa_verified:

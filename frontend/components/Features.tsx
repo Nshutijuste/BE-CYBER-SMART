@@ -162,7 +162,13 @@ export default async function Features() {
                   </OpenChatButton>
                 ) : (
                   <Link
-                    href={key === "learn" ? "/learn" : "/triage"}
+                    href={
+                      key === "learn"
+                        ? "/learn"
+                        : key === "report"
+                          ? "/report"
+                          : "/triage"
+                    }
                     className="block rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
                   >
                     {inner}

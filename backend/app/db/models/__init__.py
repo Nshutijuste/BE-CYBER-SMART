@@ -5,6 +5,7 @@ from app.db.models.known_device import KnownDevice
 from app.db.models.login_attempt import LoginAttempt
 from app.db.models.mfa_credential import MfaCredential
 from app.db.models.refresh_token import RefreshToken
+from app.db.models.report import ScamReport
 from app.db.models.user import Role, User
 
 __all__ = [
@@ -18,5 +19,6 @@ __all__ = [
     "MfaCredential",
     "RefreshToken",
     "Role",
+    "ScamReport",
     "User",
 ]
