@@ -84,7 +84,13 @@ export default function IncidentChatWidget() {
   }, [messages, loading, open, view]);
 
   useEffect(() => {
+    const onOpenChat = () => {
+      setOpen(true);
+      setView("chat");
+    };
+    window.addEventListener("bcs:open-chat", onOpenChat);
     return () => {
+      window.removeEventListener("bcs:open-chat", onOpenChat);
       abortRef.current?.abort();
     };
   }, []);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OpenChatButton from "@/components/OpenChatButton";
 import { getDictionary } from "@/i18n/server";
 
 const ORDER = ["learn", "help", "check", "report"] as const;
@@ -155,15 +156,17 @@ export default async function Features() {
                 key={key}
                 className="group relative flex flex-col justify-between rounded-[3px] border border-slate-300/80 bg-[#d8e1eb]/60 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-blue-400/25 dark:bg-[#0b2b5c]/85 dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.18)] dark:hover:border-blue-300/40 dark:hover:bg-[#0e3570]"
               >
-                {key === "learn" ? (
+                {key === "help" ? (
+                  <OpenChatButton className="block w-full text-left rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime">
+                    {inner}
+                  </OpenChatButton>
+                ) : (
                   <Link
-                    href="/learn"
+                    href={key === "learn" ? "/learn" : "/triage"}
                     className="block rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
                   >
                     {inner}
                   </Link>
-                ) : (
-                  inner
                 )}
               </li>
             );
