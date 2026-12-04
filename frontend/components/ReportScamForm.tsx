@@ -115,6 +115,13 @@ export default function ReportScamForm() {
         </p>
 
         <div className="flex flex-wrap gap-3 pt-2">
+          <a
+            href={`/api/v1/reports/${receipt.reference_code}/pdf`}
+            download
+            className="rounded-[3px] bg-[#004181] px-5 py-2.5 text-[14px] font-bold text-white hover:bg-[#003466] dark:bg-[#4db814] dark:text-[#001433]"
+          >
+            Download Evidence PDF
+          </a>
           <button
             type="button"
             onClick={() => {
@@ -123,7 +130,7 @@ export default function ReportScamForm() {
               setSuspectIdentifier("");
               setAmountLost("");
             }}
-            className="rounded-[3px] bg-[#004181] px-5 py-2.5 text-[14px] font-bold text-white hover:bg-[#003466] dark:bg-[#b2cde3] dark:text-[#001433]"
+            className="rounded-[3px] border border-slate-300 px-5 py-2.5 text-[14px] font-bold text-slate-800 hover:bg-slate-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
           >
             Submit another report
           </button>

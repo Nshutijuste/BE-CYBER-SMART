@@ -104,3 +104,10 @@ def test_submit_named_report_encrypts_pii_with_aad_binding(report_db):
     assert lookup.json()["status"] == "submitted"
 
     assert client.get("/api/v1/reports/BCS-MISSING").status_code == 404
+
+    pdf_res = client.get(f"/api/v1/reports/{ref}/pdf")
+    assert pdf_res.status_code == 200
+    assert pdf_res.headers["content-type"] == "application/pdf"
+    assert pdf_res.content.startswith(b"%PDF-")
+
+    assert client.get("/api/v1/reports/BCS-MISSING/pdf").status_code == 404

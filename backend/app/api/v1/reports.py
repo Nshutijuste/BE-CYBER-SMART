@@ -1,7 +1,7 @@
 import secrets
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,6 +12,7 @@ from app.db.models.report import ScamReport
 from app.schemas.report import CreateReportRequest, CreateReportResponse, ReportStatusResponse
 from app.services.input_guard import sanitize_user_input
 from app.services.report_crypto import encrypt_optional
+from app.services.report_pdf import build_report_pdf
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -92,4 +93,26 @@ def lookup_report_status(reference_code: str, db: Session = Depends(get_db)) -> 
         channel=report.channel,
         status=report.status,
         created_at=report.created_at,
+    )
+
+
+@router.get("/{reference_code}/pdf")
+def download_report_pdf(
+    reference_code: str,
+    db: Session = Depends(get_db),
+    cipher: Annotated[FieldCipher, Depends(get_field_cipher)] = None,  # type: ignore[assignment]
+) -> Response:
+    """Generate and download a shareable PDF evidence summary for a report."""
+    report = db.scalar(
+        select(ScamReport).where(ScamReport.reference_code == reference_code.strip().upper())
+    )
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    pdf_bytes = build_report_pdf(report, cipher)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{report.reference_code}-evidence-report.pdf"'
+        },
     )
