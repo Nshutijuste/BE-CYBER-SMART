@@ -1,7 +1,18 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import admin, alerts, auth, detect, health, learn, me, reports, triage
+from app.api.v1 import (
+    admin,
+    alerts,
+    auth,
+    detect,
+    health,
+    institutions,
+    learn,
+    me,
+    reports,
+    triage,
+)
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
@@ -35,3 +46,4 @@ app.include_router(triage.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
 app.include_router(detect.router, prefix="/api/v1")
 app.include_router(alerts.router, prefix="/api/v1")
+app.include_router(institutions.router, prefix="/api/v1")

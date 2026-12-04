@@ -2,6 +2,11 @@ from app.db.models.alert import CommunityAlert
 from app.db.models.audit_entry import AuditEntry
 from app.db.models.content import ContentAudience, ContentItem, ContentTranslation
 from app.db.models.content_review import ContentReview
+from app.db.models.institution import (
+    BrandImpersonationAlert,
+    Institution,
+    OfficialSender,
+)
 from app.db.models.kb import KbChunk
 from app.db.models.known_device import KnownDevice
 from app.db.models.lesson_progress import LessonProgress
@@ -13,16 +18,19 @@ from app.db.models.user import Role, User
 
 __all__ = [
     "AuditEntry",
+    "BrandImpersonationAlert",
     "CommunityAlert",
     "ContentAudience",
     "ContentItem",
     "ContentReview",
     "ContentTranslation",
+    "Institution",
     "KbChunk",
     "KnownDevice",
     "LessonProgress",
     "LoginAttempt",
     "MfaCredential",
+    "OfficialSender",
     "RefreshToken",
     "Role",
     "ScamReport",
