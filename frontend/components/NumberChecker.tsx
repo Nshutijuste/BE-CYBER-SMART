@@ -20,6 +20,7 @@ type NumberCheckResponse = {
   language: "en" | "rw" | "fr";
   summary: string;
   signals: SignalItem[];
+  score_breakdown?: string[];
   guidance: string[];
   redacted_secrets: string[];
   privacy_warning?: string | null;
@@ -210,6 +211,19 @@ export default function NumberChecker() {
             </div>
 
             <p className="text-sm text-slate-700 dark:text-slate-200">{result.summary}</p>
+
+            {result.score_breakdown && result.score_breakdown.length > 0 && (
+              <div className="rounded-[3px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                  How this score was calculated
+                </p>
+                <ul className="space-y-1 text-xs font-mono text-slate-700 dark:text-slate-200 list-disc pl-4">
+                  {result.score_breakdown.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {result.signals.length > 0 && (
               <div className="space-y-2.5 pt-1">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import LinkChecker from "@/components/LinkChecker";
 import NumberChecker from "@/components/NumberChecker";
@@ -14,8 +14,26 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "number", label: "Phone / MoMo number" },
 ];
 
+type EvalEntry = {
+  model_name: string;
+  precision: number;
+  recall: number;
+  false_positive_rate: number;
+  lookalike_recall: number;
+};
+
 export default function DetectWorkspace() {
   const [activeTab, setActiveTab] = useState<TabId>("text");
+  const [evalModels, setEvalModels] = useState<EvalEntry[]>([]);
+
+  useEffect(() => {
+    fetch("/api/v1/detect/models/eval")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.models) setEvalModels(data.models);
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -48,6 +66,33 @@ export default function DetectWorkspace() {
       {activeTab === "text" && <ScamTextAnalyzer />}
       {activeTab === "link" && <LinkChecker />}
       {activeTab === "number" && <NumberChecker />}
+
+      {evalModels.length > 0 && (
+        <section className="rounded-[3px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Detection Transparency · Recorded Evaluation Metrics
+            </h2>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Held-out synthetic + lookalike test split (60 samples)
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {evalModels.map((m) => (
+              <div
+                key={m.model_name}
+                className="rounded-[3px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]"
+              >
+                <p className="text-xs font-bold text-slate-900 dark:text-white">{m.model_name}</p>
+                <p className="mt-1 text-xs font-mono text-slate-600 dark:text-slate-300">
+                  Precision: {(m.precision * 100).toFixed(0)}% · Recall: {(m.recall * 100).toFixed(0)}% · FPR:{" "}
+                  {(m.false_positive_rate * 100).toFixed(0)}%
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

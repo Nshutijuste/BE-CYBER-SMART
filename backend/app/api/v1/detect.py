@@ -18,7 +18,7 @@ from app.services.link_number_checker import check_link_safety, check_phone_numb
 from app.services.scam_analyzer import analyze_scam_text
 from app.services.scam_eval import evaluate_detection_models
 from app.services.scam_model import FEATURE_NAMES, load_or_train_isolation_forest
-from app.services.synthetic_dataset import generate_synthetic_dataset, summarize_dataset
+from app.services.synthetic_dataset import extract_sample_features, generate_synthetic_dataset, summarize_dataset
 from app.services.triage_classifier import detect_language
 
 router = APIRouter(prefix="/detect", tags=["detect"])
@@ -37,12 +37,30 @@ def _to_signal_out(signals: list) -> list[DetectedSignalOut]:
     ]
 
 
+def _build_score_breakdown(signals: list, *, total_score: int, extra: str | None = None) -> list[str]:
+    if not signals:
+        items = [f"0 points from rule signals (total {total_score}/100)"]
+    else:
+        items = [f"+{s.weight} pts — {s.label} ({s.matched_excerpt})" for s in signals]
+        items.append(f"Capped total: {total_score}/100")
+    if extra:
+        items.append(extra)
+    return items
+
+
 @router.post("/text", response_model=DetectTextResponse)
 def detect_scam_text(body: DetectTextRequest) -> DetectTextResponse:
     """Analyze a suspicious SMS, WhatsApp, or email text and return scored risk signals."""
     lang = detect_language(body.text, body.language)
     guard = sanitize_user_input(body.text, language=lang)
     res = analyze_scam_text(guard.sanitized_text, language=body.language)
+    if_model = load_or_train_isolation_forest()
+    _, anomaly_score = if_model.predict(extract_sample_features(guard.sanitized_text))
+    breakdown = _build_score_breakdown(
+        list(res.signals),
+        total_score=res.risk_score,
+        extra=f"Isolation Forest anomaly score: {anomaly_score:.2f} (threshold {if_model.threshold:.2f})",
+    )
     return DetectTextResponse(
         risk_score=res.risk_score,
         risk_level=res.risk_level,  # type: ignore[arg-type]
@@ -53,6 +71,8 @@ def detect_scam_text(body: DetectTextRequest) -> DetectTextResponse:
         ai_risk_level=res.ai_risk_level,  # type: ignore[arg-type]
         ai_indicators=_to_signal_out(res.ai_indicators),
         ai_disclaimer=res.ai_disclaimer,
+        anomaly_score=anomaly_score,
+        score_breakdown=breakdown,
         redacted_secrets=list(guard.detected_types),
         privacy_warning=guard.warning_message,
     )
@@ -74,6 +94,11 @@ def detect_suspicious_link(body: DetectLinkRequest) -> DetectLinkResponse:
         language=res.language,  # type: ignore[arg-type]
         summary=res.summary,
         signals=_to_signal_out(res.signals),
+        score_breakdown=_build_score_breakdown(
+            res.signals,
+            total_score=res.risk_score,
+            extra=f"VirusTotal status: {vt.status}" if vt else None,
+        ),
         virustotal=VirusTotalOut(
             status=vt.status if vt else "not_configured",
             gui_url=vt.gui_url if vt else "https://www.virustotal.com/gui/home/url",
@@ -105,6 +130,11 @@ def detect_suspicious_number(body: DetectNumberRequest) -> DetectNumberResponse:
         language=res.language,  # type: ignore[arg-type]
         summary=res.summary,
         signals=_to_signal_out(res.signals),
+        score_breakdown=_build_score_breakdown(
+            res.signals,
+            total_score=res.risk_score,
+            extra=f"Number classification: {res.carrier_or_region}",
+        ),
         guidance=res.guidance,
         redacted_secrets=list(guard.detected_types) if guard else [],
         privacy_warning=guard.warning_message if guard else None,

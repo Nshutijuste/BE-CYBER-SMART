@@ -34,6 +34,8 @@ class DetectTextResponse(BaseModel):
     ai_risk_level: Literal["low", "medium", "high"] = "low"
     ai_indicators: list[DetectedSignalOut] = []
     ai_disclaimer: str = ""
+    anomaly_score: float | None = None
+    score_breakdown: list[str] = []
     redacted_secrets: list[str] = []
     privacy_warning: str | None = None
 
@@ -118,6 +120,7 @@ class DetectLinkResponse(BaseModel):
     language: Literal["en", "rw", "fr"]
     summary: str
     signals: list[DetectedSignalOut]
+    score_breakdown: list[str] = []
     virustotal: VirusTotalOut
 
 
@@ -144,6 +147,7 @@ class DetectNumberResponse(BaseModel):
     language: Literal["en", "rw", "fr"]
     summary: str
     signals: list[DetectedSignalOut]
+    score_breakdown: list[str] = []
     guidance: list[str]
     redacted_secrets: list[str] = []
     privacy_warning: str | None = None

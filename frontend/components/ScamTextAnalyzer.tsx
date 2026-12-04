@@ -21,6 +21,8 @@ interface DetectTextResult {
   ai_risk_level?: "low" | "medium" | "high";
   ai_indicators?: Signal[];
   ai_disclaimer?: string;
+  anomaly_score?: number | null;
+  score_breakdown?: string[];
   redacted_secrets: string[];
   privacy_warning: string | null;
 }
@@ -163,6 +165,19 @@ export default function ScamTextAnalyzer() {
           <p className="text-[16px] font-medium leading-relaxed text-slate-900 dark:text-white">
             {result.summary}
           </p>
+
+          {result.score_breakdown && result.score_breakdown.length > 0 && (
+            <div className="rounded-[3px] border border-slate-200 bg-slate-50/80 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                How this score was calculated
+              </p>
+              <ul className="space-y-1 text-xs font-mono text-slate-700 dark:text-slate-200 list-disc pl-4">
+                {result.score_breakdown.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {result.signals.length > 0 && (
             <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-white/10">
