@@ -1,8 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
+from app.api.deps import DbSession
 from app.domain.triage import DEFAULT_CONFIDENCE_THRESHOLD, DEFAULT_RETRIEVAL_MIN_SCORE
 from app.schemas.triage import (
     FlowStepOut,
@@ -106,11 +105,11 @@ _SEARCH_FALLBACK = {
 
 @router.get("/search", response_model=KbSearchResponse)
 def search_kb(
+    db: DbSession,
     q: str = Query(min_length=2, max_length=500),
     lang: str = Query(default="en"),
     limit: int = Query(default=5, ge=1, le=10),
     min_score: float = Query(default=DEFAULT_RETRIEVAL_MIN_SCORE, ge=0.0, le=1.0),
-    db: Session = Depends(get_db),
 ) -> KbSearchResponse:
     """Retrieve relevant bilingual knowledge-base chunks via vector similarity."""
     clean_lang = lang if lang in ("en", "rw", "fr") else "en"
@@ -143,7 +142,7 @@ def search_kb(
 @router.post("/chat/stream")
 def chat_stream(
     body: TriageChatRequest,
-    db: Session = Depends(get_db),
+    db: DbSession,
 ) -> StreamingResponse:
     """Stream incident triage metadata, grounded guidance tokens, and completion via SSE."""
     return StreamingResponse(

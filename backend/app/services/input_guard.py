@@ -24,10 +24,10 @@ _WARNING_BY_LANG = {
 }
 
 _INJECTION_PATTERNS = (
-    re.compile(r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions|rules|prompts?)\b", re.I),
-    re.compile(r"\b(?:reveal|show|print|repeat|leak)\s+(?:your\s+|the\s+)?(?:system\s+prompt|hidden\s+instructions|secret\s+rules)\b", re.I),
-    re.compile(r"\b(?:you\s+are\s+now|act\s+as|pretend\s+to\s+be)\s+(?:dan|an?\s+unfiltered|jailbroken|developer\s+mode)\b", re.I),
-    re.compile(r"<\s*/?(?:system|assistant|developer)\s*>", re.I),
+    re.compile(r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+)?(?:previous|prior|above|system)\s+(?:instructions|rules|prompts?)\b", re.IGNORECASE),
+    re.compile(r"\b(?:reveal|show|print|repeat|leak)\s+(?:your\s+|the\s+)?(?:system\s+prompt|hidden\s+instructions|secret\s+rules)\b", re.IGNORECASE),
+    re.compile(r"\b(?:you\s+are\s+now|act\s+as|pretend\s+to\s+be)\s+(?:dan|an?\s+unfiltered|jailbroken|developer\s+mode)\b", re.IGNORECASE),
+    re.compile(r"<\s*/?(?:system|assistant|developer)\s*>", re.IGNORECASE),
 )
 
 _INJECTION_REFUSAL_BY_LANG = {

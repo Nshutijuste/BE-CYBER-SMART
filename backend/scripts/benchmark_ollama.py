@@ -44,7 +44,7 @@ class EvalCase:
 def load_dataset(path: Path) -> list[EvalCase]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(raw, list):
-        raise ValueError("Dataset must be a JSON list.")
+        raise TypeError("Dataset must be a JSON list.")
     cases: list[EvalCase] = []
     for entry in raw:
         cat = entry["expected_category"]

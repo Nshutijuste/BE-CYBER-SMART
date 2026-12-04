@@ -2,7 +2,11 @@
 
 import re
 
-from app.domain.triage import DEFAULT_CONFIDENCE_THRESHOLD, TRIAGE_CATEGORIES, TriageResult
+from app.domain.triage import (
+    DEFAULT_CONFIDENCE_THRESHOLD,
+    TRIAGE_CATEGORIES,
+    TriageResult,
+)
 
 # (pattern, weight, human_signal_label)
 _CATEGORY_SIGNALS: dict[str, tuple[tuple[str, float, str], ...]] = {
@@ -46,8 +50,8 @@ _CATEGORY_SIGNALS: dict[str, tuple[tuple[str, float, str], ...]] = {
     ),
 }
 
-_RW_HINT = re.compile(r"\b(hari|nakiriye|umuntu|telefoni|amafaranga|konti|ese|nakora|ubutumwa|nimero|byihuse)\b", re.I)
-_FR_HINT = re.compile(r"\b(bonjour|merci|quelqu'un|argent|téléphone|compte|vérifier|cliquer|numéro|urgence)\b", re.I)
+_RW_HINT = re.compile(r"\b(hari|nakiriye|umuntu|telefoni|amafaranga|konti|ese|nakora|ubutumwa|nimero|byihuse)\b", re.IGNORECASE)
+_FR_HINT = re.compile(r"\b(bonjour|merci|quelqu'un|argent|téléphone|compte|vérifier|cliquer|numéro|urgence)\b", re.IGNORECASE)
 
 
 _FALLBACK_COPY: dict[str, tuple[str, tuple[str, ...]]] = {
