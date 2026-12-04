@@ -1,7 +1,7 @@
 ---
 title: "Ntuzigere usangira kode y'inshuro imwe"
 summary: "Kode y'inshuro imwe ni urufunguzo rwa konti yawe. Banki n'ibigo nyakuri ntibigusaba kode yawe."
-status: in_review
+status: published
 ---
 ## Kode y'inshuro imwe ni iki?
 Ni umubare mugufi, akenshi imibare 4 kugeza kuri 6, woherezwa kuri telefoni cyangwa imeri yawe iyo winjira cyangwa wishyura.

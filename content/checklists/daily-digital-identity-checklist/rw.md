@@ -1,7 +1,7 @@
 ---
 title: "Urutonde rwa buri munsi rwo kurinda umwirondoro wawe"
 summary: "Ibintu by'ingenzi wakora mu minota ibiri buri munsi kugira ngo urinde telefoni, SIM kadi, konti n'umwirondoro wawe."
-status: in_review
+status: published
 ---
 ## Mu gitondo no kuri telefoni
 - Reba ko telefoni yawe igifite rezo ya telefoni (kubura rezo bitunguranye bishobora kugaragaza ko hari uwibye SIM yawe).

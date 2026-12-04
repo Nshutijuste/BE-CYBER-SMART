@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import CommunityReviewWidget from "@/components/CommunityReviewWidget";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import InteractiveChecklist from "@/components/InteractiveChecklist";
@@ -98,6 +99,8 @@ export default async function LearnDetailPage({
               <SafeMarkdown content={detail.body} />
             )}
           </div>
+
+          <CommunityReviewWidget slug={detail.slug} kind={kind} language={detail.language} />
         </article>
       </main>
       <Footer />

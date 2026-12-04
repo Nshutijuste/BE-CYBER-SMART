@@ -1,7 +1,7 @@
 ---
 title: "Genzura uwakoherereje ubutumwa koko"
 summary: "Izina n'ifoto birashobora kwiganwa mu masegonda make. Banza ugenzure ubusabe bwihutirwa ukoresheje ubundi buryo."
-status: in_review
+status: published
 ---
 ## Impamvu izina riri ku butumwa ridahagije
 Umuntu uwo ari we wese ashobora gushyira ifoto y'inshuti yawe kuri nimero nshya ya WhatsApp.

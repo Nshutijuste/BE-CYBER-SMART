@@ -1,7 +1,7 @@
 ---
 title: "Urutonde rw'ibimenyetso byo kubika nyuma y'ubutekamanyi"
 summary: "Bika ibimenyetso by'ingenzi mbere yo gufunga nimero y'umutekamutwe cyangwa gusiba ubutumwa kugira ngo bishobore gukurikiranwa."
-status: in_review
+status: published
 ---
 ## Ubutumwa n'abahamagaye
 - Fata screenshot yuzuye ya SMS, WhatsApp cyangwa imbuga nkoranyambaga igaragaza nimero, izina n'igihe byabereye.

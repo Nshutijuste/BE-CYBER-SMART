@@ -1,7 +1,7 @@
 ---
 title: "Mbere yo kwishyura cyangwa gutanga kode"
 summary: "Ibintu bitanu byihuse ugomba kugenzura mbere yo kohereza amafaranga ya mobile money, gusikana QR kode cyangwa gutanga kode."
-status: in_review
+status: published
 ---
 ## Mbere yo kohereza amafaranga
 - Genzura neza izina ry'uwo wohereza kuri ecran yo kwemeza mbere yo gushyiramo PIN yawe.

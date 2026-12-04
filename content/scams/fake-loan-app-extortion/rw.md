@@ -1,7 +1,7 @@
 ---
 title: "Porogaramu y'inguzanyo yihuse itera ubwoba abantu bawe"
 summary: "Porogaramu y'inguzanyo itagira uburenganzira isaba gusoma nomero za telefoni n'amafoto yawe, hanyuma igatera ubwoba umuryango wawe."
-status: in_review
+status: published
 ---
 ## Ibiba
 Porogaramu y'inguzanyo yihuse igusaba uburenganzira kuri nomero zose ziri muri telefoni yawe, hanyuma ikoherereza ubutumwa butuka abantu bawe igihe utishyuye.

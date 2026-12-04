@@ -1,7 +1,7 @@
 ---
 title: "Menya imirongo ya interineti y'ibinyoma mbere yo kuyikandaho"
 summary: "Abajura bakoresha imirongo isa n'iy'ibigo nyakuri kugira ngo bibe amakuru yawe. Banza usome neza aderesi mbere yo gukandaho."
-status: in_review
+status: published
 ---
 ## Ibimenyetso by'umurongo w'ikinyoma
 - Izina ry'ikigo ryanditse nabi cyangwa ririmo inyuguti zahinduwe.

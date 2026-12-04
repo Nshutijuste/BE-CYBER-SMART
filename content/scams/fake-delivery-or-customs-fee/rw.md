@@ -1,7 +1,7 @@
 ---
 title: "Ubutumwa bw'ibinyoma buvuga ko hari ipaki yafashwe"
 summary: "SMS ikubwira ko hari ipaki yawe itegereje, igasaba gukanda ku murongo ngo wishyure amafaranga make ukoresheje ikarita ya banki."
-status: in_review
+status: published
 ---
 ## Ibiba
 Ubona SMS ikubwira ko ipaki yawe yafashwe, ikaguha umurongo usaba amafaranga make n'amakuru y'ikarita yawe ya banki.

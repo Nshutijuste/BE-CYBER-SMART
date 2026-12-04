@@ -1,7 +1,7 @@
 ---
 title: "Rinda umubare w'ibanga (PIN) wa mobile money"
 summary: "PIN ya mobile money ni yo rufunguzo rw'amafaranga yawe. Ntukayisangize kandi ujye uhisha ecran yawe igihe uyishyiramo mu bantu."
-status: in_review
+status: published
 ---
 ## Ibikorwa byo kwirinda
 - **Hisha ecran yawe** igihe wandika PIN uri kumwe n'abandi cyangwa ku muhanda.

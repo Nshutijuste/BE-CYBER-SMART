@@ -21,9 +21,18 @@ type MyCase = {
   created_at: string;
 };
 
+type BadgeItem = {
+  id: string;
+  name: string;
+  description: string;
+  earned: boolean;
+};
+
 export default function SubscriberDashboard() {
   const [user, setUser] = useState<MeResponse | null>(null);
   const [cases, setCases] = useState<MyCase[]>([]);
+  const [badges, setBadges] = useState<BadgeItem[]>([]);
+  const [completedCount, setCompletedCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -37,9 +46,17 @@ export default function SubscriberDashboard() {
         const meData = (await meRes.json()) as MeResponse;
         setUser(meData);
 
-        const casesRes = await fetch("/api/v1/reports/mine");
+        const [casesRes, progRes] = await Promise.all([
+          fetch("/api/v1/reports/mine"),
+          fetch("/api/v1/learn/progress"),
+        ]);
         if (casesRes.ok) {
           setCases((await casesRes.json()) as MyCase[]);
+        }
+        if (progRes.ok) {
+          const prog = await progRes.json();
+          setBadges(prog.badges || []);
+          setCompletedCount(prog.completed_count || 0);
         }
       } finally {
         setLoading(false);
@@ -149,6 +166,40 @@ export default function SubscriberDashboard() {
           <p className="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {resolvedCount}
           </p>
+        </div>
+      </div>
+
+      {/* Learning Progress & Badges */}
+      <div className="rounded-[3px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            Learning Progress &amp; Badges ({completedCount} lessons completed)
+          </h2>
+          <div className="flex gap-3 text-xs font-semibold">
+            <Link href="/learn" className="text-[#004197] hover:underline dark:text-[#7fb8ff]">
+              Browse lessons →
+            </Link>
+            <Link href="/drills" className="text-slate-600 hover:underline dark:text-slate-300">
+              Practice drills →
+            </Link>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {badges.map((b) => (
+            <div
+              key={b.id}
+              className={`rounded-[3px] border p-3 ${
+                b.earned
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                  : "border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-400"
+              }`}
+            >
+              <p className="text-xs font-bold">
+                {b.name} · {b.earned ? "Earned" : "Locked"}
+              </p>
+              <p className="mt-1 text-[11px]">{b.description}</p>
+            </div>
+          ))}
         </div>
       </div>
 

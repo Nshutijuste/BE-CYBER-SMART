@@ -1,7 +1,7 @@
 ---
 title: "Hora uvugurura telefoni yawe na porogaramu zayo"
 summary: "Kuvugurura porogaramu bifunga ibyuho abajura bakoresha binjira muri telefoni. Fungura uburyo bwo kuvugurura bwikora."
-status: in_review
+status: published
 ---
 ## Icyo wakora
 - Fungura **kuvugurura bwikora** mu igenamiterere rya telefoni yawe.

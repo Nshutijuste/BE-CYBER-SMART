@@ -1,7 +1,7 @@
 ---
 title: "Ubutumwa bukubwira ko watsindiye igihembo"
 summary: "Ubutumwa bukubwira ko watsindiye amafaranga cyangwa telefoni, ariko ugomba kubanza kwishyura cyangwa gutanga amakuru yawe. Nta cyo wigeze witabira, nta gihembo ushobora kuba waratsindiye."
-status: in_review
+status: published
 ---
 ## Ibiba
 Ubutumwa bugufi, ubwa WhatsApp cyangwa guhamagarwa bikubwira ko watsindiye igihembo. Bishobora kuvuga izina ry'ikigo kizwi cyangwa icy'ihererekanya ry'amafaranga. Kugira ngo ugihabwe, usabwa kwishyura «amafaranga y'ibyangombwa» cyangwa kohereza nomero y'indangamuntu yawe, PIN cyangwa kode.

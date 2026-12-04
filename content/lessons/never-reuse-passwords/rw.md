@@ -1,7 +1,7 @@
 ---
 title: "Ntuzakoreshe ijambo ry'ibanga rimwe kuri konti nyinshi"
 summary: "Iyo urubuga rumwe rwinjiriwe, abajura bahita bagerageza imeri n'ijambo ry'ibanga byawe kuri banki no ku zindi konti."
-status: in_review
+status: published
 ---
 ## Ingaruka zo gukoresha ijambo rimwe
 Iyo urubuga ruto rwibwe amakuru, imeri n'amagambo y'ibanga bishyirwa hanze. Abajura bahita babigerageza kuri banki na imeri yawe.

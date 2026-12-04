@@ -1,7 +1,7 @@
 ---
 title: "Ubutumwa buvuga ko wohererejwe amafaranga kubw'impanuka"
 summary: "Umuntu utazi akubwira ko yakoherereje amafaranga kubw'impanuka akagusaba kuyasubiza. Ihererekanya rya mbere akenshi riba ari ikinyoma, cyangwa rizasubizwa inyuma."
-status: in_review
+status: published
 ---
 ## Ibiba
 Ubona ubutumwa busa n'ubwemeza ihererekanya ry'amafaranga. Hanyuma umuntu arahamagara cyangwa akakwandikira ati: «Nakoherereje amafaranga kubw'impanuka, nyamuneka uyasubize.»

@@ -1,7 +1,7 @@
 ---
 title: "Koresha interuro y'ibanga ndende yoroshye kwibuka"
 summary: "Uburebure buruta ibimenyetso bigoye. Amagambo ane asanzwe adafitanye isano ararinda cyane kuruta ijambo rigufi ririmo imibare."
-status: in_review
+status: published
 ---
 ## Impamvu amagambo magufi atarinda
 Amagambo nka `Pass123!` cyangwa umwaka wavukiyeho ashobora gukekwa na porogaramu mu masegonda make.

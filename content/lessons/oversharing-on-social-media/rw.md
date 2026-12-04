@@ -1,7 +1,7 @@
 ---
 title: "Tekereza mbere yo gushyira amakuru yawe ku mbuga nkoranyambaga"
 summary: "Abashukanyi basuzuma imbuga nkoranyambaga zifunguye kugira ngo bakeke amagambo y'ibanga cyangwa bakoreshe amakuru yawe mu buriganya."
-status: in_review
+status: published
 ---
 ## Icyo wakwirinda gushyira hanze
 - Itariki yawe y'amavuko yuzuye n'aho utuye.

@@ -1,7 +1,7 @@
 ---
 title: "Genzura uburenganzira porogaramu zisaba kuri telefoni"
 summary: "Porogaramu y'itoroshi cyangwa ikibara ntigomba gusoma ubutumwa bwawe cyangwa nomero za telefoni. Imwa uburenganzira budakenewe."
-status: in_review
+status: published
 ---
 ## Icyo wakora
 - Jya muri **Settings → Apps → Permissions** kuri telefoni yawe.

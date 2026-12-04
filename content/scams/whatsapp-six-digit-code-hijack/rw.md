@@ -1,7 +1,7 @@
 ---
 title: "Inshuti igusaba kode y'imibare 6 yoherejwe kuri telefoni yawe"
 summary: "Konti y'inshuti yawe yibwe ikwandikira ivuga ko yakwoherereje kode y'imibare 6 kubw'impanuka. Uyitanze, bahita batwara WhatsApp yawe."
-status: in_review
+status: published
 ---
 ## Ibiba
 Wakira kode y'imibare 6 utasabye, hanyuma inshuti yawe ikakwandikira iti: «Mbabarira nakohereje kode kubw'impanuka, yinyoherereze.»

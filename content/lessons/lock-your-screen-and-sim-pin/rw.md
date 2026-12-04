@@ -1,7 +1,7 @@
 ---
 title: "Funga ecran yawe kandi ushyireho PIN ya SIM"
 summary: "Iyo telefoni yibwe, gufunga ecran birinda porogaramu zawe kandi PIN ya SIM ikabuza umujura gukoresha simukadi yawe mu yindi telefoni."
-status: in_review
+status: published
 ---
 ## Imfunguzo ebyiri kuri buri telefoni
 1. **Gufunga ecran**: koresha imibare 6 cyangwa igikumwe.

@@ -1,7 +1,7 @@
 ---
 title: "Hitamo ijambo ry'ibanga ry'umuryango"
 summary: "Ijambo ry'ibanga ry'umuryango ni ijambo umuryango wawe wenyine uzi. Ryerekana ko uguhamagaye ari umwana wawe, umubyeyi wawe cyangwa mwene wanyu koko, n'iyo ijwi risa neza."
-status: in_review
+status: published
 ---
 ## Impamvu ukeneye iryo jambo
 Abashukanyi bashobora kwigana ijwi cyangwa kwiyoberanya nk'umuvandimwe ufite ikibazo. Baravuga bati: «Ni njye, nagize impanuka, ohereza amafaranga ubu.» Ubwoba butuma kwibaza bigorana. Ijambo ry'ibanga ritanga isuzuma ryihuse kandi rituje.

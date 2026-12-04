@@ -1,7 +1,7 @@
 ---
 title: "Banza ugenzure mbere yo kwishyura umuntu muhuriye kuri interineti"
 summary: "Abacuruzi b'ibinyoma ku mbuga nkoranyambaga babura ako kanya umaze kohereza amafaranga. Banza ugenzure neza mbere yo kwishyura."
-status: in_review
+status: published
 ---
 ## Ibimenyetso by'umucuruzi w'ikinyoma
 - Ibiciro biri hasi cyane bitumvikana.

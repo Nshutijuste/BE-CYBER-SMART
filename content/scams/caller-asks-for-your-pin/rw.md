@@ -1,7 +1,7 @@
 ---
 title: "Uguhamagara avuga ko akora muri banki yawe cyangwa ikigo cy'ihererekanya ry'amafaranga"
 summary: "Umuntu arahamagara, akavuga ko hari ikibazo kuri konti yawe, akagusaba PIN yawe cyangwa kode ngo akikemure. Ikigo nyakuri ntikibisaba."
-status: in_review
+status: published
 ---
 ## Ibiba
 Uguhamagaye avuga ko akora muri banki yawe cyangwa mu kigo cy'ihererekanya ry'amafaranga. Avuga atuje kandi akoresha izina ryawe. Avuga ko konti yawe yafunzwe, cyangwa ko hari ugerageza kukwiba. Kugira ngo «ayikosore», agusaba PIN yawe, ijambo ry'ibanga cyangwa kode wari umaze kwakira.

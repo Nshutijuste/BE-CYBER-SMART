@@ -1,7 +1,7 @@
 ---
 title: "Urutonde rwo gukingira telefoni nshya"
 summary: "Rinda telefoni nshya cyangwa iyahanaguwe mu minota icumi mbere yo kwinjira muri banki n'imbuga nkoranyambaga."
-status: in_review
+status: published
 ---
 ## Gufunga telefoni na SIM kadi
 - Shyiraho PIN ikomeye y'imibare 6 (wirinde itariki y'amavuko cyangwa `123456`) wongeyeho igikumwe cyangwa isura.

@@ -1,7 +1,7 @@
 ---
 title: "Akazi cyangwa viza bisaba kwishyura mbere"
 summary: "Ubutumwa bukwizeza akazi gahemba neza cyangwa kujya mu mahanga, ariko bukagusaba kwishyura amafaranga y'iyandikisha mbere."
-status: in_review
+status: published
 ---
 ## Ibiba
 Ubona ubutumwa bukwizeza akazi cyangwa viza, bakagusaba kohereza amafaranga ya «dosiyee» cyangwa «ibizamini» mbere yo gutangira.

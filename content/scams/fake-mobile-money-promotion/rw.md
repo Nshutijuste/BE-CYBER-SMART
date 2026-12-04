@@ -1,7 +1,7 @@
 ---
 title: "Umutego wo gukanda imibare ngo ubone inyongera"
 summary: "Umuntu akubwira gukanda imibare ya USSD kuri telefoni ngo ubone amafaranga cyangwa inyongera — nyamara iyo mibare yohereza amafaranga yawe."
-status: in_review
+status: published
 ---
 ## Ibiba
 Umuntu aguhamagara cyangwa akakwandikira akubwira gukanda imibare ya USSD hanyuma ugashyiramo PIN yawe ngo wakire igihembo.
