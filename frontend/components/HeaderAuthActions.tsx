@@ -59,7 +59,7 @@ export default function HeaderAuthActions({
       <>
         <Link
           href="/account"
-          className="hidden rounded-full px-3.5 py-2 text-[15px] font-semibold text-slate-700 hover:bg-slate-900/5 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/8 dark:hover:text-white transition-all md:inline-block"
+          className="hidden whitespace-nowrap rounded-full px-3.5 py-2 text-[14px] xl:text-[15px] font-semibold text-slate-700 hover:bg-slate-900/5 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/8 dark:hover:text-white transition-all lg:inline-block"
         >
           {accountLabel}
         </Link>
@@ -67,7 +67,7 @@ export default function HeaderAuthActions({
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="hidden bcs-btn-primary bcs-sheen !rounded-full px-5 py-2 text-[14px] sm:text-[15px] disabled:opacity-60 md:inline-block"
+          className="hidden whitespace-nowrap bcs-btn-primary bcs-sheen !rounded-full px-5 py-2 text-[14px] xl:text-[15px] disabled:opacity-60 lg:inline-block"
         >
           {logoutLabel}
         </button>
@@ -79,13 +79,13 @@ export default function HeaderAuthActions({
     <>
       <Link
         href="/login"
-        className="hidden rounded-full px-3.5 py-2 text-[15px] font-semibold text-slate-700 hover:bg-slate-900/5 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/8 dark:hover:text-white transition-all md:inline-block"
+        className="hidden whitespace-nowrap rounded-full px-3.5 py-2 text-[14px] xl:text-[15px] font-semibold text-slate-700 hover:bg-slate-900/5 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/8 dark:hover:text-white transition-all lg:inline-block"
       >
         {loginLabel}
       </Link>
       <Link
         href="/register"
-        className="hidden bcs-btn-primary bcs-sheen !rounded-full px-5 py-2 text-[14px] sm:text-[15px] md:inline-block"
+        className="hidden whitespace-nowrap bcs-btn-primary bcs-sheen !rounded-full px-5 py-2 text-[14px] xl:text-[15px] lg:inline-block"
       >
         {registerLabel}
       </Link>
