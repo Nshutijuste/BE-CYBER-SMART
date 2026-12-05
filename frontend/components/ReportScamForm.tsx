@@ -81,9 +81,9 @@ export default function ReportScamForm() {
 
   if (receipt) {
     return (
-      <div className="mx-auto max-w-2xl motion-safe:animate-rise rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-5">
+      <div className="mx-auto max-w-2xl motion-safe:animate-rise rounded-[2px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <span className="rounded-[3px] bg-[#4db814]/15 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[#078a0f] dark:text-[#4db814]">
+          <span className="rounded-[2px] bg-[#4db814]/15 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[#078a0f] dark:text-[#4db814]">
             Report {receipt.status}
           </span>
           <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">
@@ -101,7 +101,7 @@ export default function ReportScamForm() {
         </div>
 
         {receipt.privacy_warning && (
-          <div className="rounded-[3px] border border-amber-400/50 bg-amber-50 p-3 text-[13px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+          <div className="rounded-[2px] border border-amber-400/50 bg-amber-50 p-3 text-[13px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
             {receipt.privacy_warning}
           </div>
         )}
@@ -118,7 +118,7 @@ export default function ReportScamForm() {
           <a
             href={`/api/v1/reports/${receipt.reference_code}/pdf`}
             download
-            className="rounded-[3px] bg-[#004181] px-5 py-2.5 text-[14px] font-bold text-white hover:bg-[#003466] dark:bg-[#4db814] dark:text-[#001433]"
+            className="rounded-[2px] bg-[#004181] px-5 py-2.5 text-[14px] font-bold text-white hover:bg-[#003466] dark:bg-[#4db814] dark:text-[#001433]"
           >
             Download Evidence PDF
           </a>
@@ -130,19 +130,19 @@ export default function ReportScamForm() {
               setSuspectIdentifier("");
               setAmountLost("");
             }}
-            className="rounded-[3px] border border-slate-300 px-5 py-2.5 text-[14px] font-bold text-slate-800 hover:bg-slate-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+            className="rounded-[2px] border border-slate-300 px-5 py-2.5 text-[14px] font-bold text-slate-800 hover:bg-slate-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
           >
             Submit another report
           </button>
           <Link
             href="/triage"
-            className="rounded-[3px] border border-slate-300 px-5 py-2.5 text-[14px] font-bold text-slate-800 hover:bg-slate-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+            className="rounded-[2px] border border-slate-300 px-5 py-2.5 text-[14px] font-bold text-slate-800 hover:bg-slate-50 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
           >
             Check incident steps →
           </Link>
           <Link
             href="/learn/checklists/scam-evidence-checklist"
-            className="rounded-[3px] border border-[#004181]/30 px-5 py-2.5 text-[14px] font-bold text-[#004181] hover:bg-sky-50 dark:border-[#b2cde3]/30 dark:text-[#b2cde3] dark:hover:bg-white/10"
+            className="rounded-[2px] border border-[#004181]/30 px-5 py-2.5 text-[14px] font-bold text-[#004181] hover:bg-sky-50 dark:border-[#b2cde3]/30 dark:text-[#b2cde3] dark:hover:bg-white/10"
           >
             Evidence checklist →
           </Link>
@@ -154,7 +154,7 @@ export default function ReportScamForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto max-w-2xl rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-6"
+      className="mx-auto max-w-2xl rounded-[2px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-6"
     >
       {/* Anonymous vs Named selector */}
       <div className="space-y-2">
@@ -165,7 +165,7 @@ export default function ReportScamForm() {
           <button
             type="button"
             onClick={() => setIsAnonymous(true)}
-            className={`rounded-[3px] border px-4 py-3 text-left transition-all ${
+            className={`rounded-[2px] border px-4 py-3 text-left transition-all ${
               isAnonymous
                 ? "border-[#004181] bg-[#004181] text-white dark:border-[#b2cde3] dark:bg-[#b2cde3] dark:text-[#001433]"
                 : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-white"
@@ -177,7 +177,7 @@ export default function ReportScamForm() {
           <button
             type="button"
             onClick={() => setIsAnonymous(false)}
-            className={`rounded-[3px] border px-4 py-3 text-left transition-all ${
+            className={`rounded-[2px] border px-4 py-3 text-left transition-all ${
               !isAnonymous
                 ? "border-[#004181] bg-[#004181] text-white dark:border-[#b2cde3] dark:bg-[#b2cde3] dark:text-[#001433]"
                 : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-white"
@@ -201,7 +201,7 @@ export default function ReportScamForm() {
               value={reporterName}
               onChange={(e) => setReporterName(e.target.value)}
               placeholder="Optional name"
-              className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+              className="w-full rounded-[2px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
             />
           </div>
           <div className="space-y-1.5">
@@ -214,7 +214,7 @@ export default function ReportScamForm() {
               value={reporterContact}
               onChange={(e) => setReporterContact(e.target.value)}
               placeholder="+250... or email"
-              className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+              className="w-full rounded-[2px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
             />
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function ReportScamForm() {
             id="rep-cat"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+            className="w-full rounded-[2px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
           >
             {CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>
@@ -247,7 +247,7 @@ export default function ReportScamForm() {
             id="rep-chan"
             value={channel}
             onChange={(e) => setChannel(e.target.value)}
-            className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+            className="w-full rounded-[2px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
           >
             {CHANNELS.map((c) => (
               <option key={c.value} value={c.value}>
@@ -269,7 +269,7 @@ export default function ReportScamForm() {
             value={suspectIdentifier}
             onChange={(e) => setSuspectIdentifier(e.target.value)}
             placeholder="e.g. +25078... or fake link"
-            className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+            className="w-full rounded-[2px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
           />
         </div>
 
@@ -284,7 +284,7 @@ export default function ReportScamForm() {
             value={amountLost}
             onChange={(e) => setAmountLost(e.target.value)}
             placeholder="0"
-            className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+            className="w-full rounded-[2px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
           />
         </div>
       </div>
@@ -299,12 +299,12 @@ export default function ReportScamForm() {
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           placeholder="Describe what the scammer sent or asked you to do..."
-          className="w-full rounded-[3px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
+          className="w-full rounded-[2px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 dark:border-white/15 dark:bg-[#001433] dark:text-white"
         />
       </div>
 
       {error && (
-        <p className="rounded-[3px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
+        <p className="rounded-[2px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
           {error}
         </p>
       )}
@@ -313,7 +313,7 @@ export default function ReportScamForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-[3px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433]"
+          className="rounded-[2px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433]"
         >
           {submitting ? "Submitting..." : "Submit report"}
         </button>

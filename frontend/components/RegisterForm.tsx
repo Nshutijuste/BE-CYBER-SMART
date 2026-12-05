@@ -17,7 +17,7 @@ function messageFor(code: string, errors: AuthText["errors"]): string {
 }
 
 const inputClass =
-  "w-full rounded-[3px] border border-slate-300 bg-white px-4 py-3 text-[17px] text-slate-900 placeholder:text-[15px] placeholder-slate-400 shadow-sm transition-all focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:placeholder-slate-500 dark:focus:border-brand-lime dark:focus:ring-brand-lime";
+  "w-full rounded-[2px] border border-slate-300/90 bg-white/95 px-4 py-3 text-[16px] text-slate-900 placeholder:text-[14px] placeholder-slate-400 shadow-2xs transition-all focus:border-[#0066ff] focus:outline-none focus:ring-1 focus:ring-[#0066ff] dark:border-sky-400/20 dark:bg-[#05142e]/85 dark:text-white dark:placeholder-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400";
 const labelClass = "text-[13px] sm:text-[15px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block";
 
 export default function RegisterForm({ text }: { text: AuthText }) {
@@ -57,12 +57,12 @@ export default function RegisterForm({ text }: { text: AuthText }) {
   if (done) {
     return (
       <div className="space-y-4">
-        <p role="status" className="rounded-[3px] bg-emerald-50 border border-emerald-200 p-4 text-[17px] font-semibold text-emerald-800 dark:bg-emerald-950/70 dark:border-emerald-500/40 dark:text-emerald-200">
+        <p role="status" className="rounded-[2px] bg-emerald-50 border border-emerald-200 p-4 text-[17px] font-semibold text-emerald-800 dark:bg-emerald-950/70 dark:border-emerald-500/40 dark:text-emerald-200">
           {text.success}
         </p>
         <Link
           href="/login"
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-[3px] bg-[#004181] hover:bg-[#003466] text-white px-6 text-[17px] font-bold shadow-md transition-colors"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-[#004181] hover:bg-[#003466] text-white px-6 text-[17px] font-bold shadow-md transition-colors"
         >
           Sign In Now
         </Link>
@@ -185,7 +185,7 @@ export default function RegisterForm({ text }: { text: AuthText }) {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-[3px] bg-rose-50 border border-rose-200 p-3.5 text-[15px] font-medium text-rose-700 dark:bg-rose-950/70 dark:border-rose-500/40 dark:text-rose-200">
+        <p role="alert" className="rounded-[2px] bg-rose-50 border border-rose-200 p-3.5 text-[15px] font-medium text-rose-700 dark:bg-rose-950/70 dark:border-rose-500/40 dark:text-rose-200">
           {error}
         </p>
       )}
@@ -193,7 +193,7 @@ export default function RegisterForm({ text }: { text: AuthText }) {
       <button
         type="submit"
         disabled={sending}
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-[3px] bg-[#004181] hover:bg-[#003466] text-white px-6 text-[17px] font-bold shadow-md transition-colors disabled:opacity-50"
+        className="bcs-btn-primary bcs-sheen inline-flex min-h-12 w-full items-center justify-center px-6 text-[16px] disabled:opacity-50"
       >
         {sending ? text.wait : text.createAccount}
       </button>
@@ -203,7 +203,7 @@ export default function RegisterForm({ text }: { text: AuthText }) {
           {text.alreadyAccount}{" "}
           <Link
             href="/login"
-            className="font-semibold text-[#004181] hover:underline dark:text-brand-lime"
+            className="font-semibold text-[#004181] hover:underline dark:text-sky-300"
           >
             {text.loginLink}
           </Link>

@@ -56,7 +56,7 @@ export default function ScamDrills() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
           Drill Score: {correctCount} / {drills.length} ({answeredCount} answered)
         </p>
@@ -66,7 +66,7 @@ export default function ScamDrills() {
       </div>
 
       {loading ? (
-        <div className="rounded-[3px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+        <div className="rounded-[2px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
           Loading scam drills...
         </div>
       ) : (
@@ -76,7 +76,7 @@ export default function ScamDrills() {
             return (
               <div
                 key={d.id}
-                className="rounded-[3px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-3"
+                className="rounded-[2px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -84,7 +84,7 @@ export default function ScamDrills() {
                   </span>
                   {res && (
                     <span
-                      className={`rounded-[3px] px-2 py-0.5 text-[11px] font-bold uppercase ${
+                      className={`rounded-[2px] px-2 py-0.5 text-[11px] font-bold uppercase ${
                         res.correct
                           ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
                           : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
@@ -96,7 +96,7 @@ export default function ScamDrills() {
                 </div>
 
                 <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{d.title}</h2>
-                <p className="rounded-[3px] border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200">
+                <p className="rounded-[2px] border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200">
                   {d.prompt}
                 </p>
 
@@ -104,21 +104,21 @@ export default function ScamDrills() {
                   <button
                     type="button"
                     onClick={() => submitChoice(d.id, true)}
-                    className="rounded-[3px] border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+                    className="rounded-[2px] border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
                   >
                     This is a Scam
                   </button>
                   <button
                     type="button"
                     onClick={() => submitChoice(d.id, false)}
-                    className="rounded-[3px] border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                    className="rounded-[2px] border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
                   >
                     Looks Safe
                   </button>
                 </div>
 
                 {res && (
-                  <div className="rounded-[3px] border border-slate-200 bg-slate-50 p-3 text-xs space-y-1 dark:border-slate-700 dark:bg-[#08224e]">
+                  <div className="rounded-[2px] border border-slate-200 bg-slate-50 p-3 text-xs space-y-1 dark:border-slate-700 dark:bg-[#08224e]">
                     <p className="font-bold text-slate-900 dark:text-white">Key clue: {res.key_clue}</p>
                     <p className="text-slate-600 dark:text-slate-300">{res.explanation}</p>
                   </div>

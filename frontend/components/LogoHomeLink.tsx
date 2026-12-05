@@ -34,7 +34,7 @@ export default function LogoHomeLink({ children }: { children: ReactNode }) {
       scroll={true}
       onClick={handleClick}
       aria-label="Be Cyber Smart"
-      className="shrink-0 rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
+      className="shrink-0 rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
     >
       {children}
     </Link>

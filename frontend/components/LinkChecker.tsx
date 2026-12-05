@@ -81,7 +81,7 @@ export default function LinkChecker() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <form
         onSubmit={handleCheck}
-        className="lg:col-span-6 rounded-[3px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]"
+        className="lg:col-span-6 rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]"
       >
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
@@ -110,7 +110,7 @@ export default function LinkChecker() {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://example.com/verify"
-          className="w-full rounded-[3px] border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#004197] focus:outline-none dark:border-slate-700 dark:bg-[#08224e] dark:text-white dark:placeholder:text-slate-500"
+          className="w-full rounded-[2px] border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#004197] focus:outline-none dark:border-slate-700 dark:bg-[#08224e] dark:text-white dark:placeholder:text-slate-500"
         />
 
         <div className="mt-3 flex flex-wrap gap-2">
@@ -119,7 +119,7 @@ export default function LinkChecker() {
               key={sample.label}
               type="button"
               onClick={() => setUrl(sample.url)}
-              className="rounded-[3px] border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="rounded-[2px] border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {sample.label}
             </button>
@@ -127,7 +127,7 @@ export default function LinkChecker() {
         </div>
 
         {error && (
-          <p className="mt-3 rounded-[3px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+          <p className="mt-3 rounded-[2px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
             {error}
           </p>
         )}
@@ -139,14 +139,14 @@ export default function LinkChecker() {
           <button
             type="submit"
             disabled={loading || url.trim().length < 4}
-            className="inline-flex items-center gap-2 rounded-[3px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-[2px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
           >
             {loading ? "Checking..." : "Check link"}
           </button>
         </div>
       </form>
 
-      <div className="lg:col-span-6 rounded-[3px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+      <div className="lg:col-span-6 rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
         {!result ? (
           <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400">
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -159,7 +159,7 @@ export default function LinkChecker() {
         ) : (
           <div className="space-y-4">
             {result.ssrf_blocked && (
-              <div className="rounded-[3px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
+              <div className="rounded-[2px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
                 <strong>SSRF protection triggered:</strong> {result.blocked_reason}
               </div>
             )}
@@ -174,12 +174,12 @@ export default function LinkChecker() {
                   <span className="text-xs text-slate-500 dark:text-slate-400">/ 100</span>
                 </div>
               </div>
-              <span className={`inline-flex items-center gap-1.5 rounded-[3px] border px-2.5 py-1 text-xs font-bold uppercase ${badgeTone}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-xs font-bold uppercase ${badgeTone}`}>
                 {result.risk_level} risk
               </span>
             </div>
 
-            <div className="h-2 w-full overflow-hidden rounded-[3px] bg-slate-200 dark:bg-slate-800">
+            <div className="h-2 w-full overflow-hidden rounded-[2px] bg-slate-200 dark:bg-slate-800">
               <div
                 className={`h-full transition-all duration-300 ${
                   result.risk_level === "high"
@@ -195,7 +195,7 @@ export default function LinkChecker() {
             <p className="text-sm text-slate-700 dark:text-slate-200">{result.summary}</p>
 
             {result.score_breakdown && result.score_breakdown.length > 0 && (
-              <div className="rounded-[3px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]">
+              <div className="rounded-[2px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                   How this score was calculated
                 </p>
@@ -208,7 +208,7 @@ export default function LinkChecker() {
             )}
 
             {/* VirusTotal Card */}
-            <div className="rounded-[3px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]">
+            <div className="rounded-[2px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                   VirusTotal URL Reputation ({result.virustotal.status})
@@ -246,13 +246,13 @@ export default function LinkChecker() {
                 {result.signals.map((sig) => (
                   <div
                     key={sig.id}
-                    className="rounded-[3px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]"
+                    className="rounded-[2px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-slate-900 dark:text-white">
                         {sig.label}
                       </span>
-                      <span className="rounded-[3px] bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                      <span className="rounded-[2px] bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                         +{sig.weight}
                       </span>
                     </div>

@@ -55,13 +55,13 @@ export default function LearnCard({
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${accent.badge}`}
+              className={`inline-flex items-center gap-1.5 rounded-[2px] border px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${accent.badge}`}
             >
               <span className={`size-1.5 rounded-full ${accent.dot}`} />
               {item.topic}
             </span>
             {item.fallback && (
-              <span className="rounded-full border border-amber-400/50 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300">
+              <span className="rounded-[2px] border border-amber-400/50 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300">
                 {fallbackBadge}
               </span>
             )}
@@ -80,13 +80,13 @@ export default function LearnCard({
             {item.audiences.map((aud) => (
               <span
                 key={aud}
-                className="rounded-full border border-slate-200/90 bg-slate-50/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                className="rounded-[2px] border border-slate-200/90 bg-slate-50/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
               >
                 {audienceLabels[aud as Audience] ?? aud}
               </span>
             ))}
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0066ff]/8 px-3 py-1 text-[12px] font-bold text-[#004181] transition-all duration-200 group-hover:bg-[#0066ff] group-hover:text-white dark:bg-sky-400/12 dark:text-sky-200 dark:group-hover:bg-sky-400 dark:group-hover:text-[#030b1c]">
+          <span className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#0066ff]/8 px-3 py-1 text-[12px] font-bold text-[#004181] transition-all duration-200 group-hover:bg-[#0066ff] group-hover:text-white dark:bg-sky-400/12 dark:text-sky-200 dark:group-hover:bg-sky-400 dark:group-hover:text-[#030b1c]">
             <span>{readMoreLabel}</span>
             <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">
               →

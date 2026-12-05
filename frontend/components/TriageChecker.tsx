@@ -212,7 +212,7 @@ export default function TriageChecker() {
           e.preventDefault();
           void runCheck(message);
         }}
-        className="rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#001d47]/85 space-y-5"
+        className="rounded-[2px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#001d47]/85 space-y-5"
       >
         <label
           htmlFor="triage-message"
@@ -226,7 +226,7 @@ export default function TriageChecker() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Example: Someone called saying they work for MTN and asked for my 6-digit code..."
-          className="w-full rounded-[3px] border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-[#004181] focus:outline-none dark:border-white/15 dark:bg-[#001433] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#b2cde3]"
+          className="w-full rounded-[2px] border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-[#004181] focus:outline-none dark:border-white/15 dark:bg-[#001433] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#b2cde3]"
         />
 
         <div className="flex flex-wrap gap-2">
@@ -238,7 +238,7 @@ export default function TriageChecker() {
                 setMessage(sample);
                 void runCheck(sample);
               }}
-              className="rounded-[3px] border border-slate-300/80 bg-slate-50 px-3 py-1.5 text-left text-[12px] font-medium text-slate-700 hover:border-[#004181]/40 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 transition-colors"
+              className="rounded-[2px] border border-slate-300/80 bg-slate-50 px-3 py-1.5 text-left text-[12px] font-medium text-slate-700 hover:border-[#004181]/40 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 transition-colors"
             >
               {sample}
             </button>
@@ -246,13 +246,13 @@ export default function TriageChecker() {
         </div>
 
         {CLIENT_SECRET_HINT.test(message) && (
-          <p className="rounded-[3px] border border-amber-400/60 bg-amber-50 px-3.5 py-2 text-[13px] font-semibold text-amber-900 dark:border-amber-400/35 dark:bg-amber-400/10 dark:text-amber-200">
+          <p className="rounded-[2px] border border-amber-400/60 bg-amber-50 px-3.5 py-2 text-[13px] font-semibold text-amber-900 dark:border-amber-400/35 dark:bg-amber-400/10 dark:text-amber-200">
             Reminder: do not enter your real PIN, OTP code, password, or bank card number. We will redact it automatically if submitted.
           </p>
         )}
 
         {error && (
-          <p className="rounded-[3px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
+          <p className="rounded-[2px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
             {error}
           </p>
         )}
@@ -261,7 +261,7 @@ export default function TriageChecker() {
           <button
             type="submit"
             disabled={loading}
-            className="rounded-[3px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433] dark:hover:bg-white transition-colors"
+            className="rounded-[2px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433] dark:hover:bg-white transition-colors"
           >
             {loading ? "Checking..." : "Check incident"}
           </button>
@@ -269,9 +269,9 @@ export default function TriageChecker() {
       </form>
 
       {result && meta && (
-        <div className="motion-safe:animate-rise rounded-[3px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/85 space-y-4">
+        <div className="motion-safe:animate-rise rounded-[2px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/85 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className={`rounded-[3px] border px-3 py-1 text-[13px] font-bold ${meta.tone}`}>
+            <span className={`rounded-[2px] border px-3 py-1 text-[13px] font-bold ${meta.tone}`}>
               {meta.label}
             </span>
             <span className="font-mono text-[13px] font-semibold text-slate-600 dark:text-slate-300">
@@ -280,7 +280,7 @@ export default function TriageChecker() {
           </div>
 
           {result.privacy_warning && (
-            <div className="rounded-[3px] border border-rose-400/50 bg-rose-50 px-4 py-2.5 text-[14px] font-semibold text-rose-900 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
+            <div className="rounded-[2px] border border-rose-400/50 bg-rose-50 px-4 py-2.5 text-[14px] font-semibold text-rose-900 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
               {result.privacy_warning}
             </div>
           )}
@@ -290,7 +290,7 @@ export default function TriageChecker() {
           </p>
 
           {result.needs_clarification && (
-            <div className="rounded-[3px] border border-amber-400/50 bg-amber-50 p-4 text-[14px] text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100 space-y-3">
+            <div className="rounded-[2px] border border-amber-400/50 bg-amber-50 p-4 text-[14px] text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100 space-y-3">
               <p className="font-semibold">
                 {result.fallback_message ??
                   "I'm not sure yet — add a few more details so I don't guess wrong."}
@@ -306,7 +306,7 @@ export default function TriageChecker() {
                         setMessage(refined);
                         void runCheck(refined);
                       }}
-                      className="rounded-[3px] border border-amber-500/40 bg-white/90 px-3 py-1.5 text-left text-[12px] font-semibold text-amber-950 hover:bg-amber-100 dark:border-amber-400/30 dark:bg-[#001433]/70 dark:text-amber-100 dark:hover:bg-amber-400/20 transition-colors"
+                      className="rounded-[2px] border border-amber-500/40 bg-white/90 px-3 py-1.5 text-left text-[12px] font-semibold text-amber-950 hover:bg-amber-100 dark:border-amber-400/30 dark:bg-[#001433]/70 dark:text-amber-100 dark:hover:bg-amber-400/20 transition-colors"
                     >
                       + {question}
                     </button>
@@ -321,7 +321,7 @@ export default function TriageChecker() {
               {result.matched_signals.map((sig) => (
                 <span
                   key={sig}
-                  className="rounded-[3px] bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                  className="rounded-[2px] bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300"
                 >
                   {sig}
                 </span>
@@ -345,7 +345,7 @@ export default function TriageChecker() {
                       key={step.id}
                       type="button"
                       onClick={() => toggleStep(step.id)}
-                      className={`w-full rounded-[3px] border p-3.5 text-left transition-all ${
+                      className={`w-full rounded-[2px] border p-3.5 text-left transition-all ${
                         checked
                           ? "border-[#004181]/30 bg-[#004181]/5 dark:border-brand-lime/35 dark:bg-brand-lime/10"
                           : "border-slate-200 bg-slate-50/70 hover:border-[#004181]/40 dark:border-white/10 dark:bg-white/[0.03]"
@@ -390,7 +390,7 @@ export default function TriageChecker() {
                   <Link
                     key={`${match.source_kind}-${match.source_slug}`}
                     href={match.href}
-                    className="group rounded-[3px] border border-slate-200 bg-slate-50/80 p-3.5 hover:border-[#004181]/50 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#b2cde3]/40 transition-colors space-y-1.5"
+                    className="group rounded-[2px] border border-slate-200 bg-slate-50/80 p-3.5 hover:border-[#004181]/50 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#b2cde3]/40 transition-colors space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#004181] dark:text-[#b2cde3]">
@@ -421,7 +421,7 @@ export default function TriageChecker() {
                 {contacts.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-[3px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03] space-y-1.5"
+                    className="rounded-[2px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03] space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-[14px] text-slate-900 dark:text-white">
@@ -429,7 +429,7 @@ export default function TriageChecker() {
                       </span>
                       <a
                         href={c.tel_href}
-                        className="rounded-[3px] bg-[#004181] px-2.5 py-0.5 font-mono text-[12px] font-bold text-white hover:bg-[#003466] dark:bg-[#b2cde3] dark:text-[#001433]"
+                        className="rounded-[2px] bg-[#004181] px-2.5 py-0.5 font-mono text-[12px] font-bold text-white hover:bg-[#003466] dark:bg-[#b2cde3] dark:text-[#001433]"
                       >
                         {c.phone}
                       </a>

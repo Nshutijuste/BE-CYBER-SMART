@@ -20,7 +20,7 @@ export default function FlowMarquee() {
           {[...ITEMS, ...ITEMS].map((item, idx) => (
             <div
               key={`${item}-${idx}`}
-              className="inline-flex items-center gap-2.5 rounded-full border border-slate-200/90 bg-[#f7faff] px-4 py-1.5 text-[13px] font-semibold tracking-tight text-slate-700 shadow-2xs dark:border-sky-400/20 dark:bg-[#091c3e]/80 dark:text-sky-100"
+              className="inline-flex items-center gap-2.5 rounded-[2px] border border-slate-200/90 bg-[#f7faff] px-4 py-1.5 text-[13px] font-semibold tracking-tight text-slate-700 shadow-2xs dark:border-sky-400/20 dark:bg-[#091c3e]/80 dark:text-sky-100"
             >
               <span className="size-1.5 rounded-full bg-[#0066ff] dark:bg-sky-400" />
               <span className="whitespace-nowrap">{item}</span>

@@ -40,28 +40,28 @@ const META: Record<
 function FeatureVisual({ feature }: { feature: FeatureKey }) {
   if (feature === "learn") {
     return (
-      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-[#f2f7ff] via-white to-[#e8f1ff] p-4 dark:border-sky-400/20 dark:from-[#07193a] dark:via-[#0a214a] dark:to-[#041029]">
+      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-[2px] border border-slate-200/80 bg-gradient-to-br from-[#f2f7ff] via-white to-[#e8f1ff] p-4 dark:border-sky-400/20 dark:from-[#07193a] dark:via-[#0a214a] dark:to-[#041029]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-[#0066ff]/12 dark:bg-sky-400/18 blur-2xl"
         />
         <div className="relative z-10 flex items-center justify-between gap-2">
-          <div className="bcs-float-slow inline-flex items-center gap-2 rounded-full border border-[#0066ff]/20 bg-white/95 px-3 py-1 text-[11px] font-bold text-[#00357a] shadow-xs dark:border-sky-400/30 dark:bg-[#0d2859]/90 dark:text-sky-200">
+          <div className="bcs-float-slow inline-flex items-center gap-2 rounded-[2px] border border-[#0066ff]/20 bg-white/95 px-3 py-1 text-[11px] font-bold text-[#00357a] shadow-xs dark:border-sky-400/30 dark:bg-[#0d2859]/90 dark:text-sky-200">
             <span className="bcs-pulse-dot size-2 rounded-full bg-[#0066ff] text-[#0066ff] dark:bg-sky-300 dark:text-sky-300" />
             Interactive Modules
           </div>
-          <span className="rounded-full bg-[#0066ff]/10 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#004181] dark:bg-sky-400/15 dark:text-sky-300">
+          <span className="rounded-[2px] bg-[#0066ff]/10 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#004181] dark:bg-sky-400/15 dark:text-sky-300">
             88% Mastery
           </span>
         </div>
 
         <div className="relative z-10 space-y-2.5">
           <div className="flex items-center gap-2">
-            <div className="h-7 flex-1 rounded-lg border border-slate-200/90 bg-white/90 px-3 flex items-center justify-between text-[11px] font-semibold text-slate-700 shadow-xs dark:border-white/10 dark:bg-[#0c234d]/80 dark:text-slate-200">
+            <div className="h-7 flex-1 rounded-[2px] border border-slate-200/90 bg-white/90 px-3 flex items-center justify-between text-[11px] font-semibold text-slate-700 shadow-xs dark:border-white/10 dark:bg-[#0c234d]/80 dark:text-slate-200">
               <span>Phishing &amp; MoMo Scams</span>
               <span className="text-[#0066ff] dark:text-sky-300">✓</span>
             </div>
-            <div className="bcs-float-delayed hidden sm:flex h-7 items-center rounded-lg border border-[#0066ff]/25 bg-[#0066ff]/10 px-2.5 text-[11px] font-bold text-[#004181] dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200">
+            <div className="bcs-float-delayed hidden sm:flex h-7 items-center rounded-[2px] border border-[#0066ff]/25 bg-[#0066ff]/10 px-2.5 text-[11px] font-bold text-[#004181] dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200">
               +120 XP
             </div>
           </div>
@@ -82,7 +82,7 @@ function FeatureVisual({ feature }: { feature: FeatureKey }) {
 
   if (feature === "check") {
     return (
-      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-[#001d4a] via-[#002f73] to-[#0047a8] p-4 text-white shadow-inner dark:border-sky-400/25">
+      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-[2px] border border-slate-200/80 bg-gradient-to-br from-[#001d4a] via-[#002f73] to-[#0047a8] p-4 text-white shadow-inner dark:border-sky-400/25">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff1f_1px,transparent_1px)] [background-size:14px_14px] opacity-60"
@@ -104,11 +104,11 @@ function FeatureVisual({ feature }: { feature: FeatureKey }) {
         </div>
 
         <div className="relative z-10 space-y-2">
-          <div className="rounded-lg border border-white/15 bg-black/25 px-3 py-2 font-mono text-[11px] text-sky-100 backdrop-blur-md truncate">
+          <div className="rounded-[2px] border border-white/15 bg-black/25 px-3 py-2 font-mono text-[11px] text-sky-100 backdrop-blur-md truncate">
             https://verify-momo-rw[.]secure-login.co
           </div>
           <div className="flex items-center justify-between text-[11px] font-semibold">
-            <span className="rounded-full bg-rose-500/25 border border-rose-300/40 px-2.5 py-0.5 text-rose-100">
+            <span className="rounded-[2px] bg-rose-500/25 border border-rose-300/40 px-2.5 py-0.5 text-rose-100">
               High Risk · 94%
             </span>
             <span className="text-sky-200/90">Typosquatting</span>
@@ -120,7 +120,7 @@ function FeatureVisual({ feature }: { feature: FeatureKey }) {
 
   if (feature === "help") {
     return (
-      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-[#f4f8ff] via-white to-[#eaf2ff] p-4 dark:border-sky-400/20 dark:from-[#061838] dark:via-[#091f47] dark:to-[#041028]">
+      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-[2px] border border-slate-200/80 bg-gradient-to-br from-[#f4f8ff] via-white to-[#eaf2ff] p-4 dark:border-sky-400/20 dark:from-[#061838] dark:via-[#091f47] dark:to-[#041028]">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#004181] dark:text-sky-300">
             Live Triage Assistant
@@ -132,10 +132,10 @@ function FeatureVisual({ feature }: { feature: FeatureKey }) {
         </div>
 
         <div className="space-y-2">
-          <div className="bcs-float-slow ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-[#004181] px-3 py-1.5 text-[11px] font-medium text-white shadow-sm dark:bg-[#0066ff]">
+          <div className="bcs-float-slow ml-auto max-w-[82%] rounded-[2px] rounded-[2px] bg-[#004181] px-3 py-1.5 text-[11px] font-medium text-white shadow-sm dark:bg-[#0066ff]">
             I clicked a fake bank link &amp; entered my PIN…
           </div>
-          <div className="bcs-float-delayed mr-auto flex max-w-[86%] items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-200/90 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-xs dark:border-sky-400/20 dark:bg-[#0e2a5c] dark:text-slate-100">
+          <div className="bcs-float-delayed mr-auto flex max-w-[86%] items-center gap-2 rounded-[2px] rounded-[2px] border border-slate-200/90 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-xs dark:border-sky-400/20 dark:bg-[#0e2a5c] dark:text-slate-100">
             <span>Step 1: Freeze MoMo/card now</span>
             <span className="inline-flex items-center gap-0.5 pl-1" aria-hidden="true">
               <span className="bcs-typing-dot size-1 rounded-full bg-[#0066ff] dark:bg-sky-300" />
@@ -149,7 +149,7 @@ function FeatureVisual({ feature }: { feature: FeatureKey }) {
   }
 
   return (
-    <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-[#f2f7ff] via-white to-[#e6f0ff] p-4 dark:border-sky-400/20 dark:from-[#07193a] dark:via-[#0b234f] dark:to-[#05122b]">
+    <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-[2px] border border-slate-200/80 bg-gradient-to-br from-[#f2f7ff] via-white to-[#e6f0ff] p-4 dark:border-sky-400/20 dark:from-[#07193a] dark:via-[#0b234f] dark:to-[#05122b]">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-bold uppercase tracking-wider text-[#004181] dark:text-sky-300">
           Evidence Vault · Dossier
@@ -168,7 +168,7 @@ function FeatureVisual({ feature }: { feature: FeatureKey }) {
           <div
             key={item.label}
             style={{ animationDelay: item.delay }}
-            className="bcs-check-pulse flex flex-col items-center justify-center rounded-xl border border-[#0066ff]/15 bg-white/90 px-2 py-3 text-center shadow-xs dark:border-sky-400/20 dark:bg-[#0d2859]/80"
+            className="bcs-check-pulse flex flex-col items-center justify-center rounded-[2px] border border-[#0066ff]/15 bg-white/90 px-2 py-3 text-center shadow-xs dark:border-sky-400/20 dark:bg-[#0d2859]/80"
           >
             <span className="grid size-6 place-items-center rounded-full bg-[#0066ff]/12 text-[11px] font-bold text-[#0052cc] dark:bg-sky-400/20 dark:text-sky-300">
               ✓
@@ -234,7 +234,7 @@ export default async function Features() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className="inline-flex size-7 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#0066ff]/40 group-hover:text-[#0066ff] dark:border-sky-400/20 dark:bg-white/5 dark:text-sky-200"
+                      className="inline-flex size-7 items-center justify-center rounded-[2px] border border-slate-200/80 bg-white/80 text-slate-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#0066ff]/40 group-hover:text-[#0066ff] dark:border-sky-400/20 dark:bg-white/5 dark:text-sky-200"
                     >
                       ↗
                     </span>
@@ -254,13 +254,13 @@ export default async function Features() {
                 <Reveal delayMs={idx * 110} direction={dir} className="h-full">
                   <KineticCard className="group h-full p-5 sm:p-6">
                     {key === "help" ? (
-                      <OpenChatButton className="block h-full w-full text-left rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime">
+                      <OpenChatButton className="block h-full w-full text-left rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime">
                         {inner}
                       </OpenChatButton>
                     ) : (
                       <Link
                         href={meta.href ?? "/triage"}
-                        className="block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
+                        className="block h-full rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
                       >
                         {inner}
                       </Link>

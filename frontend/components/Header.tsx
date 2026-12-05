@@ -29,7 +29,7 @@ export default async function Header() {
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <Link
             href="/login"
-            className="hidden rounded-full px-3.5 py-2 text-[15px] font-semibold text-slate-700 hover:bg-slate-900/5 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/8 dark:hover:text-white transition-all md:inline-block"
+            className="hidden rounded-[2px] px-3.5 py-2 text-[15px] font-semibold text-slate-700 hover:bg-slate-900/5 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/8 dark:hover:text-white transition-all md:inline-block"
           >
             {t.login.navLogin}
           </Link>

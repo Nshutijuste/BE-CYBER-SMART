@@ -67,7 +67,7 @@ export default function SubscriberDashboard() {
 
   if (loading) {
     return (
-      <div className="rounded-[3px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] dark:text-slate-300">
+      <div className="rounded-[2px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] dark:text-slate-300">
         Loading your subscriber dashboard...
       </div>
     );
@@ -75,7 +75,7 @@ export default function SubscriberDashboard() {
 
   if (!user) {
     return (
-      <div className="rounded-[3px] border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-4">
+      <div className="rounded-[2px] border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-4">
         <p className="text-base font-bold text-slate-900 dark:text-white">
           Sign in to view your subscriber dashboard
         </p>
@@ -85,13 +85,13 @@ export default function SubscriberDashboard() {
         <div className="flex flex-wrap justify-center gap-3">
           <Link
             href="/login"
-            className="rounded-[3px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175]"
+            className="rounded-[2px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175]"
           >
             Sign in
           </Link>
           <Link
             href="/track"
-            className="rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+            className="rounded-[2px] border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
           >
             Track anonymous report by code
           </Link>
@@ -106,7 +106,7 @@ export default function SubscriberDashboard() {
   return (
     <div className="space-y-6">
       {/* Account Summary */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[3px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Signed in subscriber · {user.role} {user.mfa_verified ? "· 2FA active" : ""}
@@ -118,26 +118,26 @@ export default function SubscriberDashboard() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/report"
-            className="rounded-[3px] bg-[#004197] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#003175]"
+            className="rounded-[2px] bg-[#004197] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#003175]"
           >
             + New report
           </Link>
           <Link
             href="/detect"
-            className="rounded-[3px] border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+            className="rounded-[2px] border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
           >
             Scam &amp; Link Checker
           </Link>
           <Link
             href="/breach"
-            className="rounded-[3px] border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+            className="rounded-[2px] border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
           >
             Breach Check
           </Link>
           {user.role === "analyst" && (
             <Link
               href="/analyst"
-              className="rounded-[3px] border border-[#004197]/40 bg-[#004197]/10 px-3.5 py-2 text-xs font-semibold text-[#004197] hover:bg-[#004197]/20 dark:border-[#7fb8ff]/40 dark:bg-[#7fb8ff]/10 dark:text-[#7fb8ff]"
+              className="rounded-[2px] border border-[#004197]/40 bg-[#004197]/10 px-3.5 py-2 text-xs font-semibold text-[#004197] hover:bg-[#004197]/20 dark:border-[#7fb8ff]/40 dark:bg-[#7fb8ff]/10 dark:text-[#7fb8ff]"
             >
               Analyst Queue
             </Link>
@@ -147,19 +147,19 @@ export default function SubscriberDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-[3px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+        <div className="rounded-[2px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Total reports
           </p>
           <p className="mt-1 text-2xl font-extrabold">{cases.length}</p>
         </div>
-        <div className="rounded-[3px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+        <div className="rounded-[2px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             In review
           </p>
           <p className="mt-1 text-2xl font-extrabold text-[#004197] dark:text-[#7fb8ff]">{openCount}</p>
         </div>
-        <div className="rounded-[3px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+        <div className="rounded-[2px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Resolved / Closed
           </p>
@@ -170,7 +170,7 @@ export default function SubscriberDashboard() {
       </div>
 
       {/* Learning Progress & Badges */}
-      <div className="rounded-[3px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-4">
+      <div className="rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
             Learning Progress &amp; Badges ({completedCount} lessons completed)
@@ -188,7 +188,7 @@ export default function SubscriberDashboard() {
           {badges.map((b) => (
             <div
               key={b.id}
-              className={`rounded-[3px] border p-3 ${
+              className={`rounded-[2px] border p-3 ${
                 b.earned
                   ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
                   : "border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-400"
@@ -204,7 +204,7 @@ export default function SubscriberDashboard() {
       </div>
 
       {/* Submitted Cases */}
-      <div className="rounded-[3px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+      <div className="rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
         <div className="flex items-center justify-between gap-2 mb-4">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
             My submitted cases
@@ -223,7 +223,7 @@ export default function SubscriberDashboard() {
             {cases.map((c) => (
               <div
                 key={c.reference_code}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-[#08224e]"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-[#08224e]"
               >
                 <div>
                   <p className="font-mono text-xs font-bold text-slate-900 dark:text-white">
@@ -238,7 +238,7 @@ export default function SubscriberDashboard() {
                 </div>
                 <a
                   href={c.pdf_url}
-                  className="rounded-[3px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#051a3f] dark:text-slate-200"
+                  className="rounded-[2px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#051a3f] dark:text-slate-200"
                 >
                   Download PDF
                 </a>

@@ -19,7 +19,7 @@ export default async function GoldenRule() {
 
           <div className="relative z-10">
             <div className="flex items-center justify-between gap-4 mb-6">
-              <div className="inline-flex size-12 items-center justify-center rounded-2xl border border-[#0066ff]/25 bg-[#0066ff]/10 text-[#004181] dark:border-sky-400/30 dark:bg-sky-400/12 dark:text-sky-300 shadow-sm dark:shadow-[0_0_24px_rgba(56,189,248,0.28)]">
+              <div className="inline-flex size-12 items-center justify-center rounded-[2px] border border-[#0066ff]/25 bg-[#0066ff]/10 text-[#004181] dark:border-sky-400/30 dark:bg-sky-400/12 dark:text-sky-300 shadow-sm dark:shadow-[0_0_24px_rgba(56,189,248,0.28)]">
                 <svg
                   viewBox="0 0 24 24"
                   className="size-6"
