@@ -22,7 +22,7 @@ export default function LearnHubNav({
   const basePath = activeKind === "all" ? "/learn" : `/learn/${activeKind}`;
 
   const tabClass = (active: boolean) =>
-    `inline-flex shrink-0 whitespace-nowrap items-center rounded-[8px] px-2.5 py-1.5 text-[12px] sm:px-4 sm:py-2 sm:text-[14px] font-bold tracking-tight transition-all duration-200 ${
+    `inline-flex shrink-0 whitespace-nowrap items-center rounded-[8px] px-2 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-[14px] font-bold tracking-tight transition-all duration-200 ${
       active
         ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40"
         : "text-slate-700 hover:bg-[#0066ff]/10 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
