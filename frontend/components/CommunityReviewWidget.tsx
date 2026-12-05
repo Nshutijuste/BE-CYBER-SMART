@@ -70,22 +70,22 @@ export default function CommunityReviewWidget({
   }
 
   return (
-    <div className="rounded-[8px] border border-slate-300/80 bg-white/95 p-6 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-5">
+    <div className="bcs-card p-6 sm:p-8 space-y-6">
       {kind === "lessons" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-white/10">
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-white/10">
+          <span className="text-[16px] font-bold text-slate-800 dark:text-slate-100">
             Finished reading this module?
           </span>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {completedMsg && (
-              <span className="text-xs font-semibold text-[#004197] dark:text-[#7fb8ff]">
+              <span className="text-[14px] font-semibold text-[#004197] dark:text-sky-300">
                 {completedMsg}
               </span>
             )}
             <button
               type="button"
               onClick={markCompleted}
-              className="rounded-[8px] bg-[#004197] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#003175]"
+              className="bcs-btn-primary bcs-sheen px-5 py-2.5 text-[14px] font-bold"
             >
               Mark lesson completed
             </button>
@@ -94,26 +94,26 @@ export default function CommunityReviewWidget({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+        <h2 className="font-display text-[15px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">
           Community Content Review
         </h2>
         {summary && summary.total_reviews > 0 && (
-          <span className="text-xs text-slate-600 dark:text-slate-300">
+          <span className="text-[14px] font-medium text-slate-600 dark:text-slate-300">
             {summary.helpful_count}/{summary.total_reviews} found helpful · Clarity {summary.avg_clarity}/5
           </span>
         )}
       </div>
 
-      <form onSubmit={handleReviewSubmit} className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <span className="font-semibold text-slate-600 dark:text-slate-300">Was this clear?</span>
+      <form onSubmit={handleReviewSubmit} className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3 text-[14px]">
+          <span className="font-semibold text-slate-700 dark:text-slate-200">Was this clear?</span>
           <button
             type="button"
             onClick={() => setHelpful(true)}
-            className={`rounded-[8px] border px-2.5 py-1 font-semibold ${
+            className={`rounded-[8px] border px-4 py-2 text-[14px] font-semibold transition-colors ${
               helpful
-                ? "border-emerald-400 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
-                : "border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                ? "border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-200"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/20 dark:bg-white/[0.04] dark:text-slate-200"
             }`}
           >
             Yes, helpful
@@ -121,10 +121,10 @@ export default function CommunityReviewWidget({
           <button
             type="button"
             onClick={() => setHelpful(false)}
-            className={`rounded-[8px] border px-2.5 py-1 font-semibold ${
+            className={`rounded-[8px] border px-4 py-2 text-[14px] font-semibold transition-colors ${
               !helpful
-                ? "border-rose-400 bg-rose-50 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
-                : "border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                ? "border-rose-500 bg-rose-50 text-rose-800 dark:border-rose-400 dark:bg-rose-950/50 dark:text-rose-200"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/20 dark:bg-white/[0.04] dark:text-slate-200"
             }`}
           >
             Needs work
@@ -132,7 +132,7 @@ export default function CommunityReviewWidget({
           <select
             value={clarity}
             onChange={(e) => setClarity(Number(e.target.value))}
-            className="rounded-[8px] border border-slate-300 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-[#08224e]"
+            className="rounded-[8px] border border-slate-300 bg-white px-3.5 py-2 text-[14px] font-semibold text-slate-800 dark:border-white/20 dark:bg-[#08224e] dark:text-white"
           >
             {[5, 4, 3, 2, 1].map((n) => (
               <option key={n} value={n}>
@@ -142,17 +142,17 @@ export default function CommunityReviewWidget({
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <input
             type="text"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Optional suggestion for community reviewers..."
-            className="flex-1 min-w-[200px] rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+            className="flex-1 min-w-[240px] rounded-[8px] border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 placeholder-slate-400 focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/20 dark:bg-white/[0.05] dark:text-white dark:placeholder-slate-400 dark:focus:border-brand-lime dark:focus:ring-brand-lime"
           />
           <button
             type="submit"
-            className="rounded-[8px] border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className="bcs-btn-secondary px-5 py-3 text-[14px] font-bold"
           >
             {submitted ? "Thanks!" : "Submit feedback"}
           </button>
