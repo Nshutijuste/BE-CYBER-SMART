@@ -16,12 +16,6 @@ export default async function Hero() {
       className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 pb-20 pt-28 sm:px-8 md:grid-cols-[1.25fr_0.75fr] lg:grid-cols-2 md:gap-10 lg:gap-20 xl:gap-28 md:pb-36 md:pt-36"
     >
       <div className="max-w-xl lg:max-w-2xl text-center md:text-left mx-auto md:mx-0">
-        <div className={`${rise} mb-5 flex justify-center md:justify-start`}>
-          <span className="bcs-pill-badge">
-            <span className="bcs-pulse-dot size-2 rounded-full bg-[#0066ff] text-[#0066ff] dark:bg-brand-lime dark:text-brand-lime" />
-            <span>{t.hero.chipSafe}</span>
-          </span>
-        </div>
         <h1
           className={`${rise} font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.25rem] text-slate-950 dark:text-white [animation-delay:80ms]`}
         >
