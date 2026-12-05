@@ -130,8 +130,8 @@ export default function ScamTextAnalyzer() {
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={loading || text.trim().length < 5}
-            className="bcs-btn-primary bcs-sheen px-6 py-2.5 text-[15px]"
+            disabled={loading}
+            className="bcs-btn-primary bcs-sheen px-6 py-2.5 text-[15px] dark:ring-1 dark:ring-sky-300/35 disabled:opacity-70"
           >
             {loading ? "Analyzing..." : "Analyze text"}
           </button>

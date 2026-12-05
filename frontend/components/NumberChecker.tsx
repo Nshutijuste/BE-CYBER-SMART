@@ -156,8 +156,8 @@ export default function NumberChecker() {
           </span>
           <button
             type="submit"
-            disabled={loading || number.trim().length < 3}
-            className="bcs-btn-primary bcs-sheen inline-flex items-center gap-2 px-5 py-2.5 text-[14px]"
+            disabled={loading}
+            className="bcs-btn-primary bcs-sheen inline-flex items-center gap-2 px-5 py-2.5 text-[14px] dark:ring-1 dark:ring-sky-300/35 disabled:opacity-70"
           >
             {loading ? "Checking..." : "Check number"}
           </button>
