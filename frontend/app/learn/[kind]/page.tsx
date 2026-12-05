@@ -31,8 +31,8 @@ export default async function LearnKindPage({
   return (
     <>
       <Header />
-      <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
-        <div className="mx-auto max-w-7xl space-y-12">
+      <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 lg:px-12 transition-colors duration-300">
+        <div className="mx-auto max-w-[88rem] space-y-12">
           <LearnHero
             title={t.learn.kinds[kind]}
             subtitle={t.learn.subtitle}

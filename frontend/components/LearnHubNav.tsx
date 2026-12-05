@@ -22,24 +22,24 @@ export default function LearnHubNav({
   const basePath = activeKind === "all" ? "/learn" : `/learn/${activeKind}`;
 
   const tabClass = (active: boolean) =>
-    `inline-flex items-center rounded-[3px] px-4 py-2 text-[14px] font-bold transition-all duration-200 ${
+    `inline-flex items-center rounded-full px-4 py-2 text-[14px] font-bold transition-all duration-200 ${
       active
-        ? "bg-[#1e344f] text-white shadow-sm dark:bg-[#b2cde3] dark:text-[#001433]"
-        : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+        ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40"
+        : "text-slate-600 hover:bg-[#0066ff]/8 hover:text-[#004181] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
     }`;
 
   const pillClass = (active: boolean) =>
-    `inline-flex items-center rounded-[3px] px-3 py-1 text-[12px] font-semibold transition-all duration-200 ${
+    `inline-flex items-center rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-200 ${
       active
-        ? "bg-[#004181]/12 text-[#004181] ring-1 ring-[#004181]/30 dark:bg-brand-lime/15 dark:text-brand-lime dark:ring-brand-lime/35"
-        : "text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-200"
+        ? "border border-[#0066ff]/30 bg-[#0066ff]/10 text-[#004181] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-200"
+        : "border border-transparent text-slate-600 hover:border-slate-200 hover:bg-white/80 hover:text-slate-900 dark:text-slate-400 dark:hover:border-white/10 dark:hover:bg-white/5 dark:hover:text-slate-200"
     }`;
 
   return (
-    <div className="flex flex-col items-center gap-3.5">
+    <div className="flex flex-col items-center gap-4">
       <nav
         aria-label="Learn categories"
-        className="inline-flex flex-wrap justify-center gap-1 rounded-[3px] border border-slate-300/80 bg-white/80 p-1 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-[#001d47]/80"
+        className="inline-flex flex-wrap justify-center gap-1 rounded-full border border-slate-200/90 bg-white/85 p-1.5 shadow-sm backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#081736]/85"
       >
         <Link href={`/learn${audienceQuery}`} className={tabClass(activeKind === "all")}>
           {labels.allKinds}

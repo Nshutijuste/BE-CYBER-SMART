@@ -33,8 +33,8 @@ export default async function LearnHubPage({
   return (
     <>
       <Header />
-      <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
-        <div className="mx-auto max-w-7xl space-y-12">
+      <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 lg:px-12 transition-colors duration-300">
+        <div className="mx-auto max-w-[88rem] space-y-14">
           <LearnHero title={t.learn.title} subtitle={t.learn.subtitle}>
             <LearnHubNav
               activeKind="all"
@@ -66,16 +66,16 @@ export default async function LearnHubPage({
                   id={`section-${kind}`}
                   className="scroll-mt-28 space-y-5"
                 >
-                  <div className="flex items-baseline justify-between border-b border-slate-300/80 pb-2.5 dark:border-white/15">
-                    <h2 className="flex items-center gap-3 font-display text-2xl font-bold text-slate-900 dark:text-white">
-                      <span className="font-mono text-[13px] font-bold text-[#004181] dark:text-[#b2cde3]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 pb-3.5 dark:border-sky-400/15">
+                    <h2 className="flex items-center gap-3 font-display text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-slate-950 dark:text-white">
+                      <span className="bcs-pill-badge px-2.5 py-0.5 text-[11px] tabular-nums">
                         {String(secIdx + 1).padStart(2, "0")}
                       </span>
                       <span>{t.learn.kinds[kind]}</span>
                     </h2>
                     <Link
                       href={`/learn/${kind}${activeAudience ? `?audience=${activeAudience}` : ""}`}
-                      className="group inline-flex items-center gap-1.5 text-[14px] font-bold text-[#004181] hover:underline dark:text-[#b2cde3]"
+                      className="group inline-flex items-center gap-2 rounded-full border border-[#0066ff]/20 bg-white/85 px-4 py-1.5 text-[13px] font-bold text-[#004181] shadow-2xs transition-all duration-200 hover:border-[#0066ff]/40 hover:bg-[#0066ff] hover:text-white dark:border-sky-400/25 dark:bg-[#081736]/80 dark:text-sky-200 dark:hover:bg-sky-400 dark:hover:text-[#030b1c]"
                     >
                       <span>
                         {t.learn.readMore} ({data.count})
@@ -85,7 +85,7 @@ export default async function LearnHubPage({
                       </span>
                     </Link>
                   </div>
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {data.items.slice(0, 3).map((item) => (
                       <ScrollFocusCard key={`${kind}-${item.slug}`}>
                         <LearnCard

@@ -1,3 +1,4 @@
+import HeaderNav from "@/components/HeaderNav";
 import HeaderWrapper from "@/components/HeaderWrapper";
 import LanguageMenu from "@/components/LanguageMenu";
 import Logo from "@/components/Logo";
@@ -18,25 +19,12 @@ export default async function Header() {
 
   return (
     <HeaderWrapper>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-6 px-3.5 sm:px-8">
+      <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-2 sm:gap-6 px-4 sm:px-8 lg:px-12">
         <LogoHomeLink>
           <Logo size={32} />
         </LogoHomeLink>
 
-        <nav
-          aria-label={t.nav.menu}
-          className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-white/70 px-2 py-1 shadow-xs backdrop-blur-md dark:border-sky-400/15 dark:bg-[#081736]/75 md:flex"
-        >
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="rounded-full px-4 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-[#0066ff]/8 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-sky-400/12 dark:hover:text-white transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
-            >
-              {l.label}
-            </a>
-          ))}
-        </nav>
+        <HeaderNav links={links} menuLabel={t.nav.menu} />
 
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <Link

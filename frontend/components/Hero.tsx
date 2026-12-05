@@ -13,7 +13,7 @@ export default async function Hero() {
   return (
     <section
       id="start"
-      className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 pb-20 pt-28 sm:px-8 md:grid-cols-[1.25fr_0.75fr] lg:grid-cols-2 md:gap-10 lg:gap-20 xl:gap-28 md:pb-36 md:pt-36"
+      className="relative z-10 mx-auto grid w-full max-w-[88rem] flex-1 items-center gap-10 px-4 pb-20 pt-28 sm:px-8 lg:px-12 md:grid-cols-[1.25fr_0.75fr] lg:grid-cols-2 md:gap-10 lg:gap-20 xl:gap-28 md:pb-36 md:pt-36"
     >
       <div className="max-w-xl lg:max-w-2xl text-center md:text-left mx-auto md:mx-0">
         <h1

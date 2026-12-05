@@ -1,0 +1,96 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+type NavLink = {
+  href: string;
+  label: string;
+};
+
+export default function HeaderNav({
+  links,
+  menuLabel,
+}: {
+  links: NavLink[];
+  menuLabel: string;
+}) {
+  const pathname = usePathname();
+  const [activeHash, setActiveHash] = useState<string>("");
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      return;
+    }
+
+    const sectionIds = ["what", "how", "rule"];
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const onScroll = () => {
+      if (window.scrollY < 260) {
+        setActiveHash("");
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveHash(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [pathname]);
+
+  const isActive = (href: string) => {
+    if (href.startsWith("/#")) {
+      const hash = href.slice(1);
+      return pathname === "/" && activeHash === hash;
+    }
+    if (href === "/learn") {
+      return pathname === "/learn" || pathname.startsWith("/learn/");
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  return (
+    <nav
+      aria-label={menuLabel}
+      className="hidden items-center gap-1 rounded-full border border-slate-200/85 bg-white/75 p-1.5 shadow-xs backdrop-blur-md dark:border-sky-400/18 dark:bg-[#081736]/80 md:flex"
+    >
+      {links.map((l) => {
+        const active = isActive(l.href);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={active ? "page" : undefined}
+            className={`rounded-full px-4 py-1.5 text-[15px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime ${
+              active
+                ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40 dark:shadow-[0_0_18px_rgba(56,189,248,0.3)]"
+                : "text-slate-700 hover:bg-[#0066ff]/8 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-sky-400/12 dark:hover:text-white"
+            }`}
+          >
+            {l.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

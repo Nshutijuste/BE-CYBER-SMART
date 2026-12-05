@@ -16,7 +16,7 @@ export default async function HowItWorks() {
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[36rem] rounded-full bg-[#0066ff]/8 dark:bg-brand-blue/14 blur-3xl"
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl">
+      <div className="relative z-10 mx-auto max-w-[88rem] px-0 sm:px-2 lg:px-6">
         <Reveal>
           <div className="flex flex-col gap-3">
             <span className="bcs-pill-badge w-fit">

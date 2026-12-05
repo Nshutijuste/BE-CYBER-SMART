@@ -9,7 +9,7 @@ export default async function GoldenRule() {
       id="rule"
       className="scroll-mt-24 relative bg-white dark:bg-[#030b1c] px-6 py-24 overflow-hidden transition-colors duration-300"
     >
-      <div className="relative z-10 mx-auto max-w-4xl">
+      <div className="relative z-10 mx-auto max-w-6xl">
         <KineticCard className="p-8 sm:p-12 md:p-14">
           {/* Signature luminous curved bottom-edge DarkBlue spotlight arch */}
           <div

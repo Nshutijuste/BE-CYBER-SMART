@@ -204,7 +204,7 @@ export default async function Features() {
         className="pointer-events-none absolute -left-32 bottom-10 size-80 rounded-full bg-sky-400/10 dark:bg-sky-400/12 blur-3xl"
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl">
+      <div className="relative z-10 mx-auto max-w-[88rem] px-0 sm:px-2 lg:px-6">
         <Reveal>
           <div className="flex flex-col gap-3">
             <span className="bcs-pill-badge w-fit">
