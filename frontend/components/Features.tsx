@@ -1,100 +1,190 @@
 import Link from "next/link";
+import KineticCard from "@/components/KineticCard";
 import OpenChatButton from "@/components/OpenChatButton";
+import Reveal from "@/components/Reveal";
 import { getDictionary } from "@/i18n/server";
 
-const ORDER = ["learn", "help", "check", "report"] as const;
+const ORDER = ["learn", "check", "help", "report"] as const;
 
 type FeatureKey = (typeof ORDER)[number];
 
-const BANNERS: Record<
+const META: Record<
   FeatureKey,
   {
     tag: string;
-    gradient: string;
-    icon: React.ReactNode;
+    span: string;
+    href?: string;
   }
 > = {
   learn: {
     tag: "Security Education",
-    gradient: "from-[#002966] via-[#004181] to-[#005bb5]",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="size-6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-        <path d="M6 6h10" />
-        <path d="M6 10h10" />
-      </svg>
-    ),
-  },
-  help: {
-    tag: "Incident Recovery",
-    gradient: "from-[#003366] via-[#004d99] to-[#0066cc]",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="size-6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <path d="M12 8v4" />
-        <path d="M12 16h.01" />
-      </svg>
-    ),
+    span: "lg:col-span-7",
+    href: "/learn",
   },
   check: {
     tag: "Threat Scanner",
-    gradient: "from-[#002966] via-[#004181] to-[#005bb5]",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="size-6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m21 21-4.35-4.35" />
-        <path d="m8 11 2 2 4-4" />
-      </svg>
-    ),
+    span: "lg:col-span-5",
+    href: "/detect",
+  },
+  help: {
+    tag: "Incident Recovery",
+    span: "lg:col-span-5",
   },
   report: {
     tag: "Evidence & Directives",
-    gradient: "from-[#003366] via-[#004d99] to-[#0066cc]",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="size-6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <polyline points="14 2 14 8 20 8" />
-        <path d="m9 15 2 2 4-4" />
-      </svg>
-    ),
+    span: "lg:col-span-7",
+    href: "/report",
   },
 };
+
+function FeatureVisual({ feature }: { feature: FeatureKey }) {
+  if (feature === "learn") {
+    return (
+      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-[#f2f7ff] via-white to-[#e8f1ff] p-4 dark:border-sky-400/20 dark:from-[#07193a] dark:via-[#0a214a] dark:to-[#041029]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-[#0066ff]/12 dark:bg-sky-400/18 blur-2xl"
+        />
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <div className="bcs-float-slow inline-flex items-center gap-2 rounded-full border border-[#0066ff]/20 bg-white/95 px-3 py-1 text-[11px] font-bold text-[#00357a] shadow-xs dark:border-sky-400/30 dark:bg-[#0d2859]/90 dark:text-sky-200">
+            <span className="bcs-pulse-dot size-2 rounded-full bg-[#0066ff] text-[#0066ff] dark:bg-sky-300 dark:text-sky-300" />
+            Interactive Modules
+          </div>
+          <span className="rounded-full bg-[#0066ff]/10 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#004181] dark:bg-sky-400/15 dark:text-sky-300">
+            88% Mastery
+          </span>
+        </div>
+
+        <div className="relative z-10 space-y-2.5">
+          <div className="flex items-center gap-2">
+            <div className="h-7 flex-1 rounded-lg border border-slate-200/90 bg-white/90 px-3 flex items-center justify-between text-[11px] font-semibold text-slate-700 shadow-xs dark:border-white/10 dark:bg-[#0c234d]/80 dark:text-slate-200">
+              <span>Phishing &amp; MoMo Scams</span>
+              <span className="text-[#0066ff] dark:text-sky-300">✓</span>
+            </div>
+            <div className="bcs-float-delayed hidden sm:flex h-7 items-center rounded-lg border border-[#0066ff]/25 bg-[#0066ff]/10 px-2.5 text-[11px] font-bold text-[#004181] dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-200">
+              +120 XP
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span>Defense Readiness</span>
+              <span className="tabular-nums text-[#004181] dark:text-sky-300">Live</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/10">
+              <div className="bcs-progress-bar h-full rounded-full bg-gradient-to-r from-[#00357a] via-[#0066ff] to-sky-400" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (feature === "check") {
+    return (
+      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-[#001d4a] via-[#002f73] to-[#0047a8] p-4 text-white shadow-inner dark:border-sky-400/25">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff1f_1px,transparent_1px)] [background-size:14px_14px] opacity-60"
+        />
+        {/* Sweeping laser scanline */}
+        <div
+          aria-hidden="true"
+          className="bcs-scanline pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-transparent via-sky-300/35 to-transparent"
+        />
+
+        <div className="relative z-10 flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-100 backdrop-blur-sm">
+            <span className="bcs-pulse-dot size-1.5 rounded-full bg-sky-300 text-sky-300" />
+            AI URL &amp; SMS Radar
+          </span>
+          <span className="font-mono text-[11px] font-bold tabular-nums text-sky-200">
+            0.14s
+          </span>
+        </div>
+
+        <div className="relative z-10 space-y-2">
+          <div className="rounded-lg border border-white/15 bg-black/25 px-3 py-2 font-mono text-[11px] text-sky-100 backdrop-blur-md truncate">
+            https://verify-momo-rw[.]secure-login.co
+          </div>
+          <div className="flex items-center justify-between text-[11px] font-semibold">
+            <span className="rounded-full bg-rose-500/25 border border-rose-300/40 px-2.5 py-0.5 text-rose-100">
+              High Risk · 94%
+            </span>
+            <span className="text-sky-200/90">Typosquatting</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (feature === "help") {
+    return (
+      <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-[#f4f8ff] via-white to-[#eaf2ff] p-4 dark:border-sky-400/20 dark:from-[#061838] dark:via-[#091f47] dark:to-[#041028]">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#004181] dark:text-sky-300">
+            Live Triage Assistant
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            24/7 Ready
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          <div className="bcs-float-slow ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-[#004181] px-3 py-1.5 text-[11px] font-medium text-white shadow-sm dark:bg-[#0066ff]">
+            I clicked a fake bank link &amp; entered my PIN…
+          </div>
+          <div className="bcs-float-delayed mr-auto flex max-w-[86%] items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-200/90 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-xs dark:border-sky-400/20 dark:bg-[#0e2a5c] dark:text-slate-100">
+            <span>Step 1: Freeze MoMo/card now</span>
+            <span className="inline-flex items-center gap-0.5 pl-1" aria-hidden="true">
+              <span className="bcs-typing-dot size-1 rounded-full bg-[#0066ff] dark:bg-sky-300" />
+              <span className="bcs-typing-dot size-1 rounded-full bg-[#0066ff] dark:bg-sky-300 [animation-delay:180ms]" />
+              <span className="bcs-typing-dot size-1 rounded-full bg-[#0066ff] dark:bg-sky-300 [animation-delay:360ms]" />
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200/80 bg-gradient-to-br from-[#f2f7ff] via-white to-[#e6f0ff] p-4 dark:border-sky-400/20 dark:from-[#07193a] dark:via-[#0b234f] dark:to-[#05122b]">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#004181] dark:text-sky-300">
+          Evidence Vault · Dossier
+        </span>
+        <span className="font-mono text-[10px] font-bold text-slate-500 dark:text-sky-200/80">
+          CASE #BCS-4092
+        </span>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { label: "SHA-256", sub: "Sealed", delay: "0ms" },
+          { label: "Evidence", sub: "Verified", delay: "900ms" },
+          { label: "CERT Pack", sub: "Ready", delay: "1800ms" },
+        ].map((item) => (
+          <div
+            key={item.label}
+            style={{ animationDelay: item.delay }}
+            className="bcs-check-pulse flex flex-col items-center justify-center rounded-xl border border-[#0066ff]/15 bg-white/90 px-2 py-3 text-center shadow-xs dark:border-sky-400/20 dark:bg-[#0d2859]/80"
+          >
+            <span className="grid size-6 place-items-center rounded-full bg-[#0066ff]/12 text-[11px] font-bold text-[#0052cc] dark:bg-sky-400/20 dark:text-sky-300">
+              ✓
+            </span>
+            <span className="mt-1.5 text-[11px] font-bold text-slate-900 dark:text-white">
+              {item.label}
+            </span>
+            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+              {item.sub}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default async function Features() {
   const { t } = await getDictionary();
@@ -107,7 +197,7 @@ export default async function Features() {
       {/* Background ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-1/4 size-[26rem] rounded-full bg-[#0066ff]/8 dark:bg-brand-blue/18 blur-3xl"
+        className="pointer-events-none absolute -right-32 top-1/4 size-[28rem] rounded-full bg-[#0066ff]/8 dark:bg-brand-blue/18 blur-3xl"
       />
       <div
         aria-hidden="true"
@@ -125,67 +215,55 @@ export default async function Features() {
           </h2>
         </div>
 
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {ORDER.map((key, idx) => {
-            const banner = BANNERS[key];
+            const meta = META[key];
             const stepNum = String(idx + 1).padStart(2, "0");
+
             const inner = (
-              <div>
-                {/* Top Graphic Banner */}
-                <div
-                  className={`relative flex h-36 w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${banner.gradient} text-white shadow-inner`}
-                >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff1c_1px,transparent_1px)] [background-size:12px_12px] opacity-75"
-                  />
-                  <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold tracking-wider tabular-nums text-sky-100 backdrop-blur-sm">
-                    {stepNum}
-                  </span>
-                  <div className="relative z-10 flex flex-col items-center gap-2 text-center px-3">
-                    <div className="grid size-11 place-items-center rounded-xl border border-white/25 bg-white/12 text-white shadow-sm backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
-                      {banner.icon}
-                    </div>
-                    <span className="text-[11px] font-bold tracking-widest uppercase text-blue-100">
-                      {banner.tag}
+              <div className="relative z-10 flex h-full flex-col justify-between gap-5">
+                <FeatureVisual feature={key} />
+
+                <div className="space-y-2 px-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0052cc] dark:text-sky-300">
+                      {stepNum} · {meta.tag}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-7 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-700 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#0066ff]/40 group-hover:text-[#0066ff] dark:border-sky-400/20 dark:bg-white/5 dark:text-sky-200"
+                    >
+                      ↗
                     </span>
                   </div>
+                  <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white group-hover:text-[#004181] dark:group-hover:text-sky-300 transition-colors">
+                    {t.what.cards[key].title}
+                  </h3>
+                  <p className="text-[15px] sm:text-[16px] leading-relaxed text-slate-600 dark:text-slate-300">
+                    {t.what.cards[key].body}
+                  </p>
                 </div>
-
-                <h3 className="mt-5 font-display text-lg font-bold text-slate-950 dark:text-white group-hover:text-[#004181] dark:group-hover:text-sky-300 transition-colors">
-                  {t.what.cards[key].title}
-                </h3>
-                <p className="mt-2 text-[15px] sm:text-[16px] leading-relaxed text-slate-600 dark:text-slate-300">
-                  {t.what.cards[key].body}
-                </p>
               </div>
             );
 
             return (
-              <li
-                key={key}
-                className="bcs-card bcs-spotlight-card group flex flex-col justify-between p-5"
-              >
-                {key === "help" ? (
-                  <OpenChatButton className="block w-full text-left rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime">
-                    {inner}
-                  </OpenChatButton>
-                ) : (
-                  <Link
-                    href={
-                      key === "learn"
-                        ? "/learn"
-                        : key === "report"
-                          ? "/report"
-                          : key === "check"
-                            ? "/detect"
-                            : "/triage"
-                    }
-                    className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
-                  >
-                    {inner}
-                  </Link>
-                )}
+              <li key={key} className={`${meta.span}`}>
+                <Reveal delayMs={idx * 90} className="h-full">
+                  <KineticCard className="group h-full p-5 sm:p-6">
+                    {key === "help" ? (
+                      <OpenChatButton className="block h-full w-full text-left rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime">
+                        {inner}
+                      </OpenChatButton>
+                    ) : (
+                      <Link
+                        href={meta.href ?? "/triage"}
+                        className="block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
+                      >
+                        {inner}
+                      </Link>
+                    )}
+                  </KineticCard>
+                </Reveal>
               </li>
             );
           })}

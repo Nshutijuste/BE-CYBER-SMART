@@ -1,5 +1,6 @@
 import ApiStatus from "@/components/ApiStatus";
 import Features from "@/components/Features";
+import FlowMarquee from "@/components/FlowMarquee";
 import Footer from "@/components/Footer";
 import GoldenRule from "@/components/GoldenRule";
 import Header from "@/components/Header";
@@ -46,12 +47,9 @@ export default async function Home() {
           <Hero />
           <WaveEdge />
         </div>
-        <Reveal>
-          <Features />
-        </Reveal>
-        <Reveal>
-          <HowItWorks />
-        </Reveal>
+        <FlowMarquee />
+        <Features />
+        <HowItWorks />
         <Reveal>
           <GoldenRule />
         </Reveal>

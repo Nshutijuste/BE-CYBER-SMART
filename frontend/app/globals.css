@@ -442,3 +442,193 @@
   }
 }
 
+/* ==========================================================================
+   Kinetic Movement Flow — Cursor Spotlight, Marquee, Bento Micro-Animations
+   ========================================================================== */
+
+.bcs-cursor-glow {
+  --mx: 50%;
+  --my: 50%;
+}
+
+.bcs-cursor-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(0, 102, 255, 0.12),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dark .bcs-cursor-glow::before {
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(56, 189, 248, 0.18),
+    transparent 62%
+  );
+}
+
+.bcs-cursor-glow:hover::before {
+  opacity: 1;
+}
+
+.bcs-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bcs-marquee-track {
+    animation: bcs-marquee 34s linear infinite;
+  }
+  .bcs-marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  .bcs-float-slow {
+    animation: bcs-float-card 6.5s ease-in-out infinite;
+  }
+  .bcs-float-delayed {
+    animation: bcs-float-card-alt 7.8s ease-in-out infinite;
+  }
+
+  .bcs-scanline {
+    animation: bcs-scanline 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .bcs-flow-beam {
+    stroke-dasharray: 18 140;
+    animation: bcs-flow-beam 3.2s linear infinite;
+  }
+
+  .bcs-progress-bar {
+    animation: bcs-progress-fill 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .bcs-typing-dot {
+    animation: bcs-typing-bounce 1.4s ease-in-out infinite;
+  }
+
+  .bcs-check-pulse {
+    animation: bcs-check-seq 4.2s ease-in-out infinite;
+  }
+
+  .bcs-aurora-arch {
+    animation: bcs-aurora-wave 8s ease-in-out infinite;
+  }
+}
+
+@keyframes bcs-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes bcs-float-card {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes bcs-float-card-alt {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes bcs-scanline {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(420%);
+    opacity: 0;
+  }
+}
+
+@keyframes bcs-flow-beam {
+  0% {
+    stroke-dashoffset: 158;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bcs-progress-fill {
+  0%,
+  10% {
+    width: 24%;
+  }
+  55%,
+  80% {
+    width: 88%;
+  }
+  100% {
+    width: 24%;
+  }
+}
+
+@keyframes bcs-typing-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes bcs-check-seq {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  45%,
+  65% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes bcs-aurora-wave {
+  0%,
+  100% {
+    transform: translateX(-50%) scaleX(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateX(-50%) scaleX(1.12);
+    opacity: 1;
+  }
+}
+
