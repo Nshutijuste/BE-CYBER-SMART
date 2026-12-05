@@ -22,7 +22,7 @@ export default function LearnHubNav({
   const basePath = activeKind === "all" ? "/learn" : `/learn/${activeKind}`;
 
   const tabClass = (active: boolean) =>
-    `inline-flex items-center rounded-[8px] px-2.5 py-1.5 text-[12.5px] sm:px-4 sm:py-2 sm:text-[14px] font-bold tracking-tight transition-all duration-200 ${
+    `inline-flex shrink-0 whitespace-nowrap items-center rounded-[8px] px-2.5 py-1.5 text-[12px] sm:px-4 sm:py-2 sm:text-[14px] font-bold tracking-tight transition-all duration-200 ${
       active
         ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40"
         : "text-slate-700 hover:bg-[#0066ff]/10 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
@@ -36,10 +36,10 @@ export default function LearnHubNav({
     }`;
 
   return (
-    <div className="flex flex-col items-center gap-2.5 sm:gap-3.5">
+    <div className="flex w-full max-w-full flex-col items-center gap-2.5 sm:gap-3.5">
       <nav
         aria-label="Learn categories"
-        className="inline-flex flex-wrap justify-center gap-1 sm:gap-1.5 rounded-[8px] border border-slate-300/90 bg-white/95 p-1 sm:p-1.5 shadow-[0_12px_30px_-10px_rgba(0,41,102,0.16)] backdrop-blur-xl dark:border-sky-400/25 dark:bg-[#081736]/92 dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)]"
+        className="inline-flex max-w-full flex-nowrap items-center gap-0.5 sm:gap-1.5 overflow-x-auto rounded-[8px] border border-slate-300/90 bg-white/95 p-1 sm:p-1.5 shadow-[0_12px_30px_-10px_rgba(0,41,102,0.16)] backdrop-blur-xl dark:border-sky-400/25 dark:bg-[#081736]/92 dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)]"
       >
         <Link href={`/learn${audienceQuery}`} className={tabClass(activeKind === "all")}>
           {labels.allKinds}
