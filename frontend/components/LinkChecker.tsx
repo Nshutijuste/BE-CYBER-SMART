@@ -139,7 +139,7 @@ export default function LinkChecker() {
           <button
             type="submit"
             disabled={loading || url.trim().length < 4}
-            className="inline-flex items-center gap-2 rounded-[8px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
+            className="bcs-btn-primary bcs-sheen inline-flex items-center gap-2 px-5 py-2.5 text-[14px] disabled:opacity-50"
           >
             {loading ? "Checking..." : "Check link"}
           </button>

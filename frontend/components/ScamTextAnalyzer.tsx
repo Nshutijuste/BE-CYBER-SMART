@@ -131,7 +131,7 @@ export default function ScamTextAnalyzer() {
           <button
             type="submit"
             disabled={loading}
-            className="rounded-[8px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433]"
+            className="bcs-btn-primary bcs-sheen px-6 py-2.5 text-[15px] disabled:opacity-60"
           >
             {loading ? "Analyzing..." : "Analyze text"}
           </button>
