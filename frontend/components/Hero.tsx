@@ -13,20 +13,20 @@ export default async function Hero() {
   return (
     <section
       id="start"
-      className="relative z-10 mx-auto grid w-full max-w-[88rem] flex-1 items-center gap-10 px-4 pb-20 pt-28 sm:px-8 lg:px-12 md:grid-cols-[1.25fr_0.75fr] lg:grid-cols-2 md:gap-10 lg:gap-20 xl:gap-28 md:pb-36 md:pt-36"
+      className="relative z-10 mx-auto grid w-full max-w-[88rem] flex-1 items-center gap-12 px-4 pb-24 pt-28 sm:px-8 lg:px-12 lg:grid-cols-2 lg:gap-20 xl:gap-28 lg:pb-36 lg:pt-36"
     >
-      <div className="max-w-xl lg:max-w-2xl text-center md:text-left mx-auto md:mx-0">
+      <div className="max-w-xl lg:max-w-2xl text-center lg:text-left mx-auto lg:mx-0">
         <h1
           className={`${rise} font-display text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.25rem] text-slate-950 dark:text-white [animation-delay:80ms]`}
         >
           {t.hero.title}
         </h1>
         <p
-          className={`${rise} mt-5 max-w-lg text-[17px] sm:text-[19px] leading-relaxed text-slate-600 dark:text-slate-300 [animation-delay:200ms]`}
+          className={`${rise} mt-5 mx-auto lg:mx-0 max-w-lg text-[17px] sm:text-[19px] leading-relaxed text-slate-600 dark:text-slate-300 [animation-delay:200ms]`}
         >
           {t.hero.body}
         </p>
-        <div className={`${rise} mt-8 sm:mt-10 flex flex-col sm:inline-flex sm:flex-row sm:flex-nowrap items-stretch sm:items-center justify-center md:justify-start gap-3 sm:gap-4 [animation-delay:320ms]`}>
+        <div className={`${rise} mt-8 sm:mt-10 flex flex-col sm:inline-flex sm:flex-row sm:flex-nowrap items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 [animation-delay:320ms]`}>
           <Link
             href="/triage"
             className={`bcs-btn-primary bcs-sheen inline-flex min-h-12 w-full sm:w-auto shrink-0 whitespace-nowrap items-center justify-center gap-2 px-7 py-3.5 text-[15px] sm:text-[17px] ${focus}`}
@@ -51,7 +51,7 @@ export default async function Hero() {
         </div>
       </div>
 
-      <div className={`${rise} relative hidden md:flex justify-center md:justify-end [animation-delay:450ms]`}>
+      <div className={`${rise} relative hidden md:flex justify-center lg:justify-end [animation-delay:450ms]`}>
         <div
           aria-hidden="true"
           className="bcs-aura-breathe pointer-events-none absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgba(0,102,255,0.16),transparent_68%)] dark:bg-[radial-gradient(circle,rgba(56,189,248,0.22),transparent_68%)] blur-2xl"
