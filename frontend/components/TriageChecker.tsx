@@ -206,7 +206,7 @@ export default function TriageChecker() {
   const meta = result ? CATEGORY_META[result.category] : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <form
         onSubmit={(e) => {
           e.preventDefault();

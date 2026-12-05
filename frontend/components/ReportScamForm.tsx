@@ -81,7 +81,7 @@ export default function ReportScamForm() {
 
   if (receipt) {
     return (
-      <div className="mx-auto max-w-2xl motion-safe:animate-rise rounded-[8px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-5">
+      <div className="w-full bcs-card motion-safe:animate-rise p-6 sm:p-8 lg:p-10 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <span className="rounded-[8px] bg-[#4db814]/15 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[#078a0f] dark:text-[#4db814]">
             Report {receipt.status}
@@ -154,7 +154,7 @@ export default function ReportScamForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto max-w-2xl rounded-[8px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-6"
+      className="w-full bcs-card bcs-spotlight-card p-6 sm:p-8 lg:p-10 space-y-6"
     >
       {/* Anonymous vs Named selector */}
       <div className="space-y-2">

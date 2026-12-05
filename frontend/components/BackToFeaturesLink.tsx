@@ -8,19 +8,17 @@ export default function BackToFeaturesLink({
   label?: string;
 }) {
   return (
-    <div className="pt-2">
-      <Link
-        href={href}
-        className="group bcs-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-[13.5px] font-bold"
+    <Link
+      href={href}
+      className="group bcs-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-[13.5px] font-bold"
+    >
+      <span
+        aria-hidden="true"
+        className="transition-transform duration-200 group-hover:-translate-x-1"
       >
-        <span
-          aria-hidden="true"
-          className="transition-transform duration-200 group-hover:-translate-x-1"
-        >
-          ←
-        </span>
-        <span>{label}</span>
-      </Link>
-    </div>
+        ←
+      </span>
+      <span>{label}</span>
+    </Link>
   );
 }

@@ -36,7 +36,6 @@ export default async function LearnHubPage({
       <Header />
       <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 lg:px-12 transition-colors duration-300">
         <div className="mx-auto max-w-[88rem] space-y-10">
-          <BackToFeaturesLink />
           <LearnHero title={t.learn.title} subtitle={t.learn.subtitle}>
             <LearnHubNav
               activeKind="all"
@@ -49,6 +48,9 @@ export default async function LearnHubPage({
               }}
             />
           </LearnHero>
+          <div className="flex items-center justify-start">
+            <BackToFeaturesLink />
+          </div>
 
           {anyFallback && (
             <div className="rounded-[8px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
