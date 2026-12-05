@@ -696,6 +696,46 @@
   transition: background-color 9999s ease-in-out 0s;
 }
 
+/* Interactive choice cards (e.g., Anonymous vs Named) with guaranteed Dark/Light hover contrast */
+.bcs-choice-card {
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #1e293b;
+  transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.bcs-choice-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 102, 255, 0.65);
+  background-color: #edf4ff;
+  box-shadow: 0 10px 24px -10px rgba(0, 65, 129, 0.22);
+}
+
+.dark .bcs-choice-card {
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: #001433;
+  color: #f1f5f9;
+}
+
+.dark .bcs-choice-card:hover {
+  border-color: rgba(56, 189, 248, 0.7);
+  background-color: #0b2756;
+  color: #ffffff;
+  box-shadow: 0 12px 28px -10px rgba(0, 102, 255, 0.35);
+}
+
+.bcs-choice-card-active {
+  border: 1px solid #0066ff;
+  background: linear-gradient(135deg, #00357a 0%, #0066ff 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 26px -8px rgba(0, 102, 255, 0.45);
+}
+
+.dark .bcs-choice-card-active {
+  border-color: rgba(56, 189, 248, 0.7);
+  box-shadow: 0 12px 28px -8px rgba(0, 102, 255, 0.5), 0 0 0 1px rgba(125, 211, 252, 0.35);
+}
+
 /* Light Mode: ensure every bordered white surface box across all pages has a clearly visible edge & shadow */
 :root:not(.dark) main div[class*="bg-white"][class*="border"],
 :root:not(.dark) main section[class*="bg-white"][class*="border"],

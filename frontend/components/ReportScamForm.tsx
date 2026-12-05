@@ -166,17 +166,15 @@ export default function ReportScamForm() {
             type="button"
             aria-pressed={isAnonymous}
             onClick={() => setIsAnonymous(true)}
-            className={`group flex cursor-pointer items-center justify-between gap-3 rounded-[8px] border px-4 py-3.5 text-left transition-all duration-200 ${
-              isAnonymous
-                ? "border-[#0066ff] bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-md shadow-[#0066ff]/25 dark:border-sky-400/60 dark:ring-1 dark:ring-sky-300/35"
-                : "border-slate-300 bg-white text-slate-800 shadow-2xs hover:-translate-y-0.5 hover:border-[#0066ff]/60 hover:bg-[#edf4ff] hover:shadow-md dark:border-white/20 dark:bg-[#001433]/90 dark:text-slate-100 dark:hover:border-sky-400/60 dark:hover:bg-[#0b2756]"
+            className={`group flex cursor-pointer items-center justify-between gap-3 rounded-[8px] px-4 py-3.5 text-left ${
+              isAnonymous ? "bcs-choice-card-active" : "bcs-choice-card"
             }`}
           >
             <div>
               <span className="block font-bold text-[15px]">Anonymous</span>
               <span
                 className={`block text-[12.5px] mt-0.5 ${
-                  isAnonymous ? "text-sky-100" : "text-slate-500 dark:text-slate-400"
+                  isAnonymous ? "text-sky-100" : "text-slate-500 dark:text-slate-300"
                 }`}
               >
                 No name or contact stored
@@ -187,7 +185,7 @@ export default function ReportScamForm() {
               className={`grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors ${
                 isAnonymous
                   ? "border-white bg-white text-[#004181]"
-                  : "border-slate-400 group-hover:border-[#0066ff] dark:border-slate-500 dark:group-hover:border-sky-400"
+                  : "border-slate-400 group-hover:border-[#0066ff] dark:border-slate-400 dark:group-hover:border-sky-300"
               }`}
             >
               {isAnonymous && <span className="size-2 rounded-full bg-[#0066ff]" />}
@@ -198,17 +196,15 @@ export default function ReportScamForm() {
             type="button"
             aria-pressed={!isAnonymous}
             onClick={() => setIsAnonymous(false)}
-            className={`group flex cursor-pointer items-center justify-between gap-3 rounded-[8px] border px-4 py-3.5 text-left transition-all duration-200 ${
-              !isAnonymous
-                ? "border-[#0066ff] bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-md shadow-[#0066ff]/25 dark:border-sky-400/60 dark:ring-1 dark:ring-sky-300/35"
-                : "border-slate-300 bg-white text-slate-800 shadow-2xs hover:-translate-y-0.5 hover:border-[#0066ff]/60 hover:bg-[#edf4ff] hover:shadow-md dark:border-white/20 dark:bg-[#001433]/90 dark:text-slate-100 dark:hover:border-sky-400/60 dark:hover:bg-[#0b2756]"
+            className={`group flex cursor-pointer items-center justify-between gap-3 rounded-[8px] px-4 py-3.5 text-left ${
+              !isAnonymous ? "bcs-choice-card-active" : "bcs-choice-card"
             }`}
           >
             <div>
               <span className="block font-bold text-[15px]">Named</span>
               <span
                 className={`block text-[12.5px] mt-0.5 ${
-                  !isAnonymous ? "text-sky-100" : "text-slate-500 dark:text-slate-400"
+                  !isAnonymous ? "text-sky-100" : "text-slate-500 dark:text-slate-300"
                 }`}
               >
                 Include contact for follow-up
@@ -219,7 +215,7 @@ export default function ReportScamForm() {
               className={`grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors ${
                 !isAnonymous
                   ? "border-white bg-white text-[#004181]"
-                  : "border-slate-400 group-hover:border-[#0066ff] dark:border-slate-500 dark:group-hover:border-sky-400"
+                  : "border-slate-400 group-hover:border-[#0066ff] dark:border-slate-400 dark:group-hover:border-sky-300"
               }`}
             >
               {!isAnonymous && <span className="size-2 rounded-full bg-[#0066ff]" />}
