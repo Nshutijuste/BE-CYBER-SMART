@@ -161,30 +161,69 @@ export default function ReportScamForm() {
         <span className="block text-[14px] font-bold text-slate-900 dark:text-white">
           How would you like to report?
         </span>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <button
             type="button"
+            aria-pressed={isAnonymous}
             onClick={() => setIsAnonymous(true)}
-            className={`rounded-[8px] border px-4 py-3 text-left transition-all ${
+            className={`group flex cursor-pointer items-center justify-between gap-3 rounded-[8px] border px-4 py-3.5 text-left transition-all duration-200 ${
               isAnonymous
-                ? "border-[#004181] bg-[#004181] text-white dark:border-[#b2cde3] dark:bg-[#b2cde3] dark:text-[#001433]"
-                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-white"
+                ? "border-[#0066ff] bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-md shadow-[#0066ff]/25 dark:border-sky-400/60 dark:ring-1 dark:ring-sky-300/35"
+                : "border-slate-300 bg-white text-slate-800 shadow-2xs hover:-translate-y-0.5 hover:border-[#0066ff]/60 hover:bg-[#edf4ff] hover:shadow-md dark:border-white/20 dark:bg-[#001433]/90 dark:text-slate-100 dark:hover:border-sky-400/60 dark:hover:bg-[#0b2756]"
             }`}
           >
-            <span className="block font-bold text-[14px]">Anonymous</span>
-            <span className="block text-[12px] opacity-85">No name or contact stored</span>
+            <div>
+              <span className="block font-bold text-[15px]">Anonymous</span>
+              <span
+                className={`block text-[12.5px] mt-0.5 ${
+                  isAnonymous ? "text-sky-100" : "text-slate-500 dark:text-slate-400"
+                }`}
+              >
+                No name or contact stored
+              </span>
+            </div>
+            <span
+              aria-hidden="true"
+              className={`grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors ${
+                isAnonymous
+                  ? "border-white bg-white text-[#004181]"
+                  : "border-slate-400 group-hover:border-[#0066ff] dark:border-slate-500 dark:group-hover:border-sky-400"
+              }`}
+            >
+              {isAnonymous && <span className="size-2 rounded-full bg-[#0066ff]" />}
+            </span>
           </button>
+
           <button
             type="button"
+            aria-pressed={!isAnonymous}
             onClick={() => setIsAnonymous(false)}
-            className={`rounded-[8px] border px-4 py-3 text-left transition-all ${
+            className={`group flex cursor-pointer items-center justify-between gap-3 rounded-[8px] border px-4 py-3.5 text-left transition-all duration-200 ${
               !isAnonymous
-                ? "border-[#004181] bg-[#004181] text-white dark:border-[#b2cde3] dark:bg-[#b2cde3] dark:text-[#001433]"
-                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-white"
+                ? "border-[#0066ff] bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-md shadow-[#0066ff]/25 dark:border-sky-400/60 dark:ring-1 dark:ring-sky-300/35"
+                : "border-slate-300 bg-white text-slate-800 shadow-2xs hover:-translate-y-0.5 hover:border-[#0066ff]/60 hover:bg-[#edf4ff] hover:shadow-md dark:border-white/20 dark:bg-[#001433]/90 dark:text-slate-100 dark:hover:border-sky-400/60 dark:hover:bg-[#0b2756]"
             }`}
           >
-            <span className="block font-bold text-[14px]">Named</span>
-            <span className="block text-[12px] opacity-85">Include contact for follow-up</span>
+            <div>
+              <span className="block font-bold text-[15px]">Named</span>
+              <span
+                className={`block text-[12.5px] mt-0.5 ${
+                  !isAnonymous ? "text-sky-100" : "text-slate-500 dark:text-slate-400"
+                }`}
+              >
+                Include contact for follow-up
+              </span>
+            </div>
+            <span
+              aria-hidden="true"
+              className={`grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors ${
+                !isAnonymous
+                  ? "border-white bg-white text-[#004181]"
+                  : "border-slate-400 group-hover:border-[#0066ff] dark:border-slate-500 dark:group-hover:border-sky-400"
+              }`}
+            >
+              {!isAnonymous && <span className="size-2 rounded-full bg-[#0066ff]" />}
+            </span>
           </button>
         </div>
       </div>
@@ -313,7 +352,7 @@ export default function ReportScamForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-[8px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433]"
+          className="bcs-btn-primary bcs-sheen px-6 py-2.5 text-[15px] dark:ring-1 dark:ring-sky-300/35 disabled:opacity-70"
         >
           {submitting ? "Submitting..." : "Submit report"}
         </button>
