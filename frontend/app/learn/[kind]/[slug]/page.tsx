@@ -40,25 +40,33 @@ export default async function LearnDetailPage({
     <>
       <ReadingProgress />
       <Header />
-      <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
-        <article className="mx-auto max-w-3xl space-y-6">
-          <div className="flex flex-wrap items-center gap-3 text-[14px] font-semibold">
+      <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 lg:px-12 transition-colors duration-300">
+        <article className="mx-auto max-w-6xl space-y-7">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2.5 text-[13px] font-bold"
+          >
             <Link
               href={`/learn/${kind}`}
-              className="text-[#004181] hover:underline dark:text-[#b2cde3]"
+              className="group bcs-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 text-[13px]"
             >
-              ← {backToKindLabel}
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:-translate-x-0.5"
+              >
+                ←
+              </span>
+              <span>{backToKindLabel}</span>
             </Link>
-            <span className="text-slate-400">·</span>
             <Link
               href="/learn"
-              className="text-slate-600 hover:underline dark:text-slate-300"
+              className="inline-flex items-center rounded-[8px] border border-slate-200/90 bg-white/75 px-3.5 py-2 text-[13px] font-semibold text-slate-600 transition-colors hover:border-[#0066ff]/30 hover:bg-white hover:text-[#004181] dark:border-sky-400/18 dark:bg-[#081736]/70 dark:text-slate-300 dark:hover:border-sky-400/35 dark:hover:text-white"
             >
               {t.learn.backToAll}
             </Link>
-          </div>
+          </nav>
 
-          <div className="motion-safe:animate-rise rounded-[8px] border border-slate-300/80 bg-white/95 p-6 sm:p-10 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-6">
+          <div className="bcs-card motion-safe:animate-rise p-6 sm:p-10 lg:p-12 space-y-7">
             <header className="space-y-4 border-b border-slate-200 pb-6 dark:border-white/10">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-[8px] bg-[#1e344f]/10 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-[#1e344f] dark:bg-[#b2cde3]/15 dark:text-[#b2cde3]">

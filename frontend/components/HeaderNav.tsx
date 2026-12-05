@@ -72,7 +72,7 @@ export default function HeaderNav({
   return (
     <nav
       aria-label={menuLabel}
-      className="hidden items-center gap-1 rounded-full border border-slate-200/85 bg-white/75 p-1.5 shadow-xs backdrop-blur-md dark:border-sky-400/18 dark:bg-[#081736]/80 md:flex"
+      className="hidden items-center gap-1 rounded-[8px] border border-slate-200/85 bg-white/75 p-1.5 shadow-xs backdrop-blur-md dark:border-sky-400/18 dark:bg-[#081736]/80 md:flex"
     >
       {links.map((l) => {
         const active = isActive(l.href);

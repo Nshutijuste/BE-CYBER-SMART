@@ -94,7 +94,7 @@ function FeatureVisual({ feature }: { feature: FeatureKey }) {
         />
 
         <div className="relative z-10 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-100 backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-100 backdrop-blur-sm">
             <span className="bcs-pulse-dot size-1.5 rounded-full bg-sky-300 text-sky-300" />
             AI URL &amp; SMS Radar
           </span>
@@ -125,7 +125,7 @@ function FeatureVisual({ feature }: { feature: FeatureKey }) {
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#004181] dark:text-sky-300">
             Live Triage Assistant
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1 rounded-[8px] bg-emerald-500/12 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
             <span className="size-1.5 rounded-full bg-emerald-500" />
             24/7 Ready
           </span>

@@ -39,7 +39,7 @@ export default function LearnHubNav({
     <div className="flex flex-col items-center gap-4">
       <nav
         aria-label="Learn categories"
-        className="inline-flex flex-wrap justify-center gap-1 rounded-full border border-slate-200/90 bg-white/85 p-1.5 shadow-sm backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#081736]/85"
+        className="inline-flex flex-wrap justify-center gap-1 rounded-[8px] border border-slate-200/90 bg-white/85 p-1.5 shadow-sm backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#081736]/85"
       >
         <Link href={`/learn${audienceQuery}`} className={tabClass(activeKind === "all")}>
           {labels.allKinds}
