@@ -27,7 +27,7 @@ function messageFor(error: unknown, text: LoginText): string {
 }
 
 const inputClass =
-  "w-full rounded-[8px] border border-slate-300 bg-white px-4 py-3 text-[16px] text-slate-900 placeholder:text-[15px] placeholder-slate-400 shadow-2xs transition-all focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:placeholder-slate-400 dark:focus:border-brand-lime dark:focus:ring-brand-lime";
+  "w-full rounded-[8px] border border-slate-300 bg-white px-4 py-3 text-[16px] text-slate-900 placeholder:text-[15px] placeholder-slate-400 shadow-2xs transition-all focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/15 dark:bg-[#001433] dark:text-white dark:placeholder-slate-400 dark:focus:border-brand-lime dark:focus:ring-brand-lime";
 const labelClass = "text-[13px] sm:text-[15px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block";
 
 export default function LoginForm({ text }: { text: LoginText }) {
