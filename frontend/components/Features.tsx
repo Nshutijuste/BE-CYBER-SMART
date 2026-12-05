@@ -205,20 +205,23 @@ export default async function Features() {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="flex flex-col gap-3">
-          <span className="bcs-pill-badge w-fit">
-            <span className="tabular-nums text-[#0066ff] dark:text-sky-300">01</span>
-            <span>Core Capabilities</span>
-          </span>
-          <h2 className="font-display text-3xl font-extrabold text-slate-950 dark:text-white sm:text-4xl lg:text-[2.75rem] tracking-tight">
-            {t.what.title}
-          </h2>
-        </div>
+        <Reveal>
+          <div className="flex flex-col gap-3">
+            <span className="bcs-pill-badge w-fit">
+              <span className="tabular-nums text-[#0066ff] dark:text-sky-300">01</span>
+              <span>Core Capabilities</span>
+            </span>
+            <h2 className="font-display text-3xl font-extrabold text-slate-950 dark:text-white sm:text-4xl lg:text-[2.75rem] tracking-tight">
+              {t.what.title}
+            </h2>
+          </div>
+        </Reveal>
 
         <ul className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {ORDER.map((key, idx) => {
             const meta = META[key];
             const stepNum = String(idx + 1).padStart(2, "0");
+            const dir = idx % 2 === 0 ? "left" : "right";
 
             const inner = (
               <div className="relative z-10 flex h-full flex-col justify-between gap-5">
@@ -248,7 +251,7 @@ export default async function Features() {
 
             return (
               <li key={key} className={`${meta.span}`}>
-                <Reveal delayMs={idx * 90} className="h-full">
+                <Reveal delayMs={idx * 110} direction={dir} className="h-full">
                   <KineticCard className="group h-full p-5 sm:p-6">
                     {key === "help" ? (
                       <OpenChatButton className="block h-full w-full text-left rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime">

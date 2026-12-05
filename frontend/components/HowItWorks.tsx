@@ -17,15 +17,17 @@ export default async function HowItWorks() {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="flex flex-col gap-3">
-          <span className="bcs-pill-badge w-fit">
-            <span className="tabular-nums text-[#0066ff] dark:text-sky-300">02</span>
-            <span>Live Protection Flow</span>
-          </span>
-          <h2 className="font-display text-3xl font-extrabold text-slate-950 dark:text-white sm:text-4xl lg:text-[2.75rem] tracking-tight">
-            {t.how.title}
-          </h2>
-        </div>
+        <Reveal>
+          <div className="flex flex-col gap-3">
+            <span className="bcs-pill-badge w-fit">
+              <span className="tabular-nums text-[#0066ff] dark:text-sky-300">02</span>
+              <span>Live Protection Flow</span>
+            </span>
+            <h2 className="font-display text-3xl font-extrabold text-slate-950 dark:text-white sm:text-4xl lg:text-[2.75rem] tracking-tight">
+              {t.how.title}
+            </h2>
+          </div>
+        </Reveal>
 
         <div className="relative mt-14">
           {/* Animated SVG flowing energy beam connecting all 4 steps on desktop */}
