@@ -667,12 +667,3 @@
   }
 }
 
-/* Keep dark-mode autofilled inputs consistent with frosted DarkBlue textboxes */
-.dark input:-webkit-autofill,
-.dark input:-webkit-autofill:hover,
-.dark input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #ffffff;
-  -webkit-box-shadow: 0 0 0 1000px #0d234a inset;
-  transition: background-color 9999s ease-in-out 0s;
-}
-

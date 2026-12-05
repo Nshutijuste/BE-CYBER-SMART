@@ -1,3 +1,4 @@
+import HeaderAuthActions from "@/components/HeaderAuthActions";
 import HeaderNav from "@/components/HeaderNav";
 import HeaderWrapper from "@/components/HeaderWrapper";
 import LanguageMenu from "@/components/LanguageMenu";
@@ -6,7 +7,6 @@ import LogoHomeLink from "@/components/LogoHomeLink";
 import MobileMenu from "@/components/MobileMenu";
 import ThemeToggle from "@/components/ThemeToggle";
 import { getDictionary } from "@/i18n/server";
-import Link from "next/link";
 
 export default async function Header() {
   const { locale, t } = await getDictionary();
@@ -27,18 +27,12 @@ export default async function Header() {
         <HeaderNav links={links} menuLabel={t.nav.menu} />
 
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <Link
-            href="/login"
-            className="hidden bcs-btn-primary bcs-sheen !rounded-full px-5 py-2 text-[14px] sm:text-[15px] md:inline-block"
-          >
-            {t.login.navLogin}
-          </Link>
-          <Link
-            href="/register"
-            className="hidden bcs-btn-primary bcs-sheen !rounded-full px-5 py-2 text-[14px] sm:text-[15px] md:inline-block"
-          >
-            {t.login.navRegister}
-          </Link>
+          <HeaderAuthActions
+            loginLabel={t.login.navLogin}
+            registerLabel={t.login.navRegister}
+            logoutLabel={t.account.logOut}
+            accountLabel={t.account.title}
+          />
           <LanguageMenu current={locale} label={t.header.changeLanguage} />
           <ThemeToggle />
           <MobileMenu

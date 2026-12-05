@@ -20,6 +20,7 @@ export default function AccountPanel({ text }: { text: AccountText }) {
 
   async function logOut() {
     await postJson("/auth/logout").catch(() => undefined);
+    window.dispatchEvent(new Event("bcs-auth-changed"));
     router.replace("/login");
   }
 
