@@ -62,7 +62,7 @@ export default function RegisterForm({ text }: { text: AuthText }) {
         </p>
         <Link
           href="/login"
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-[8px] bg-[#004181] hover:bg-[#003466] text-white px-6 text-[17px] font-bold shadow-md transition-colors"
+          className="bcs-btn-primary bcs-sheen inline-flex min-h-12 w-full items-center justify-center px-6 text-[16px]"
         >
           Sign In Now
         </Link>
