@@ -25,6 +25,8 @@
   --color-brand-green: #078a0f;
   --color-brand-lime: #4db814;
 
+  --font-editorial: Georgia, "Iowan Old Style", "Times New Roman", serif;
+
   --animate-float: float 6s ease-in-out infinite;
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-drift: drift 18s ease-in-out infinite alternate;
@@ -209,6 +211,234 @@
     opacity: 1;
     filter: blur(0);
     clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ==========================================================================
+   BeCyberSmart UI Foundation (Light: Airy Editorial DarkBlue / Dark: Animated Dashboard)
+   ========================================================================== */
+
+.bcs-page-bg {
+  background-color: #f7faff;
+  background-image:
+    radial-gradient(62rem 36rem at 8% -8%, rgba(0, 102, 255, 0.09), transparent 62%),
+    radial-gradient(54rem 34rem at 92% 4%, rgba(14, 165, 233, 0.08), transparent 60%),
+    radial-gradient(48rem 32rem at 50% 100%, rgba(0, 65, 129, 0.06), transparent 65%);
+}
+
+.dark .bcs-page-bg {
+  background-color: #030b1c;
+  background-image:
+    radial-gradient(68rem 40rem at 12% -6%, rgba(0, 102, 255, 0.22), transparent 60%),
+    radial-gradient(56rem 34rem at 88% 8%, rgba(56, 189, 248, 0.14), transparent 58%),
+    radial-gradient(50rem 36rem at 50% 100%, rgba(0, 41, 102, 0.45), transparent 68%);
+}
+
+.bcs-card {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 12px 36px -14px rgba(15, 23, 42, 0.08),
+    0 1px 0 0 rgba(255, 255, 255, 0.9) inset;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms ease,
+    background-color 320ms ease;
+}
+
+.bcs-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 102, 255, 0.22);
+  box-shadow:
+    0 22px 48px -18px rgba(0, 65, 129, 0.16),
+    0 1px 0 0 rgba(255, 255, 255, 1) inset;
+}
+
+.dark .bcs-card {
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  background: linear-gradient(155deg, rgba(13, 35, 74, 0.78), rgba(6, 20, 46, 0.88));
+  box-shadow:
+    0 18px 44px -16px rgba(0, 0, 0, 0.65),
+    0 1px 0 0 rgba(255, 255, 255, 0.12) inset;
+}
+
+.dark .bcs-card:hover {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: linear-gradient(155deg, rgba(16, 44, 92, 0.88), rgba(8, 25, 58, 0.94));
+  box-shadow:
+    0 24px 54px -16px rgba(0, 102, 255, 0.26),
+    0 1px 0 0 rgba(186, 230, 253, 0.22) inset;
+}
+
+.bcs-spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.bcs-spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -35% -10%;
+  height: 55%;
+  background: radial-gradient(ellipse at center, rgba(0, 102, 255, 0.18), transparent 70%);
+  pointer-events: none;
+  opacity: 0.7;
+  transition: opacity 320ms ease;
+}
+
+.dark .bcs-spotlight-card::after {
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.22), transparent 70%);
+}
+
+.bcs-spotlight-card:hover::after {
+  opacity: 1;
+}
+
+.bcs-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 65, 129, 0.14);
+  background: rgba(255, 255, 255, 0.86);
+  padding: 0.375rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #004181;
+  box-shadow: 0 4px 14px -4px rgba(0, 65, 129, 0.12);
+  backdrop-filter: blur(12px);
+}
+
+.dark .bcs-pill-badge {
+  border-color: rgba(56, 189, 248, 0.24);
+  background: rgba(11, 34, 74, 0.72);
+  color: #bae6fd;
+  box-shadow: 0 4px 18px -4px rgba(0, 102, 255, 0.32);
+}
+
+.bcs-btn-primary {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #00357a 0%, #0055c4 52%, #0066ff 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow:
+    0 12px 28px -8px rgba(0, 85, 196, 0.45),
+    0 1px 0 0 rgba(255, 255, 255, 0.25) inset;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease,
+    filter 240ms ease;
+}
+
+.bcs-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 34px -8px rgba(0, 102, 255, 0.58),
+    0 1px 0 0 rgba(255, 255, 255, 0.35) inset;
+  filter: brightness(1.06);
+}
+
+.bcs-btn-secondary {
+  border-radius: 9999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  color: #002966;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.1);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    background-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.bcs-btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 102, 255, 0.32);
+  background: #ffffff;
+  box-shadow: 0 12px 26px -10px rgba(0, 65, 129, 0.18);
+}
+
+.dark .bcs-btn-secondary {
+  border-color: rgba(148, 163, 184, 0.24);
+  background: rgba(11, 34, 74, 0.65);
+  color: #f8fafc;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+}
+
+.dark .bcs-btn-secondary:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(16, 48, 102, 0.85);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bcs-pulse-dot {
+    position: relative;
+  }
+  .bcs-pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.4;
+    animation: bcs-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .bcs-aura-breathe {
+    animation: bcs-breathe 9s ease-in-out infinite;
+  }
+
+  .bcs-sheen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.22) 50%,
+      transparent 65%
+    );
+    transform: translateX(-120%);
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .bcs-sheen:hover::before {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes bcs-ping {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  75%,
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes bcs-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.82;
   }
 }
 

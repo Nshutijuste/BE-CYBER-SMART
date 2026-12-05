@@ -62,8 +62,8 @@ export default function LearnHero({
 
       <div className="relative z-10 mx-auto max-w-3xl space-y-6">
         {eyebrow && (
-          <span className="inline-flex items-center gap-2 rounded-[3px] border border-[#004181]/25 bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#004181] shadow-sm dark:border-[#b2cde3]/30 dark:bg-[#001d47]/80 dark:text-[#b2cde3]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0066ff] dark:bg-brand-lime" />
+          <span className="bcs-pill-badge">
+            <span className="bcs-pulse-dot h-2 w-2 rounded-full bg-[#0066ff] text-[#0066ff] dark:bg-sky-300 dark:text-sky-300" />
             {eyebrow}
           </span>
         )}

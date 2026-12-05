@@ -102,50 +102,60 @@ export default async function Features() {
   return (
     <section
       id="what"
-      className="scroll-mt-24 relative bg-white dark:bg-[#001433] px-6 py-28 overflow-hidden transition-colors duration-300"
+      className="scroll-mt-24 relative bg-white dark:bg-[#030b1c] px-6 py-28 overflow-hidden transition-colors duration-300"
     >
-      {/* Background ambient cosmic glow (dark theme only) */}
+      {/* Background ambient glow */}
       <div
         aria-hidden="true"
-        className="hidden dark:block pointer-events-none absolute -right-32 top-1/4 size-[26rem] rounded-full bg-brand-blue/15 blur-3xl"
+        className="pointer-events-none absolute -right-32 top-1/4 size-[26rem] rounded-full bg-[#0066ff]/8 dark:bg-brand-blue/18 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="hidden dark:block pointer-events-none absolute -left-32 bottom-10 size-80 rounded-full bg-brand-lime/10 blur-3xl"
+        className="pointer-events-none absolute -left-32 bottom-10 size-80 rounded-full bg-sky-400/10 dark:bg-sky-400/12 blur-3xl"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        <h2 className="font-display text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl lg:text-[2.75rem] tracking-tight">
-          {t.what.title}
-        </h2>
+        <div className="flex flex-col gap-3">
+          <span className="bcs-pill-badge w-fit">
+            <span className="tabular-nums text-[#0066ff] dark:text-sky-300">01</span>
+            <span>Core Capabilities</span>
+          </span>
+          <h2 className="font-display text-3xl font-extrabold text-slate-950 dark:text-white sm:text-4xl lg:text-[2.75rem] tracking-tight">
+            {t.what.title}
+          </h2>
+        </div>
 
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {ORDER.map((key) => {
+        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {ORDER.map((key, idx) => {
             const banner = BANNERS[key];
+            const stepNum = String(idx + 1).padStart(2, "0");
             const inner = (
               <div>
-                {/* Top Graphic Banner matching the inspiration reference */}
+                {/* Top Graphic Banner */}
                 <div
-                  className={`relative flex h-36 w-full items-center justify-center overflow-hidden rounded-[3px] bg-gradient-to-br ${banner.gradient} text-white shadow-inner`}
+                  className={`relative flex h-36 w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${banner.gradient} text-white shadow-inner`}
                 >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff18_1px,transparent_1px)] [background-size:12px_12px] opacity-70"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff1c_1px,transparent_1px)] [background-size:12px_12px] opacity-75"
                   />
+                  <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold tracking-wider tabular-nums text-sky-100 backdrop-blur-sm">
+                    {stepNum}
+                  </span>
                   <div className="relative z-10 flex flex-col items-center gap-2 text-center px-3">
-                    <div className="grid size-11 place-items-center rounded-[3px] border border-white/20 bg-white/10 text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
+                    <div className="grid size-11 place-items-center rounded-xl border border-white/25 bg-white/12 text-white shadow-sm backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
                       {banner.icon}
                     </div>
-                    <span className="text-[12px] font-bold tracking-wider uppercase text-blue-100">
+                    <span className="text-[11px] font-bold tracking-widest uppercase text-blue-100">
                       {banner.tag}
                     </span>
                   </div>
                 </div>
 
-                <h3 className="mt-5 font-display text-lg font-bold text-slate-900 dark:text-white group-hover:text-[#004181] dark:group-hover:text-brand-lime transition-colors">
+                <h3 className="mt-5 font-display text-lg font-bold text-slate-950 dark:text-white group-hover:text-[#004181] dark:group-hover:text-sky-300 transition-colors">
                   {t.what.cards[key].title}
                 </h3>
-                <p className="mt-2 text-[15px] sm:text-[17px] leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="mt-2 text-[15px] sm:text-[16px] leading-relaxed text-slate-600 dark:text-slate-300">
                   {t.what.cards[key].body}
                 </p>
               </div>
@@ -154,10 +164,10 @@ export default async function Features() {
             return (
               <li
                 key={key}
-                className="group relative flex flex-col justify-between rounded-[3px] border border-slate-300/80 bg-[#d8e1eb]/60 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-blue-400/25 dark:bg-[#0b2b5c]/85 dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.18)] dark:hover:border-blue-300/40 dark:hover:bg-[#0e3570]"
+                className="bcs-card bcs-spotlight-card group flex flex-col justify-between p-5"
               >
                 {key === "help" ? (
-                  <OpenChatButton className="block w-full text-left rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime">
+                  <OpenChatButton className="block w-full text-left rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime">
                     {inner}
                   </OpenChatButton>
                 ) : (
@@ -171,7 +181,7 @@ export default async function Features() {
                             ? "/detect"
                             : "/triage"
                     }
-                    className="block rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
+                    className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
                   >
                     {inner}
                   </Link>

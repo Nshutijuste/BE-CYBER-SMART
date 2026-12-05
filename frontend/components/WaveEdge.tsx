@@ -9,15 +9,16 @@ export default function WaveEdge() {
       <path
         d="M0 74 C 240 134, 520 134, 760 84 S 1220 4, 1440 64"
         fill="none"
-        stroke="#4db814"
-        strokeWidth="6"
+        stroke="#0066ff"
+        strokeWidth="4.5"
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
-        style={{ filter: "drop-shadow(0 0 10px rgba(77, 184, 20, 0.7))" }}
+        className="opacity-70 dark:stroke-[#38bdf8]"
+        style={{ filter: "drop-shadow(0 0 12px rgba(0, 102, 255, 0.5))" }}
       />
       <path
         d="M0 100 C 240 150, 520 150, 760 106 S 1220 30, 1440 86 L1440 160 L0 160 Z"
-        className="fill-white dark:fill-[#001433] transition-colors duration-300"
+        className="fill-white dark:fill-[#030b1c] transition-colors duration-300"
       />
     </svg>
   );

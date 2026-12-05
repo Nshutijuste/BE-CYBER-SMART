@@ -37,7 +37,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen overflow-x-hidden bg-[#d8e1eb] font-sans text-slate-900 antialiased selection:bg-brand-lime selection:text-brand-navy transition-colors duration-300 dark:bg-[#001433] dark:text-slate-100">
+      <body className="min-h-screen overflow-x-hidden bg-[#f7faff] font-sans text-slate-900 antialiased selection:bg-[#0066ff]/20 selection:text-[#002966] transition-colors duration-300 dark:bg-[#030b1c] dark:text-slate-100 dark:selection:bg-[#38bdf8]/25 dark:selection:text-white">
         {children}
         <IncidentChatWidget />
       </body>

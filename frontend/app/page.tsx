@@ -21,26 +21,26 @@ export default async function Home() {
         {t.skip}
       </a>
       <Header />
-      <main className="relative bg-[#d8e1eb] text-slate-900 dark:bg-[#001433] dark:text-white overflow-hidden transition-colors duration-300">
-        <div className="relative flex min-h-dvh flex-col overflow-hidden bg-[#d8e1eb] dark:bg-gradient-to-b dark:from-[#002966] dark:via-[#001f4d] dark:to-[#001433] text-slate-900 dark:text-white transition-colors duration-300">
-          {/* Subtle cybernetic dot grid overlay */}
+      <main className="relative bcs-page-bg text-slate-900 dark:text-white overflow-hidden transition-colors duration-300">
+        <div className="relative flex min-h-dvh flex-col overflow-hidden text-slate-900 dark:text-white transition-colors duration-300">
+          {/* Subtle architectural dot grid overlay */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(#00296615_1px,transparent_1px)] dark:bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:28px_28px] opacity-75"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(#00418116_1px,transparent_1px)] dark:bg-[radial-gradient(#38bdf814_1px,transparent_1px)] [background-size:28px_28px] opacity-75"
           />
 
-          {/* Fluid drifting cosmic glow spheres (dark theme only for pure solid background in light mode) */}
+          {/* Soft glacial aura in Light Mode + cosmic DarkBlue drift in Dark Mode */}
           <div
             aria-hidden="true"
-            className="hidden dark:block pointer-events-none absolute -left-36 top-1/4 z-0 size-[32rem] rounded-full bg-digital-500/25 blur-3xl motion-safe:animate-drift"
+            className="pointer-events-none absolute -left-36 top-1/4 z-0 size-[32rem] rounded-full bg-[#0066ff]/10 dark:bg-digital-500/25 blur-3xl motion-safe:animate-drift"
           />
           <div
             aria-hidden="true"
-            className="hidden dark:block pointer-events-none absolute -right-28 top-16 z-0 size-[26rem] rounded-full bg-brand-lime/15 blur-3xl motion-safe:animate-drift [animation-delay:-9s]"
+            className="pointer-events-none absolute -right-28 top-16 z-0 size-[26rem] rounded-full bg-sky-400/15 dark:bg-sky-400/15 blur-3xl motion-safe:animate-drift [animation-delay:-9s]"
           />
           <div
             aria-hidden="true"
-            className="hidden dark:block pointer-events-none absolute left-1/3 bottom-12 z-0 size-80 rounded-full bg-calm/30 blur-3xl motion-safe:animate-drift [animation-delay:-4s]"
+            className="hidden dark:block pointer-events-none absolute left-1/3 bottom-12 z-0 size-80 rounded-full bg-calm/35 blur-3xl motion-safe:animate-drift [animation-delay:-4s]"
           />
 
           <Hero />

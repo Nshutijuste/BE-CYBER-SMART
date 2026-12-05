@@ -40,7 +40,7 @@ export default async function LearnDetailPage({
     <>
       <ReadingProgress />
       <Header />
-      <main className="min-h-screen bg-[#d8e1eb] text-slate-900 dark:bg-[#001433] dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
+      <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 transition-colors duration-300">
         <article className="mx-auto max-w-3xl space-y-6">
           <div className="flex flex-wrap items-center gap-3 text-[14px] font-semibold">
             <Link
