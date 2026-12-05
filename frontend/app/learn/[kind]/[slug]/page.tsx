@@ -60,7 +60,7 @@ export default async function LearnDetailPage({
             </Link>
             <Link
               href="/learn"
-              className="inline-flex items-center rounded-[8px] border border-slate-200/90 bg-white/75 px-3.5 py-2 text-[13px] font-semibold text-slate-600 transition-colors hover:border-[#0066ff]/30 hover:bg-white hover:text-[#004181] dark:border-sky-400/18 dark:bg-[#081736]/70 dark:text-slate-300 dark:hover:border-sky-400/35 dark:hover:text-white"
+              className="bcs-btn-secondary inline-flex items-center px-3.5 py-2 text-[13px] font-semibold"
             >
               {t.learn.backToAll}
             </Link>

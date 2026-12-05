@@ -63,7 +63,7 @@ export default function LanguageMenu({
         aria-controls="language-list"
         disabled={pending}
         onClick={() => setOpen(!open)}
-        className="inline-flex h-9 sm:h-10 items-center gap-1.5 sm:gap-2 rounded-[8px] border border-slate-300/80 bg-white/80 dark:border-white/30 dark:bg-white/5 px-2.5 sm:px-3 text-xs sm:text-sm font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime"
+        className="inline-flex h-9 sm:h-10 items-center gap-1.5 sm:gap-2 rounded-full border border-slate-300/80 bg-white/80 dark:border-white/30 dark:bg-white/5 px-3 sm:px-3.5 text-xs sm:text-sm font-medium text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime"
       >
         <Flag locale={current} />
         <svg

@@ -72,7 +72,7 @@ export default function HeaderNav({
   return (
     <nav
       aria-label={menuLabel}
-      className="hidden items-center gap-1 rounded-[8px] border border-slate-200/85 bg-white/75 p-1.5 shadow-xs backdrop-blur-md dark:border-sky-400/18 dark:bg-[#081736]/80 md:flex"
+      className="hidden items-center gap-1 rounded-full border border-slate-200/85 bg-white/75 p-1.5 shadow-xs backdrop-blur-md dark:border-sky-400/18 dark:bg-[#081736]/80 md:flex"
     >
       {links.map((l) => {
         const active = isActive(l.href);
@@ -81,7 +81,7 @@ export default function HeaderNav({
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-[8px] px-4 py-1.5 text-[15px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime ${
+            className={`rounded-full px-4 py-1.5 text-[15px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime ${
               active
                 ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40 dark:shadow-[0_0_18px_rgba(56,189,248,0.3)]"
                 : "text-slate-700 hover:bg-[#0066ff]/8 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-sky-400/12 dark:hover:text-white"
