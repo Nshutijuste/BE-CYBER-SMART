@@ -17,7 +17,7 @@ function messageFor(code: string, errors: AuthText["errors"]): string {
 }
 
 const inputClass =
-  "w-full rounded-[8px] border border-slate-300/90 bg-white/95 px-4 py-3 text-[16px] text-slate-900 placeholder:text-[14px] placeholder-slate-400 shadow-2xs transition-all focus:border-[#0066ff] focus:outline-none focus:ring-1 focus:ring-[#0066ff] dark:border-sky-400/20 dark:bg-[#05142e]/85 dark:text-white dark:placeholder-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400";
+  "w-full rounded-[8px] border border-slate-300/90 bg-white/95 px-4 py-3 text-[16px] text-slate-900 placeholder:text-[15px] placeholder-slate-400 shadow-2xs transition-all focus:border-[#0066ff] focus:outline-none focus:ring-1 focus:ring-[#0066ff] dark:border-white/20 dark:bg-white/[0.06] dark:text-white dark:placeholder-slate-400 dark:focus:border-sky-400 dark:focus:bg-white/[0.09] dark:focus:ring-sky-400";
 const labelClass = "text-[13px] sm:text-[15px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block";
 
 export default function RegisterForm({ text }: { text: AuthText }) {
