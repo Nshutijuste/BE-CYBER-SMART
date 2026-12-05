@@ -671,3 +671,28 @@
   }
 }
 
+/* Unified deep midnight-navy (#001433) textboxes across all pages in Dark Mode */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.dark textarea,
+.dark select {
+  background-color: #001433 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff;
+  border-radius: 8px;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.dark textarea:focus,
+.dark select:focus {
+  border-color: #4db814 !important;
+  outline: none;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #001433 inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
