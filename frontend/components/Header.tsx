@@ -21,7 +21,7 @@ export default async function Header() {
     <HeaderWrapper>
       <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-2 sm:gap-6 px-4 sm:px-8 lg:px-12">
         <LogoHomeLink>
-          <Logo size={32} />
+          <Logo size={38} />
         </LogoHomeLink>
 
         <HeaderNav links={links} menuLabel={t.nav.menu} />

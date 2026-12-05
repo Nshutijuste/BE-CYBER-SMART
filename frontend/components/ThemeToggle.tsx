@@ -57,7 +57,7 @@ export default function ThemeToggle() {
       title={
         theme === "dark" ? "Switch to Light mode" : "Switch to Dark mode"
       }
-      className="inline-flex h-9 sm:h-10 items-center justify-center gap-1.5 rounded-full border border-slate-300/80 bg-white/80 px-3 text-xs font-semibold text-slate-800 shadow-sm transition-colors hover:bg-white dark:border-white/20 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/15 dark:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime"
+      className="inline-flex h-10 sm:h-11 items-center justify-center gap-2 rounded-full border border-slate-400/50 bg-white/95 px-3.5 sm:px-4 text-xs sm:text-[13px] font-semibold text-slate-800 shadow-xs transition-colors hover:bg-white dark:border-white/25 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/15 dark:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime"
     >
       {theme === "dark" ? (
         <>
