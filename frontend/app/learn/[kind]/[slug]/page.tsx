@@ -58,16 +58,16 @@ export default async function LearnDetailPage({
             </Link>
           </div>
 
-          <div className="motion-safe:animate-rise rounded-[2px] border border-slate-300/80 bg-white/95 p-6 sm:p-10 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-6">
+          <div className="motion-safe:animate-rise rounded-[8px] border border-slate-300/80 bg-white/95 p-6 sm:p-10 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-6">
             <header className="space-y-4 border-b border-slate-200 pb-6 dark:border-white/10">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-[2px] bg-[#1e344f]/10 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-[#1e344f] dark:bg-[#b2cde3]/15 dark:text-[#b2cde3]">
+                <span className="rounded-[8px] bg-[#1e344f]/10 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-[#1e344f] dark:bg-[#b2cde3]/15 dark:text-[#b2cde3]">
                   {detail.topic}
                 </span>
                 {detail.audiences.map((aud) => (
                   <span
                     key={aud}
-                    className="rounded-[2px] bg-slate-100 px-2.5 py-0.5 text-[12px] font-medium text-slate-600 dark:bg-white/5 dark:text-slate-300"
+                    className="rounded-[8px] bg-slate-100 px-2.5 py-0.5 text-[12px] font-medium text-slate-600 dark:bg-white/5 dark:text-slate-300"
                   >
                     {t.learn.audiences[aud as Audience] ?? aud}
                   </span>
@@ -87,7 +87,7 @@ export default async function LearnDetailPage({
               </p>
 
               {detail.fallback && (
-                <div className="rounded-[2px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+                <div className="rounded-[8px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
                   {t.learn.fallbackNote}
                 </div>
               )}

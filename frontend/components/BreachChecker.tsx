@@ -59,7 +59,7 @@ export default function BreachChecker() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[2px] border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
+      <div className="rounded-[8px] border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
         <strong>Privacy guarantee (Zero data stored):</strong> Passwords are checked using 5-character SHA-1
         k-anonymity against Have I Been Pwned. Nothing you type here is saved to our database or logs.
       </div>
@@ -67,9 +67,9 @@ export default function BreachChecker() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-6 rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]"
+          className="lg:col-span-6 rounded-[8px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]"
         >
-          <div className="inline-flex gap-2 rounded-[2px] border border-slate-200 bg-slate-50 p-1 mb-4 dark:border-slate-700 dark:bg-[#08224e]">
+          <div className="inline-flex gap-2 rounded-[8px] border border-slate-200 bg-slate-50 p-1 mb-4 dark:border-slate-700 dark:bg-[#08224e]">
             {(["password", "email"] as BreachKind[]).map((tab) => (
               <button
                 key={tab}
@@ -80,7 +80,7 @@ export default function BreachChecker() {
                   setResult(null);
                   setError(null);
                 }}
-                className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
                   kind === tab
                     ? "bg-[#004197] text-white"
                     : "text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-700"
@@ -102,11 +102,11 @@ export default function BreachChecker() {
             onChange={(e) => setValue(e.target.value)}
             autoComplete="off"
             placeholder={kind === "password" ? "Enter password to check..." : "you@example.com"}
-            className="w-full rounded-[2px] border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#004197] focus:outline-none dark:border-slate-700 dark:bg-[#08224e] dark:text-white dark:placeholder:text-slate-500"
+            className="w-full rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#004197] focus:outline-none dark:border-slate-700 dark:bg-[#08224e] dark:text-white dark:placeholder:text-slate-500"
           />
 
           {error && (
-            <p className="mt-3 rounded-[2px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+            <p className="mt-3 rounded-[8px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
               {error}
             </p>
           )}
@@ -118,14 +118,14 @@ export default function BreachChecker() {
             <button
               type="submit"
               disabled={loading || value.trim().length < 4}
-              className="rounded-[2px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
+              className="rounded-[8px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
             >
               {loading ? "Checking..." : "Check now"}
             </button>
           </div>
         </form>
 
-        <div className="lg:col-span-6 rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+        <div className="lg:col-span-6 rounded-[8px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
           {!result ? (
             <div className="flex h-full min-h-[220px] flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400">
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -148,7 +148,7 @@ export default function BreachChecker() {
                       : "No exposure found"}
                   </p>
                 </div>
-                <span className={`rounded-[2px] border px-2.5 py-1 text-xs font-bold uppercase ${badgeTone}`}>
+                <span className={`rounded-[8px] border px-2.5 py-1 text-xs font-bold uppercase ${badgeTone}`}>
                   {result.risk_level} risk
                 </span>
               </div>
@@ -161,7 +161,7 @@ export default function BreachChecker() {
 
               <p className="text-sm text-slate-700 dark:text-slate-200">{result.summary}</p>
 
-              <div className="rounded-[2px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]">
+              <div className="rounded-[8px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#08224e]">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                   Recommended actions
                 </p>

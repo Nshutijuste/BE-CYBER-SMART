@@ -72,7 +72,7 @@ export default async function HowItWorks() {
                   <KineticCard className="group h-full p-6">
                     <div className="relative z-10 flex flex-col h-full">
                       <div className="flex items-center justify-between">
-                        <span className="grid size-12 place-items-center rounded-[2px] bg-gradient-to-br from-[#00357a] to-[#0066ff] text-white shadow-md shadow-[#0066ff]/30 dark:from-sky-400 dark:to-[#0066ff] dark:text-[#030b1c] dark:shadow-[0_0_24px_rgba(56,189,248,0.4)] font-display text-[17px] font-black tabular-nums group-hover:scale-110 transition-transform duration-300">
+                        <span className="grid size-12 place-items-center rounded-[8px] bg-gradient-to-br from-[#00357a] to-[#0066ff] text-white shadow-md shadow-[#0066ff]/30 dark:from-sky-400 dark:to-[#0066ff] dark:text-[#030b1c] dark:shadow-[0_0_24px_rgba(56,189,248,0.4)] font-display text-[17px] font-black tabular-nums group-hover:scale-110 transition-transform duration-300">
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <span className="bcs-pulse-dot size-2 rounded-full bg-[#0066ff]/60 text-[#0066ff] dark:bg-sky-300/80 dark:text-sky-300" />

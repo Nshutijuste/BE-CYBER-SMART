@@ -41,7 +41,7 @@ export default function Flag({ locale }: { locale: Locale }) {
   return (
     <svg
       viewBox="0 0 60 40"
-      className="h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-black/25"
+      className="h-4 w-6 shrink-0 rounded-[8px] ring-1 ring-black/25"
       aria-hidden="true"
     >
       {flags[locale]}

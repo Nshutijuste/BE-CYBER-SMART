@@ -116,7 +116,7 @@ export default function InteractiveChecklist({
   return (
     <div className="space-y-8">
       {/* Live completion meter */}
-      <div className="rounded-[2px] border border-slate-200 bg-slate-50/90 p-4 dark:border-white/10 dark:bg-white/5 space-y-2.5">
+      <div className="rounded-[8px] border border-slate-200 bg-slate-50/90 p-4 dark:border-white/10 dark:bg-white/5 space-y-2.5">
         <div className="flex items-center justify-between text-[13px] font-bold">
           <span className="text-slate-700 dark:text-slate-200 tabular-nums">
             {doneCount} / {total} ({pct}%)
@@ -131,7 +131,7 @@ export default function InteractiveChecklist({
             </button>
           )}
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-[2px] bg-slate-200 dark:bg-white/10">
+        <div className="h-2 w-full overflow-hidden rounded-[8px] bg-slate-200 dark:bg-white/10">
           <div
             className="h-full bg-[#004181] dark:bg-brand-lime transition-all duration-300 ease-out"
             style={{ width: `${pct}%` }}
@@ -157,7 +157,7 @@ export default function InteractiveChecklist({
                   role="checkbox"
                   aria-checked={isDone}
                   onClick={() => toggle(item.idx)}
-                  className={`group flex w-full items-start gap-3.5 rounded-[2px] border p-3.5 text-left transition-all duration-200 ${
+                  className={`group flex w-full items-start gap-3.5 rounded-[8px] border p-3.5 text-left transition-all duration-200 ${
                     isDone
                       ? "border-[#004181]/30 bg-[#004181]/5 dark:border-brand-lime/35 dark:bg-brand-lime/10"
                       : "border-slate-200/90 bg-white/80 hover:border-[#004181]/40 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#b2cde3]/35 dark:hover:bg-white/[0.06]"
@@ -165,7 +165,7 @@ export default function InteractiveChecklist({
                 >
                   <span
                     aria-hidden="true"
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border transition-colors ${
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[8px] border transition-colors ${
                       isDone
                         ? "border-[#004181] bg-[#004181] text-white dark:border-brand-lime dark:bg-brand-lime dark:text-[#001433]"
                         : "border-slate-400 bg-white group-hover:border-[#004181] dark:border-slate-500 dark:bg-transparent dark:group-hover:border-[#b2cde3]"

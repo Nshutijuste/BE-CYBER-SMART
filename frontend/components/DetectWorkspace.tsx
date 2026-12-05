@@ -44,7 +44,7 @@ export default function DetectWorkspace() {
         <div
           role="tablist"
           aria-label="Detection tools"
-          className="inline-flex flex-wrap gap-1.5 rounded-[2px] border border-slate-200/90 bg-white/85 p-1.5 shadow-sm backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#081736]/85"
+          className="inline-flex flex-wrap gap-1.5 rounded-[8px] border border-slate-200/90 bg-white/85 p-1.5 shadow-sm backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#081736]/85"
         >
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -55,7 +55,7 @@ export default function DetectWorkspace() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-[2px] px-4 py-2 text-[13px] font-bold transition-all duration-200 ${
+                className={`inline-flex items-center gap-2 rounded-[8px] px-4 py-2 text-[13px] font-bold transition-all duration-200 ${
                   isActive
                     ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:ring-1 dark:ring-sky-300/35"
                     : "text-slate-600 hover:bg-[#0066ff]/8 hover:text-[#004181] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
@@ -111,7 +111,7 @@ export default function DetectWorkspace() {
               {evalModels.map((m) => (
                 <div
                   key={m.model_name}
-                  className="rounded-[2px] border border-slate-200/90 bg-white/80 p-4 shadow-2xs transition-colors hover:border-[#0066ff]/30 dark:border-sky-400/18 dark:bg-[#071838]/85 dark:hover:border-sky-400/35"
+                  className="rounded-[8px] border border-slate-200/90 bg-white/80 p-4 shadow-2xs transition-colors hover:border-[#0066ff]/30 dark:border-sky-400/18 dark:bg-[#071838]/85 dark:hover:border-sky-400/35"
                 >
                   <p className="font-mono text-xs font-bold text-slate-950 dark:text-white">
                     {m.model_name}

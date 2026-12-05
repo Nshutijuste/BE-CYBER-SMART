@@ -49,13 +49,13 @@ export default async function LearnHubPage({
           </LearnHero>
 
           {anyFallback && (
-            <div className="rounded-[2px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+            <div className="rounded-[8px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
               {t.learn.fallbackNote}
             </div>
           )}
 
           {nonEmpty.length === 0 ? (
-            <div className="rounded-[2px] border border-slate-300/80 bg-white/80 p-8 text-center text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+            <div className="rounded-[8px] border border-slate-300/80 bg-white/80 p-8 text-center text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
               {t.learn.empty}
             </div>
           ) : (
@@ -75,7 +75,7 @@ export default async function LearnHubPage({
                     </h2>
                     <Link
                       href={`/learn/${kind}${activeAudience ? `?audience=${activeAudience}` : ""}`}
-                      className="group inline-flex items-center gap-2 rounded-[2px] border border-[#0066ff]/20 bg-white/85 px-4 py-1.5 text-[13px] font-bold text-[#004181] shadow-2xs transition-all duration-200 hover:border-[#0066ff]/40 hover:bg-[#0066ff] hover:text-white dark:border-sky-400/25 dark:bg-[#081736]/80 dark:text-sky-200 dark:hover:bg-sky-400 dark:hover:text-[#030b1c]"
+                      className="group inline-flex items-center gap-2 rounded-[8px] border border-[#0066ff]/20 bg-white/85 px-4 py-1.5 text-[13px] font-bold text-[#004181] shadow-2xs transition-all duration-200 hover:border-[#0066ff]/40 hover:bg-[#0066ff] hover:text-white dark:border-sky-400/25 dark:bg-[#081736]/80 dark:text-sky-200 dark:hover:bg-sky-400 dark:hover:text-[#030b1c]"
                     >
                       <span>
                         {t.learn.readMore} ({data.count})

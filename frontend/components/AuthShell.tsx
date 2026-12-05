@@ -32,7 +32,7 @@ export default async function AuthShell({
 
       <Header />
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 pb-16 pt-28 sm:px-8 sm:pt-32">
-        <div className="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-[2px] border border-slate-200/90 shadow-2xl dark:border-sky-400/20 lg:grid-cols-[1.05fr_1fr]">
+        <div className="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-[8px] border border-slate-200/90 shadow-2xl dark:border-sky-400/20 lg:grid-cols-[1.05fr_1fr]">
           {/* Left DarkBlue Security Showcase Panel */}
           <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#001a42] via-[#002f73] to-[#0047a8] p-10 text-white lg:flex">
             <div
@@ -46,7 +46,7 @@ export default async function AuthShell({
             />
 
             <div className="relative z-10 space-y-5">
-              <span className="inline-flex items-center gap-2 rounded-[2px] border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-sky-100 backdrop-blur-sm">
+              <span className="inline-flex items-center gap-2 rounded-[8px] border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-sky-100 backdrop-blur-sm">
                 <span className="bcs-pulse-dot size-2 rounded-full bg-sky-300 text-sky-300" />
                 Zero-Trust Access
               </span>
@@ -66,7 +66,7 @@ export default async function AuthShell({
               ].map((item) => (
                 <div
                   key={item.num}
-                  className="flex items-start gap-3.5 rounded-[2px] border border-white/15 bg-white/8 p-3.5 backdrop-blur-sm"
+                  className="flex items-start gap-3.5 rounded-[8px] border border-white/15 bg-white/8 p-3.5 backdrop-blur-sm"
                 >
                   <span className="font-mono text-[11px] font-bold tabular-nums text-sky-300 pt-0.5">
                     {item.num}
@@ -84,7 +84,7 @@ export default async function AuthShell({
           <KineticCard className="border-0 p-7 sm:p-10 md:p-11">
             <div className="relative z-10">
               {/* Security Icon */}
-              <div className="mb-5 flex size-12 items-center justify-center rounded-[2px] border border-[#0066ff]/20 bg-[#0066ff]/10 text-[#004181] dark:border-sky-400/25 dark:bg-sky-400/12 dark:text-sky-300 shadow-xs">
+              <div className="mb-5 flex size-12 items-center justify-center rounded-[8px] border border-[#0066ff]/20 bg-[#0066ff]/10 text-[#004181] dark:border-sky-400/25 dark:bg-sky-400/12 dark:text-sky-300 shadow-xs">
                 {icon ?? (
                   <svg
                     viewBox="0 0 24 24"

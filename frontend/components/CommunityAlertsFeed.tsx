@@ -101,13 +101,13 @@ export default function CommunityAlertsFeed() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap gap-1.5 rounded-[2px] border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+        <div className="inline-flex flex-wrap gap-1.5 rounded-[8px] border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
           {SEVERITIES.map((sev) => (
             <button
               key={sev}
               type="button"
               onClick={() => setSeverity(sev)}
-              className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
+              className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
                 severity === sev
                   ? "bg-[#004197] text-white"
                   : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -130,7 +130,7 @@ export default function CommunityAlertsFeed() {
       {isAnalyst && (
         <form
           onSubmit={handlePublish}
-          className="rounded-[2px] border border-[#004197]/30 bg-white p-5 shadow-sm dark:border-[#7fb8ff]/30 dark:bg-[#051a3f] space-y-3"
+          className="rounded-[8px] border border-[#004197]/30 bg-white p-5 shadow-sm dark:border-[#7fb8ff]/30 dark:bg-[#051a3f] space-y-3"
         >
           <p className="text-xs font-bold uppercase tracking-wider text-[#004197] dark:text-[#7fb8ff]">
             Analyst Alert Publisher
@@ -141,12 +141,12 @@ export default function CommunityAlertsFeed() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Alert title (e.g. New Fake RRA Tax SMS)"
-              className="sm:col-span-3 rounded-[2px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+              className="sm:col-span-3 rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
             />
             <select
               value={newSeverity}
               onChange={(e) => setNewSeverity(e.target.value as "high" | "medium" | "low")}
-              className="rounded-[2px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+              className="rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
             >
               <option value="high">High severity</option>
               <option value="medium">Medium severity</option>
@@ -158,7 +158,7 @@ export default function CommunityAlertsFeed() {
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="Describe the scam pattern and how citizens can stay safe..."
-            className="w-full rounded-[2px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+            className="w-full rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <input
@@ -166,12 +166,12 @@ export default function CommunityAlertsFeed() {
               value={indicatorsText}
               onChange={(e) => setIndicatorsText(e.target.value)}
               placeholder="Comma-separated indicators (e.g. rra-refund.xyz, *182* lure)"
-              className="flex-1 min-w-[220px] rounded-[2px] border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+              className="flex-1 min-w-[220px] rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
             />
             <button
               type="submit"
               disabled={publishing || title.trim().length < 5 || summary.trim().length < 10}
-              className="rounded-[2px] bg-[#004197] px-4 py-2 text-xs font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
+              className="rounded-[8px] bg-[#004197] px-4 py-2 text-xs font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
             >
               {publishing ? "Publishing..." : "Publish alert"}
             </button>
@@ -181,11 +181,11 @@ export default function CommunityAlertsFeed() {
       )}
 
       {loading ? (
-        <div className="rounded-[2px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] dark:text-slate-300">
+        <div className="rounded-[8px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] dark:text-slate-300">
           Loading community alerts...
         </div>
       ) : alerts.length === 0 ? (
-        <div className="rounded-[2px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] dark:text-slate-300">
+        <div className="rounded-[8px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] dark:text-slate-300">
           No community alerts for this severity filter.
         </div>
       ) : (
@@ -200,14 +200,14 @@ export default function CommunityAlertsFeed() {
             return (
               <article
                 key={alert.id}
-                className="flex flex-col justify-between rounded-[2px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-3"
+                className="flex flex-col justify-between rounded-[8px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-3"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       {alert.category.replace(/_/g, " ")}
                     </span>
-                    <span className={`rounded-[2px] border px-2 py-0.5 text-[11px] font-bold uppercase ${sevTone}`}>
+                    <span className={`rounded-[8px] border px-2 py-0.5 text-[11px] font-bold uppercase ${sevTone}`}>
                       {alert.severity}
                     </span>
                   </div>
@@ -224,7 +224,7 @@ export default function CommunityAlertsFeed() {
                     {alert.indicators.map((ind) => (
                       <span
                         key={ind}
-                        className="rounded-[2px] bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+                        className="rounded-[8px] bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:bg-[#08224e] dark:text-slate-200"
                       >
                         {ind}
                       </span>

@@ -27,7 +27,7 @@ function messageFor(error: unknown, text: LoginText): string {
 }
 
 const inputClass =
-  "w-full rounded-[2px] border border-slate-300/90 bg-white/95 px-4 py-3 text-[16px] text-slate-900 placeholder:text-[14px] placeholder-slate-400 shadow-2xs transition-all focus:border-[#0066ff] focus:outline-none focus:ring-1 focus:ring-[#0066ff] dark:border-sky-400/20 dark:bg-[#05142e]/85 dark:text-white dark:placeholder-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400";
+  "w-full rounded-[8px] border border-slate-300/90 bg-white/95 px-4 py-3 text-[16px] text-slate-900 placeholder:text-[14px] placeholder-slate-400 shadow-2xs transition-all focus:border-[#0066ff] focus:outline-none focus:ring-1 focus:ring-[#0066ff] dark:border-sky-400/20 dark:bg-[#05142e]/85 dark:text-white dark:placeholder-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-400";
 const labelClass = "text-[13px] sm:text-[15px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block";
 
 export default function LoginForm({ text }: { text: LoginText }) {
@@ -156,7 +156,7 @@ export default function LoginForm({ text }: { text: LoginText }) {
       )}
 
       {error && (
-        <p role="alert" className="rounded-[2px] bg-rose-50 border border-rose-200 p-3.5 text-[15px] font-medium text-rose-700 dark:bg-rose-950/70 dark:border-rose-500/40 dark:text-rose-200">
+        <p role="alert" className="rounded-[8px] bg-rose-50 border border-rose-200 p-3.5 text-[15px] font-medium text-rose-700 dark:bg-rose-950/70 dark:border-rose-500/40 dark:text-rose-200">
           {error}
         </p>
       )}

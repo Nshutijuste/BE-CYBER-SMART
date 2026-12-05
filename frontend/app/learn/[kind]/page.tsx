@@ -51,13 +51,13 @@ export default async function LearnKindPage({
           </LearnHero>
 
           {anyFallback && (
-            <div className="rounded-[2px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+            <div className="rounded-[8px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
               {t.learn.fallbackNote}
             </div>
           )}
 
           {data.count === 0 ? (
-            <div className="rounded-[2px] border border-slate-300/80 bg-white/80 p-8 text-center text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+            <div className="rounded-[8px] border border-slate-300/80 bg-white/80 p-8 text-center text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
               {t.learn.empty}
             </div>
           ) : (

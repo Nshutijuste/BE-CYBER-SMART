@@ -27,7 +27,7 @@ export default function TrendsDashboard() {
 
   if (!trends) {
     return (
-      <div className="rounded-[2px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+      <div className="rounded-[8px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
         Loading anonymised trends...
       </div>
     );
@@ -38,7 +38,7 @@ export default function TrendsDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200">
         <span>
           <strong>Privacy guarantee:</strong> {trends.privacy_note}
         </span>
@@ -48,7 +48,7 @@ export default function TrendsDashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-[2px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-3">
+        <div className="rounded-[8px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-3">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
             Scam Categories ({trends.total_reports} total)
           </p>
@@ -58,9 +58,9 @@ export default function TrendsDashboard() {
                 <span className="capitalize">{cat.replace(/_/g, " ")}</span>
                 <span>{count}</span>
               </div>
-              <div className="h-2 w-full rounded-[2px] bg-slate-200 dark:bg-slate-800">
+              <div className="h-2 w-full rounded-[8px] bg-slate-200 dark:bg-slate-800">
                 <div
-                  className="h-full rounded-[2px] bg-[#004197] dark:bg-[#7fb8ff]"
+                  className="h-full rounded-[8px] bg-[#004197] dark:bg-[#7fb8ff]"
                   style={{ width: `${Math.round((count / maxCat) * 100)}%` }}
                 />
               </div>
@@ -68,7 +68,7 @@ export default function TrendsDashboard() {
           ))}
         </div>
 
-        <div className="rounded-[2px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-3">
+        <div className="rounded-[8px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-3">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
             Delivery Channels
           </p>
@@ -78,9 +78,9 @@ export default function TrendsDashboard() {
                 <span className="uppercase">{chan}</span>
                 <span>{count}</span>
               </div>
-              <div className="h-2 w-full rounded-[2px] bg-slate-200 dark:bg-slate-800">
+              <div className="h-2 w-full rounded-[8px] bg-slate-200 dark:bg-slate-800">
                 <div
-                  className="h-full rounded-[2px] bg-emerald-600 dark:bg-emerald-400"
+                  className="h-full rounded-[8px] bg-emerald-600 dark:bg-emerald-400"
                   style={{ width: `${Math.round((count / maxChan) * 100)}%` }}
                 />
               </div>

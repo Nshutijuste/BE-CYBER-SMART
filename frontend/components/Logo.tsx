@@ -9,7 +9,7 @@ export default function Logo({
 }) {
   return (
     <span className="inline-flex items-center gap-2 sm:gap-3">
-      <span className="rounded-[2px] bg-white p-1 shadow-sm shrink-0">
+      <span className="rounded-[8px] bg-white p-1 shadow-sm shrink-0">
         <Image
           src="/brand/logo-brain.png"
           alt=""

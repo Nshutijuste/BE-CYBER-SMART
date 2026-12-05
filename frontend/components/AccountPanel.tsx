@@ -51,7 +51,7 @@ export default function AccountPanel({ text }: { text: AccountText }) {
       <button
         type="button"
         onClick={logOut}
-        className="inline-flex min-h-11 items-center rounded-[2px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 px-5 text-[17px] font-bold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004181]"
+        className="inline-flex min-h-11 items-center rounded-[8px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 px-5 text-[17px] font-bold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004181]"
       >
         {text.logOut}
       </button>

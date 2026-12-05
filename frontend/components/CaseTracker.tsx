@@ -54,7 +54,7 @@ export default function CaseTracker() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <form
         onSubmit={handleLookup}
-        className="lg:col-span-5 rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]"
+        className="lg:col-span-5 rounded-[8px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]"
       >
         <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
           Reference code lookup
@@ -67,10 +67,10 @@ export default function CaseTracker() {
           value={referenceCode}
           onChange={(e) => setReferenceCode(e.target.value)}
           placeholder="BCS-A1B2C3D4"
-          className="w-full rounded-[2px] border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-sm uppercase text-slate-900 placeholder:text-slate-400 focus:border-[#004197] focus:outline-none dark:border-slate-700 dark:bg-[#08224e] dark:text-white dark:placeholder:text-slate-500"
+          className="w-full rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-sm uppercase text-slate-900 placeholder:text-slate-400 focus:border-[#004197] focus:outline-none dark:border-slate-700 dark:bg-[#08224e] dark:text-white dark:placeholder:text-slate-500"
         />
         {error && (
-          <p className="mt-3 rounded-[2px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+          <p className="mt-3 rounded-[8px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
             {error}
           </p>
         )}
@@ -81,14 +81,14 @@ export default function CaseTracker() {
           <button
             type="submit"
             disabled={loading || referenceCode.trim().length < 4}
-            className="rounded-[2px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
+            className="rounded-[8px] bg-[#004197] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
           >
             {loading ? "Checking..." : "Track case"}
           </button>
         </div>
       </form>
 
-      <div className="lg:col-span-7 rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+      <div className="lg:col-span-7 rounded-[8px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
         {!caseData ? (
           <div className="flex h-full min-h-[220px] flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400">
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -109,7 +109,7 @@ export default function CaseTracker() {
                   {caseData.status_label}
                 </p>
               </div>
-              <span className="rounded-[2px] border border-[#004197]/30 bg-[#004197]/10 px-2.5 py-1 text-xs font-bold uppercase text-[#004197] dark:border-[#7fb8ff]/30 dark:bg-[#7fb8ff]/10 dark:text-[#7fb8ff]">
+              <span className="rounded-[8px] border border-[#004197]/30 bg-[#004197]/10 px-2.5 py-1 text-xs font-bold uppercase text-[#004197] dark:border-[#7fb8ff]/30 dark:bg-[#7fb8ff]/10 dark:text-[#7fb8ff]">
                 {caseData.is_anonymous ? "Anonymous" : "Named"}
               </span>
             </div>
@@ -126,7 +126,7 @@ export default function CaseTracker() {
                       ? "border-[#004197] bg-[#004197]/10 text-[#004197] dark:border-[#7fb8ff] dark:bg-[#7fb8ff]/15 dark:text-[#7fb8ff]"
                       : "border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-400";
                 return (
-                  <div key={stage.id} className={`rounded-[2px] border p-2.5 ${tone}`}>
+                  <div key={stage.id} className={`rounded-[8px] border p-2.5 ${tone}`}>
                     <p className="text-[11px] font-mono uppercase">Step {index + 1}</p>
                     <p className="mt-0.5 text-xs font-bold">{stage.label}</p>
                   </div>
@@ -140,7 +140,7 @@ export default function CaseTracker() {
               </span>
               <a
                 href={caseData.pdf_url}
-                className="rounded-[2px] bg-[#004197] px-3 py-1.5 font-semibold text-white hover:bg-[#003175]"
+                className="rounded-[8px] bg-[#004197] px-3 py-1.5 font-semibold text-white hover:bg-[#003175]"
               >
                 Download evidence PDF
               </a>

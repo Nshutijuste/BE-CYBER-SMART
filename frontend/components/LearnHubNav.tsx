@@ -22,14 +22,14 @@ export default function LearnHubNav({
   const basePath = activeKind === "all" ? "/learn" : `/learn/${activeKind}`;
 
   const tabClass = (active: boolean) =>
-    `inline-flex items-center rounded-[2px] px-4 py-2 text-[14px] font-bold transition-all duration-200 ${
+    `inline-flex items-center rounded-[8px] px-4 py-2 text-[14px] font-bold transition-all duration-200 ${
       active
         ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40"
         : "text-slate-600 hover:bg-[#0066ff]/8 hover:text-[#004181] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
     }`;
 
   const pillClass = (active: boolean) =>
-    `inline-flex items-center rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-200 ${
+    `inline-flex items-center rounded-[8px] px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-200 ${
       active
         ? "border border-[#0066ff]/30 bg-[#0066ff]/10 text-[#004181] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-200"
         : "border border-transparent text-slate-600 hover:border-slate-200 hover:bg-white/80 hover:text-slate-900 dark:text-slate-400 dark:hover:border-white/10 dark:hover:bg-white/5 dark:hover:text-slate-200"

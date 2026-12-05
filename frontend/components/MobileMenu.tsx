@@ -34,7 +34,7 @@ export default function MobileMenu({
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={() => setOpen(!open)}
-        className="inline-flex h-9 w-9 sm:h-10 sm:w-auto items-center justify-center sm:gap-2 rounded-[2px] border border-slate-300 bg-white dark:border-white/20 dark:bg-white/10 px-0 sm:px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white shadow-xs hover:bg-slate-100 dark:hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime shrink-0"
+        className="inline-flex h-9 w-9 sm:h-10 sm:w-auto items-center justify-center sm:gap-2 rounded-[8px] border border-slate-300 bg-white dark:border-white/20 dark:bg-white/10 px-0 sm:px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white shadow-xs hover:bg-slate-100 dark:hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime shrink-0"
       >
         <svg
           viewBox="0 0 24 24"
@@ -62,7 +62,7 @@ export default function MobileMenu({
         <nav
           id="mobile-menu"
           aria-label={label}
-          className="absolute inset-x-4 top-full z-20 mt-2 rounded-[2px] border border-slate-200 bg-white/95 text-slate-900 dark:border-white/15 dark:bg-[#000e24]/95 dark:text-white p-3 shadow-2xl backdrop-blur-xl"
+          className="absolute inset-x-4 top-full z-20 mt-2 rounded-[8px] border border-slate-200 bg-white/95 text-slate-900 dark:border-white/15 dark:bg-[#000e24]/95 dark:text-white p-3 shadow-2xl backdrop-blur-xl"
         >
           <ul className="space-y-1">
             {links.map((l) => (
@@ -70,7 +70,7 @@ export default function MobileMenu({
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-[2px] px-4 py-2.5 text-base font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-brand-lime transition-colors focus-visible:outline-2 focus-visible:outline-brand-lime"
+                  className="block rounded-[8px] px-4 py-2.5 text-base font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-brand-lime transition-colors focus-visible:outline-2 focus-visible:outline-brand-lime"
                 >
                   {l.label}
                 </a>
@@ -86,8 +86,8 @@ export default function MobileMenu({
                   onClick={() => setOpen(false)}
                   className={
                     a.primary
-                      ? "flex items-center justify-center rounded-[2px] bg-[#004181] hover:bg-[#003466] text-white px-4 py-2.5 text-base font-bold shadow-sm transition-colors"
-                      : "flex items-center justify-center rounded-[2px] border border-slate-300/80 bg-white dark:border-white/15 dark:bg-white/5 px-4 py-2 text-base font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
+                      ? "flex items-center justify-center rounded-[8px] bg-[#004181] hover:bg-[#003466] text-white px-4 py-2.5 text-base font-bold shadow-sm transition-colors"
+                      : "flex items-center justify-center rounded-[8px] border border-slate-300/80 bg-white dark:border-white/15 dark:bg-white/5 px-4 py-2 text-base font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10 transition-colors"
                   }
                 >
                   {a.label}

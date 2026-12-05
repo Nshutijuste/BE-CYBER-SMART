@@ -18,7 +18,7 @@ export default function ReportPage() {
           <div className="flex justify-end">
             <Link
               href="/track"
-              className="rounded-[2px] border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#004197] shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-[#051a3f] dark:text-[#7fb8ff]"
+              className="rounded-[8px] border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#004197] shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-[#051a3f] dark:text-[#7fb8ff]"
             >
               Already submitted? Track case status →
             </Link>

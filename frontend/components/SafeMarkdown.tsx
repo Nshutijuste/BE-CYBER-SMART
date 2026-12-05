@@ -55,7 +55,7 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={key++}
-          className="rounded-[2px] bg-slate-200/80 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-900 dark:bg-white/10 dark:text-slate-100"
+          className="rounded-[8px] bg-slate-200/80 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-900 dark:bg-white/10 dark:text-slate-100"
         >
           {match[6]}
         </code>,

@@ -102,7 +102,7 @@ export default function ScamTextAnalyzer() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste the message here (real PINs, OTPs, and passwords are automatically redacted)..."
-          className="w-full rounded-[2px] border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-[#004181] focus:outline-none dark:border-white/15 dark:bg-[#001433] dark:text-white"
+          className="w-full rounded-[8px] border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-[#004181] focus:outline-none dark:border-white/15 dark:bg-[#001433] dark:text-white"
         />
 
         <div className="flex flex-wrap gap-2">
@@ -114,7 +114,7 @@ export default function ScamTextAnalyzer() {
                 setText(s);
                 void analyze(s);
               }}
-              className="rounded-[2px] border border-slate-300/80 bg-slate-50 px-3 py-1.5 text-left text-[12px] font-medium text-slate-700 hover:border-[#004181]/40 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 transition-colors"
+              className="rounded-[8px] border border-slate-300/80 bg-slate-50 px-3 py-1.5 text-left text-[12px] font-medium text-slate-700 hover:border-[#004181]/40 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 transition-colors"
             >
               {s}
             </button>
@@ -122,7 +122,7 @@ export default function ScamTextAnalyzer() {
         </div>
 
         {error && (
-          <p className="rounded-[2px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
+          <p className="rounded-[8px] border border-rose-400/50 bg-rose-50 px-3.5 py-2 text-[14px] text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
             {error}
           </p>
         )}
@@ -131,7 +131,7 @@ export default function ScamTextAnalyzer() {
           <button
             type="submit"
             disabled={loading}
-            className="rounded-[2px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433]"
+            className="rounded-[8px] bg-[#004181] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#003466] disabled:opacity-60 dark:bg-[#b2cde3] dark:text-[#001433]"
           >
             {loading ? "Analyzing..." : "Analyze text"}
           </button>
@@ -139,9 +139,9 @@ export default function ScamTextAnalyzer() {
       </form>
 
       {result && styles && (
-        <div className="motion-safe:animate-rise rounded-[2px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-5">
+        <div className="motion-safe:animate-rise rounded-[8px] border border-slate-300/80 bg-white/95 p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-[#001d47]/90 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className={`rounded-[2px] border px-3 py-1 text-[13px] font-bold uppercase ${styles.badge}`}>
+            <span className={`rounded-[8px] border px-3 py-1 text-[13px] font-bold uppercase ${styles.badge}`}>
               {result.risk_level} risk · {result.risk_score}/100
             </span>
             <span className="font-mono text-[12px] font-semibold text-slate-600 dark:text-slate-300">
@@ -149,7 +149,7 @@ export default function ScamTextAnalyzer() {
             </span>
           </div>
 
-          <div className="h-2.5 w-full overflow-hidden rounded-[2px] bg-slate-200 dark:bg-white/10">
+          <div className="h-2.5 w-full overflow-hidden rounded-[8px] bg-slate-200 dark:bg-white/10">
             <div
               className={`h-full transition-all duration-500 ease-out ${styles.bar}`}
               style={{ width: `${result.risk_score}%` }}
@@ -157,7 +157,7 @@ export default function ScamTextAnalyzer() {
           </div>
 
           {result.privacy_warning && (
-            <div className="rounded-[2px] border border-rose-400/50 bg-rose-50 px-4 py-2.5 text-[13px] font-semibold text-rose-900 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
+            <div className="rounded-[8px] border border-rose-400/50 bg-rose-50 px-4 py-2.5 text-[13px] font-semibold text-rose-900 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-200">
               {result.privacy_warning}
             </div>
           )}
@@ -167,7 +167,7 @@ export default function ScamTextAnalyzer() {
           </p>
 
           {result.score_breakdown && result.score_breakdown.length > 0 && (
-            <div className="rounded-[2px] border border-slate-200 bg-slate-50/80 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+            <div className="rounded-[8px] border border-slate-200 bg-slate-50/80 p-3 dark:border-white/10 dark:bg-white/[0.03]">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                 How this score was calculated
               </p>
@@ -188,7 +188,7 @@ export default function ScamTextAnalyzer() {
                 {result.signals.map((sig) => (
                   <div
                     key={sig.id}
-                    className="rounded-[2px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03] space-y-1"
+                    className="rounded-[8px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03] space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-[14px] text-slate-900 dark:text-white">
@@ -210,12 +210,12 @@ export default function ScamTextAnalyzer() {
             </div>
           )}
 
-          <div className="rounded-[2px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03] space-y-2">
+          <div className="rounded-[8px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03] space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                 AI-Scam Risk Indicators · {result.ai_risk_score ?? 0}/100 ({result.ai_risk_level ?? "low"})
               </span>
-              <span className="rounded-[2px] bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-[8px] bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 Risk signal · Never proof
               </span>
             </div>
@@ -227,7 +227,7 @@ export default function ScamTextAnalyzer() {
                 {result.ai_indicators.map((ind) => (
                   <div
                     key={ind.id}
-                    className="rounded-[2px] border border-slate-200 bg-white px-3 py-2 text-xs dark:border-white/10 dark:bg-[#051a3f]"
+                    className="rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-xs dark:border-white/10 dark:bg-[#051a3f]"
                   >
                     <div className="flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-white">
                       <span>{ind.label}</span>
