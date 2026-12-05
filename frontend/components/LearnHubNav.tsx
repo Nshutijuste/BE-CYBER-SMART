@@ -22,24 +22,24 @@ export default function LearnHubNav({
   const basePath = activeKind === "all" ? "/learn" : `/learn/${activeKind}`;
 
   const tabClass = (active: boolean) =>
-    `inline-flex items-center rounded-[8px] px-4 py-2 text-[14px] font-bold transition-all duration-200 ${
+    `inline-flex items-center rounded-[8px] px-4.5 py-2.5 text-[15px] font-bold tracking-tight transition-all duration-200 ${
       active
-        ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40"
-        : "text-slate-600 hover:bg-[#0066ff]/8 hover:text-[#004181] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+        ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-md shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40"
+        : "text-slate-700 hover:bg-[#0066ff]/10 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
     }`;
 
   const pillClass = (active: boolean) =>
-    `inline-flex items-center rounded-[8px] px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-200 ${
+    `inline-flex items-center rounded-[8px] border px-3.5 py-1.5 text-[13px] font-semibold backdrop-blur-md transition-all duration-200 ${
       active
-        ? "border border-[#0066ff]/30 bg-[#0066ff]/10 text-[#004181] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-200"
-        : "border border-transparent text-slate-600 hover:border-slate-200 hover:bg-white/80 hover:text-slate-900 dark:text-slate-400 dark:hover:border-white/10 dark:hover:bg-white/5 dark:hover:text-slate-200"
+        ? "border-[#0066ff]/50 bg-[#0066ff]/12 text-[#00357a] shadow-sm shadow-[#0066ff]/15 dark:border-sky-400/50 dark:bg-sky-400/18 dark:text-sky-100"
+        : "border-slate-300/85 bg-white/92 text-slate-700 shadow-2xs hover:border-[#0066ff]/40 hover:bg-white hover:text-[#004181] dark:border-sky-400/20 dark:bg-[#081736]/85 dark:text-slate-200 dark:hover:border-sky-400/40 dark:hover:bg-[#0e2654] dark:hover:text-white"
     }`;
 
   return (
     <div className="flex flex-col items-center gap-4">
       <nav
         aria-label="Learn categories"
-        className="inline-flex flex-wrap justify-center gap-1 rounded-[8px] border border-slate-200/90 bg-white/85 p-1.5 shadow-sm backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#081736]/85"
+        className="inline-flex flex-wrap justify-center gap-1.5 rounded-[8px] border border-slate-300/90 bg-white/95 p-1.5 shadow-[0_12px_30px_-10px_rgba(0,41,102,0.16)] backdrop-blur-xl dark:border-sky-400/25 dark:bg-[#081736]/92 dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)]"
       >
         <Link href={`/learn${audienceQuery}`} className={tabClass(activeKind === "all")}>
           {labels.allKinds}
@@ -55,7 +55,7 @@ export default function LearnHubNav({
         ))}
       </nav>
 
-      <div className="flex flex-wrap justify-center items-center gap-1.5">
+      <div className="flex flex-wrap justify-center items-center gap-2">
         <Link href={basePath} className={pillClass(!activeAudience)}>
           {labels.allAudiences}
         </Link>
