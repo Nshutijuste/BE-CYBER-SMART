@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import BackToFeaturesLink from "@/components/BackToFeaturesLink";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LearnCard from "@/components/LearnCard";
@@ -34,7 +35,8 @@ export default async function LearnHubPage({
     <>
       <Header />
       <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-28 pb-24 px-4 sm:px-8 lg:px-12 transition-colors duration-300">
-        <div className="mx-auto max-w-[88rem] space-y-14">
+        <div className="mx-auto max-w-[88rem] space-y-10">
+          <BackToFeaturesLink />
           <LearnHero title={t.learn.title} subtitle={t.learn.subtitle}>
             <LearnHubNav
               activeKind="all"
