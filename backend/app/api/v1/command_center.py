@@ -30,6 +30,7 @@ from app.services.asset_inventory import (
     update_asset_classification,
 )
 from app.services.asset_scoring import summarize_posture
+from app.services.bank_maturity import evaluate_bank_maturity
 
 router = APIRouter(prefix="/command-center", tags=["command-center"])
 
@@ -120,15 +121,30 @@ def command_center_overview(
             "features": [
                 "asset_inventory",
                 "protection_scoring",
+                "bank_maturity_ladder",
                 "live_discovery",
                 "emergency_lockdown",
             ],
         },
         "summary": summarize_inventory(all_assets),
         "posture": summarize_posture(all_assets),
+        "maturity": evaluate_bank_maturity(all_assets),
         "count": len(serialized),
         "assets": serialized,
     }
+
+
+@router.get("/maturity")
+def command_center_maturity(
+    request: Request,
+    db: DbSession,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> dict[str, Any]:
+    """Return live International Bank Maturity Ladder (Baseline -> Enterprise -> PCI-DSS/SWIFT/NIST Tier 0)."""
+    all_assets = list(db.execute(select(SecurityAsset)).scalars().all())
+    if not all_assets:
+        all_assets = sync_asset_inventory(db, app=request.app)
+    return evaluate_bank_maturity(all_assets)
 
 
 @router.post("/actions/rescan")

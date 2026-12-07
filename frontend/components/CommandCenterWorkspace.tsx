@@ -75,6 +75,29 @@ type OverviewPayload = {
       remediation: string | null;
     }[];
   };
+  maturity?: {
+    current_level: string;
+    next_target_level: string | null;
+    overall_bank_readiness_percent: number;
+    frameworks: string[];
+    stages: {
+      code: string;
+      name: string;
+      subtitle: string;
+      passed_count: number;
+      total_count: number;
+      readiness_percent: number;
+      achieved: boolean;
+      requirements: {
+        id: string;
+        title: string;
+        standards: string[];
+        passed: boolean;
+        evidence: string;
+        upgrade_action: string | null;
+      }[];
+    }[];
+  };
   count: number;
   assets: AssetItem[];
 };
@@ -544,6 +567,97 @@ export default function CommandCenterWorkspace() {
           </div>
         </KineticCard>
       </div>
+
+      {/* International Bank Maturity Ladder (w12-4) */}
+      {data.maturity && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="bcs-pill-badge">
+                PCI-DSS 4.0 · SWIFT CSP · NIST 800-53
+              </span>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-slate-950 dark:text-white">
+                International Bank Maturity Ladder
+              </h2>
+            </div>
+            <div className="rounded-[8px] border border-[#0066ff]/30 bg-white/95 px-4 py-2 text-right shadow-xs dark:border-sky-400/25 dark:bg-[#081736]/90">
+              <span className="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Overall Bank Readiness
+              </span>
+              <span className="font-display text-xl font-extrabold tabular-nums text-[#004181] dark:text-sky-300">
+                {data.maturity.overall_bank_readiness_percent}% · {data.maturity.current_level}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {data.maturity.stages.map((stage) => (
+              <KineticCard key={stage.code} className="p-6">
+                <div className="relative z-10 flex h-full flex-col justify-between gap-4">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`rounded-[8px] border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                          stage.achieved
+                            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            : "border-sky-500/35 bg-sky-500/10 text-[#004181] dark:text-sky-300"
+                        }`}
+                      >
+                        {stage.achieved ? "Achieved" : `${stage.passed_count}/${stage.total_count} Met`}
+                      </span>
+                      <span className="font-display text-lg font-extrabold tabular-nums text-slate-900 dark:text-white">
+                        {stage.readiness_percent}%
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-[17px] font-extrabold text-slate-950 dark:text-white">
+                      {stage.name}
+                    </h3>
+                    <p className="text-[12.5px] text-slate-600 dark:text-slate-300">
+                      {stage.subtitle}
+                    </p>
+
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                      <div
+                        style={{ width: `${stage.readiness_percent}%` }}
+                        className="h-full rounded-full bg-gradient-to-r from-[#00357a] via-[#0066ff] to-sky-400"
+                      />
+                    </div>
+
+                    <ul className="space-y-2.5 pt-2">
+                      {stage.requirements.map((req) => (
+                        <li
+                          key={req.id}
+                          className="rounded-[8px] border border-slate-200/90 bg-slate-50/90 p-3 text-[12.5px] dark:border-white/10 dark:bg-[#001433]/85"
+                        >
+                          <div className="font-bold text-slate-900 dark:text-white">
+                            {req.passed ? "✓" : "✗"} {req.title}
+                          </div>
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {req.standards.map((std) => (
+                              <span
+                                key={std}
+                                className="rounded-[6px] border border-slate-300/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-sky-400/20 dark:bg-white/5 dark:text-sky-200"
+                              >
+                                {std}
+                              </span>
+                            ))}
+                          </div>
+                          {!req.passed && req.upgrade_action && (
+                            <p className="mt-1.5 text-[11.5px] text-rose-700 dark:text-rose-300">
+                              Upgrade: {req.upgrade_action}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </KineticCard>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
