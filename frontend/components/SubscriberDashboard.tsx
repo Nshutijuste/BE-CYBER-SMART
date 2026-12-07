@@ -147,14 +147,14 @@ export default function SubscriberDashboard() {
             ID: {user.id}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => selectTab("overview")}
-            className={`rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded-[8px] px-4 py-2.5 text-[13.5px] font-bold transition-all ${
               activeTab === "overview"
-                ? "bg-[#004197] text-white shadow-xs"
-                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0c2d64]"
+                ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm"
+                : "border border-slate-300 bg-slate-50 text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82]"
             }`}
           >
             Overview
@@ -162,10 +162,10 @@ export default function SubscriberDashboard() {
           <button
             type="button"
             onClick={() => selectTab("report")}
-            className={`rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded-[8px] px-4 py-2.5 text-[13.5px] font-bold transition-all ${
               activeTab === "report"
-                ? "bg-[#004197] text-white shadow-xs"
-                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0c2d64]"
+                ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm"
+                : "border border-slate-300 bg-slate-50 text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82]"
             }`}
           >
             + New report
@@ -173,10 +173,10 @@ export default function SubscriberDashboard() {
           <button
             type="button"
             onClick={() => selectTab("detect")}
-            className={`rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded-[8px] px-4 py-2.5 text-[13.5px] font-bold transition-all ${
               activeTab === "detect"
-                ? "bg-[#004197] text-white shadow-xs"
-                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0c2d64]"
+                ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm"
+                : "border border-slate-300 bg-slate-50 text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82]"
             }`}
           >
             Scam &amp; Link Checker
@@ -184,10 +184,10 @@ export default function SubscriberDashboard() {
           <button
             type="button"
             onClick={() => selectTab("breach")}
-            className={`rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded-[8px] px-4 py-2.5 text-[13.5px] font-bold transition-all ${
               activeTab === "breach"
-                ? "bg-[#004197] text-white shadow-xs"
-                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0c2d64]"
+                ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm"
+                : "border border-slate-300 bg-slate-50 text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82]"
             }`}
           >
             Breach Check
@@ -195,7 +195,7 @@ export default function SubscriberDashboard() {
           {user.role === "analyst" && (
             <Link
               href="/analyst"
-              className="rounded-[8px] border border-[#004197]/40 bg-[#004197]/10 px-3.5 py-2 text-xs font-semibold text-[#004197] hover:bg-[#004197]/20 dark:border-[#7fb8ff]/40 dark:bg-[#7fb8ff]/10 dark:text-[#7fb8ff]"
+              className="rounded-[8px] border border-[#004197]/40 bg-[#004197]/10 px-4 py-2.5 text-[13.5px] font-bold text-[#004197] hover:bg-[#004197]/20 dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-200 dark:hover:bg-sky-400/25"
             >
               Analyst Queue
             </Link>
@@ -303,7 +303,7 @@ export default function SubscriberDashboard() {
                 </div>
                 <a
                   href={c.pdf_url}
-                  className="rounded-[8px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#051a3f] dark:text-slate-200 dark:hover:bg-[#0c2d64] dark:hover:text-white transition-colors"
+                  className="rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-[13.5px] font-bold text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
                 >
                   Download PDF
                 </a>

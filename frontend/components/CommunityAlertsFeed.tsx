@@ -155,14 +155,14 @@ export default function CommunityAlertsFeed() {
     <div className="space-y-6">
       {canViewOps && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-[8px] border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+          <div className="inline-flex flex-wrap gap-2 rounded-[8px] border border-slate-300/90 bg-white p-2 shadow-sm dark:border-sky-400/20 dark:bg-[#051a3f]">
             <button
               type="button"
               onClick={() => setView("operations")}
-              className={`rounded-[8px] px-4 py-2 text-xs font-bold transition-colors ${
+              className={`cursor-pointer rounded-[8px] px-4 py-2 text-[13.5px] font-bold transition-all ${
                 view === "operations"
-                  ? "bg-[#004197] text-white"
-                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm"
+                  : "border border-transparent text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:text-slate-200 dark:hover:border-sky-400/30 dark:hover:bg-[#0c2d64] dark:hover:text-white"
               }`}
             >
               Client &amp; System Alerts ({opsAlerts.length})
@@ -170,10 +170,10 @@ export default function CommunityAlertsFeed() {
             <button
               type="button"
               onClick={() => setView("community")}
-              className={`rounded-[8px] px-4 py-2 text-xs font-bold transition-colors ${
+              className={`cursor-pointer rounded-[8px] px-4 py-2 text-[13.5px] font-bold transition-all ${
                 view === "community"
-                  ? "bg-[#004197] text-white"
-                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm"
+                  : "border border-transparent text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:text-slate-200 dark:hover:border-sky-400/30 dark:hover:bg-[#0c2d64] dark:hover:text-white"
               }`}
             >
               Public Community Advisories ({alerts.length})
@@ -201,16 +201,16 @@ export default function CommunityAlertsFeed() {
             </div>
           ) : (
             <>
-              <div className="inline-flex flex-wrap gap-1.5 rounded-[8px] border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+              <div className="inline-flex flex-wrap gap-2 rounded-[8px] border border-slate-300/90 bg-white p-2 shadow-sm dark:border-sky-400/20 dark:bg-[#051a3f]">
                 {OPS_SOURCES.map((src) => (
                   <button
                     key={src}
                     type="button"
                     onClick={() => setOpsSource(src)}
-                    className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                    className={`cursor-pointer rounded-[8px] px-4 py-2 text-[13.5px] font-bold capitalize transition-all ${
                       opsSource === src
-                        ? "bg-[#004197] text-white"
-                        : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                        ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm"
+                        : "border border-transparent text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:text-slate-200 dark:hover:border-sky-400/30 dark:hover:bg-[#0c2d64] dark:hover:text-white"
                     }`}
                   >
                     {src === "all" ? "All live alerts" : SOURCE_LABEL[src]}
@@ -256,17 +256,17 @@ export default function CommunityAlertsFeed() {
                           <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                             {item.title}
                           </h2>
-                          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                          <p className="text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
                             {item.summary}
                           </p>
                         </div>
-                        <div className="flex items-center justify-between border-t border-slate-200 pt-2.5 dark:border-slate-800">
-                          <span className="font-mono text-[11px] text-slate-400">
+                        <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
+                          <span className="font-mono text-[12px] text-slate-400">
                             {new Date(item.created_at).toLocaleString()}
                           </span>
                           <Link
                             href={item.action_href}
-                            className="text-xs font-bold text-[#004197] hover:underline dark:text-sky-300"
+                            className="rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-[13px] font-bold text-[#004197] hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-sky-200 dark:hover:bg-[#113d82] dark:hover:text-white transition-colors"
                           >
                             {item.action_label} →
                           </Link>
@@ -282,27 +282,33 @@ export default function CommunityAlertsFeed() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex flex-wrap gap-1.5 rounded-[8px] border border-slate-200 bg-white p-1.5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+            <div className="inline-flex flex-wrap gap-2 rounded-[8px] border border-slate-300/90 bg-white p-2 shadow-sm dark:border-sky-400/20 dark:bg-[#051a3f]">
               {SEVERITIES.map((sev) => (
                 <button
                   key={sev}
                   type="button"
                   onClick={() => setSeverity(sev)}
-                  className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                  className={`cursor-pointer rounded-[8px] px-4 py-2 text-[13.5px] font-bold capitalize transition-all ${
                     severity === sev
-                      ? "bg-[#004197] text-white"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                      ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm"
+                      : "border border-transparent text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:text-slate-200 dark:hover:border-sky-400/30 dark:hover:bg-[#0c2d64] dark:hover:text-white"
                   }`}
                 >
                   {sev === "all" ? "All severities" : `${sev} severity`}
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap gap-3 text-xs font-semibold">
-              <Link href="/detect" className="text-[#004197] hover:underline dark:text-[#7fb8ff]">
+            <div className="flex flex-wrap gap-2.5 text-[13.5px] font-bold">
+              <Link
+                href="/detect"
+                className="rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-[#004197] shadow-xs hover:bg-slate-100 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-sky-200 dark:hover:bg-[#113d82] dark:hover:text-white transition-colors"
+              >
                 Check a link or message →
               </Link>
-              <Link href="/report" className="text-slate-600 hover:underline dark:text-slate-300">
+              <Link
+                href="/report"
+                className="rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
+              >
                 Report a scam →
               </Link>
             </div>
@@ -352,7 +358,7 @@ export default function CommunityAlertsFeed() {
                 <button
                   type="submit"
                   disabled={publishing || title.trim().length < 5 || summary.trim().length < 10}
-                  className="rounded-[8px] bg-[#004197] px-4 py-2 text-xs font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
+                  className="bcs-btn-primary bcs-sheen cursor-pointer px-5 py-2.5 text-[14px] font-bold disabled:opacity-50"
                 >
                   {publishing ? "Publishing..." : "Publish alert"}
                 </button>
@@ -395,7 +401,7 @@ export default function CommunityAlertsFeed() {
                       <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                         {alert.title}
                       </h2>
-                      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      <p className="text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
                         {alert.summary}
                       </p>
                     </div>
