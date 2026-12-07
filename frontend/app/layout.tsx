@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
-import IncidentChatWidget from "@/components/IncidentChatWidget";
 import MotionOrchestrator from "@/components/MotionOrchestrator";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { getDictionary } from "@/i18n/server";
@@ -43,7 +42,6 @@ export default async function RootLayout({
         <MotionOrchestrator />
         {children}
         <ScrollToTopButton />
-        <IncidentChatWidget />
       </body>
     </html>
   );
