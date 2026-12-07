@@ -406,6 +406,12 @@ export default function CommandCenterWorkspace() {
               </option>
             ))}
           </select>
+          <a
+            href="/api/v1/command-center/report/pdf"
+            className="inline-flex items-center rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-[13.5px] font-bold text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
+          >
+            Download Proof Report (PDF)
+          </a>
           {data.operator.can_manage && (
             <button
               type="button"

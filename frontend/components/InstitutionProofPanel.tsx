@@ -87,6 +87,7 @@ export default function InstitutionProofPanel() {
   const [loading, setLoading] = useState(true);
   const [scanningId, setScanningId] = useState<string | null>(null);
   const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -138,6 +139,19 @@ export default function InstitutionProofPanel() {
       setError(e instanceof Error ? e.message : "Approval failed.");
     } finally {
       setApprovingId(null);
+    }
+  }
+
+  async function handleAdminVerifyDns(instId: string) {
+    setVerifyingId(instId);
+    setError(null);
+    try {
+      const updated = await postJson<InstitutionRow>(`/institutions/${instId}/admin-verify-domain`);
+      setInstitutions((prev) => prev.map((row) => (row.id === updated.id ? updated : row)));
+    } catch (e) {
+      setError(e instanceof ApiRequestError ? e.message : "Could not confirm DNS verification.");
+    } finally {
+      setVerifyingId(null);
     }
   }
 
@@ -234,6 +248,16 @@ export default function InstitutionProofPanel() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {canApprove && !row.domain_verified && (
+                      <button
+                        type="button"
+                        onClick={() => void handleAdminVerifyDns(row.id)}
+                        disabled={verifyingId === row.id}
+                        className="cursor-pointer rounded-[8px] border border-[#F5820D]/55 bg-[#F5820D]/12 px-4 py-2 text-[13.5px] font-bold text-[#c26105] hover:bg-[#F5820D]/22 dark:text-[#ffb454] disabled:opacity-50"
+                      >
+                        {verifyingId === row.id ? "Confirming…" : "Confirm DNS (Admin)"}
+                      </button>
+                    )}
                     {canApprove && row.approval_status !== "approved" && (
                       <button
                         type="button"
@@ -253,6 +277,14 @@ export default function InstitutionProofPanel() {
                     >
                       {scanningId === row.id ? "Scanning & Gathering Proof…" : "Run Scan & Proof of Impact"}
                     </button>
+                    {ready && (
+                      <a
+                        href={`/api/v1/institutions/${row.id}/proof-of-impact/pdf`}
+                        className="inline-flex items-center rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-[13.5px] font-bold text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
+                      >
+                        Download Proof PDF
+                      </a>
+                    )}
                   </div>
                 </div>
               );
@@ -276,7 +308,7 @@ export default function InstitutionProofPanel() {
                 Captured {new Date(proof.generated_at).toLocaleString()}
               </p>
             </div>
-            <div className="w-full sm:w-64 space-y-1.5">
+            <div className="w-full sm:w-64 space-y-2">
               <div className="flex justify-between text-[12.5px] font-bold text-slate-700 dark:text-slate-200">
                 <span>External Posture Score</span>
                 <span>{scanResult.score}%</span>
@@ -287,6 +319,12 @@ export default function InstitutionProofPanel() {
                   className={`h-full rounded-full ${scoreBarTone(scanResult.score)}`}
                 />
               </div>
+              <a
+                href={`/api/v1/institutions/${scanResult.institution_id}/proof-of-impact/pdf`}
+                className="inline-flex w-full items-center justify-center rounded-[8px] border border-slate-300 bg-slate-50 px-4 py-2 text-[13px] font-bold text-slate-900 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
+              >
+                Download Executive Proof PDF →
+              </a>
             </div>
           </div>
 

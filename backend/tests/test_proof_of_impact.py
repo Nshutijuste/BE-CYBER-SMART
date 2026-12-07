@@ -130,3 +130,25 @@ def test_verified_institution_scan_returns_live_password_safe_proof(proof_env):
     assert "director@verifiedbank.rw" in emails
     assert all("REDACTED" in u["password_status"] for u in proof["exposed_users"])
     assert "SUPER_SECRET_HASH_DO_NOT_LEAK" not in r.text
+
+
+def test_institution_proof_pdf_and_admin_dns_override(proof_env):
+    client, verified_id, pending_id = proof_env
+
+    # Download Proof PDF for verified institution
+    pdf_resp = client.get(f"/api/v1/institutions/{verified_id}/proof-of-impact/pdf")
+    assert pdf_resp.status_code == 200
+    assert pdf_resp.headers["content-type"].startswith("application/pdf")
+    assert pdf_resp.content.startswith(b"%PDF-")
+    assert b"SUPER_SECRET_HASH_DO_NOT_LEAK" not in pdf_resp.content
+
+    # System admin confirms off-band DNS verification on pending institution
+    ov = client.post(f"/api/v1/institutions/{pending_id}/admin-verify-domain")
+    assert ov.status_code == 200
+    assert ov.json()["domain_verified"] is True
+
+    # Download Command Center Executive Proof PDF
+    cc_pdf = client.get("/api/v1/command-center/report/pdf")
+    assert cc_pdf.status_code == 200
+    assert cc_pdf.headers["content-type"].startswith("application/pdf")
+    assert cc_pdf.content.startswith(b"%PDF-")

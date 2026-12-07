@@ -4,7 +4,7 @@ import secrets
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -38,6 +38,7 @@ from app.schemas.institution import (
 )
 from app.services.domain_proof import normalize_public_domain, verify_domain_txt_proof
 from app.services.proof_of_impact import build_institution_proof_of_impact
+from app.services.proof_pdf import build_institution_proof_pdf
 from app.services.sme_scanner import run_sme_security_scan
 from app.services.trends_correlation import (
     build_synthetic_incident_timeline,
@@ -198,6 +199,21 @@ def verify_institution_domain(institution_id: str, db: DbSession) -> DomainVerif
         domain_verified=inst.domain_verified,
         message=msg,
     )
+
+
+@router.post("/{institution_id}/admin-verify-domain", response_model=InstitutionOut)
+def admin_verify_institution_domain(
+    institution_id: str,
+    _admin: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_USERS))],
+    db: DbSession,
+) -> InstitutionOut:
+    """Confirm off-band domain ownership & written consent (system_admin with MFA only)."""
+    inst = _get_institution_or_404(db, institution_id)
+    inst.domain_verified = True
+    db.add(inst)
+    db.commit()
+    db.refresh(inst)
+    return _to_institution_out(inst)
 
 
 @router.patch("/{institution_id}/approval", response_model=InstitutionOut)
@@ -374,6 +390,39 @@ def scan_verified_institution_domain(
             for c in res.checks
         ],
         proof_of_impact=proof,
+    )
+
+
+@router.get("/{institution_id}/proof-of-impact/pdf")
+def download_institution_proof_pdf(
+    institution_id: str,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_INSTITUTION))],
+    db: DbSession,
+) -> Response:
+    """Download an executive Proof-of-Impact PDF report for a verified, approved institution."""
+    inst = _get_institution_or_404(db, institution_id)
+    if not inst.domain_verified or inst.approval_status != "approved":
+        raise HTTPException(
+            status_code=403,
+            detail="Proof reports are strictly restricted to domain-verified, approved institutions.",
+        )
+    res = run_sme_security_scan(inst.domain)
+    proof = build_institution_proof_of_impact(
+        db,
+        inst,
+        res,
+        root_txt_records=list(res.root_txt_records),
+        dmarc_txt_records=list(res.dmarc_txt_records),
+        http_headers=res.captured_headers,
+    )
+    pdf_bytes = build_institution_proof_pdf(inst, res, proof)
+    safe_domain = inst.domain.replace("/", "_").replace("..", "_")
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="BeCyberSmart-Proof-{safe_domain}.pdf"'
+        },
     )
 
 

@@ -33,6 +33,72 @@ from app.schemas.institution import (
 from app.services.sme_scanner import SmeScanResult
 
 
+def collect_database_exposure(
+    db: Session,
+) -> tuple[list[DatabaseTableSnapshot], list[ExposedUserRecord], int]:
+    """Collect live DB table counts and password-safe user records."""
+    table_specs = [
+        ("users", User, "Accounts, emails, phones, roles (passwords hidden)"),
+        ("mfa_credentials", MfaCredential, "2-Step MFA enrollment records (secrets hidden)"),
+        ("scam_reports", ScamReport, "Submitted scam & fraud incident reports"),
+        ("institutions", Institution, "Registered institutions & domain proof status"),
+        ("official_senders", OfficialSender, "Verified bank/telco SMS & domain senders"),
+        ("brand_impersonation_alerts", BrandImpersonationAlert, "Active brand spoofing alerts"),
+        ("role_invite_links", RoleInviteLink, "Admin-controlled role onboarding links"),
+        ("audit_entries", AuditEntry, "Append-only security audit trail"),
+    ]
+    tables_summary: list[DatabaseTableSnapshot] = []
+    for tname, model, desc in table_specs:
+        try:
+            cnt = int(db.scalar(select(func.count()).select_from(model)) or 0)
+        except SQLAlchemyError:
+            cnt = 0
+        tables_summary.append(
+            DatabaseTableSnapshot(table_name=tname, row_count=cnt, contents_summary=desc)
+        )
+
+    exposed_users: list[ExposedUserRecord] = []
+    users_without_mfa = 0
+    try:
+        mfa_enabled_ids = set(
+            db.scalars(
+                select(MfaCredential.user_id).where(MfaCredential.enabled.is_(True))
+            ).all()
+        )
+        rows = db.execute(
+            select(
+                User.id,
+                User.email,
+                User.phone,
+                Role.name.label("role_name"),
+                User.is_active,
+                User.created_at,
+            )
+            .join(Role, Role.id == User.role_id)
+            .order_by(User.created_at.desc())
+            .limit(25)
+        ).all()
+        for row in rows:
+            has_mfa = row.id in mfa_enabled_ids
+            if row.is_active and not has_mfa:
+                users_without_mfa += 1
+            exposed_users.append(
+                ExposedUserRecord(
+                    id=str(row.id),
+                    email=row.email,
+                    phone=row.phone,
+                    role=row.role_name,
+                    is_active=bool(row.is_active),
+                    mfa_enabled=has_mfa,
+                    password_status="[HIDDEN — ARGON2ID HASH REDACTED]",
+                    created_at=row.created_at,
+                )
+            )
+    except SQLAlchemyError:
+        pass
+    return tables_summary, exposed_users, users_without_mfa
+
+
 def build_institution_proof_of_impact(
     db: Session,
     inst: Institution,
@@ -81,67 +147,7 @@ def build_institution_proof_of_impact(
         missing_security_headers=missing,
     )
 
-    # Real live database table counts
-    table_specs = [
-        ("users", User, "Accounts, emails, phones, roles (passwords hidden)"),
-        ("mfa_credentials", MfaCredential, "2-Step MFA enrollment records (secrets hidden)"),
-        ("scam_reports", ScamReport, "Submitted scam & fraud incident reports"),
-        ("institutions", Institution, "Registered institutions & domain proof status"),
-        ("official_senders", OfficialSender, "Verified bank/telco SMS & domain senders"),
-        ("brand_impersonation_alerts", BrandImpersonationAlert, "Active brand spoofing alerts"),
-        ("role_invite_links", RoleInviteLink, "Admin-controlled role onboarding links"),
-        ("audit_entries", AuditEntry, "Append-only security audit trail"),
-    ]
-    tables_summary: list[DatabaseTableSnapshot] = []
-    for tname, model, desc in table_specs:
-        try:
-            cnt = int(db.scalar(select(func.count()).select_from(model)) or 0)
-        except SQLAlchemyError:
-            cnt = 0
-        tables_summary.append(
-            DatabaseTableSnapshot(table_name=tname, row_count=cnt, contents_summary=desc)
-        )
-
-    # Real live user records — strictly hiding passwords & MFA secrets!
-    exposed_users: list[ExposedUserRecord] = []
-    users_without_mfa = 0
-    try:
-        mfa_enabled_ids = set(
-            db.scalars(
-                select(MfaCredential.user_id).where(MfaCredential.enabled.is_(True))
-            ).all()
-        )
-        rows = db.execute(
-            select(
-                User.id,
-                User.email,
-                User.phone,
-                Role.name.label("role_name"),
-                User.is_active,
-                User.created_at,
-            )
-            .join(Role, Role.id == User.role_id)
-            .order_by(User.created_at.desc())
-            .limit(25)
-        ).all()
-        for row in rows:
-            has_mfa = row.id in mfa_enabled_ids
-            if row.is_active and not has_mfa:
-                users_without_mfa += 1
-            exposed_users.append(
-                ExposedUserRecord(
-                    id=str(row.id),
-                    email=row.email,
-                    phone=row.phone,
-                    role=row.role_name,
-                    is_active=bool(row.is_active),
-                    mfa_enabled=has_mfa,
-                    password_status="[HIDDEN — ARGON2ID HASH REDACTED]",
-                    created_at=row.created_at,
-                )
-            )
-    except SQLAlchemyError:
-        pass
+    tables_summary, exposed_users, users_without_mfa = collect_database_exposure(db)
 
     failed_checks = [c for c in scan.checks if not c.passed]
     total_users = next((t.row_count for t in tables_summary if t.table_name == "users"), 0)

@@ -15,7 +15,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -32,6 +32,8 @@ from app.services.asset_inventory import (
 from app.services.asset_scoring import summarize_posture
 from app.services.bank_maturity import evaluate_bank_maturity
 from app.services.loophole_detector import run_loophole_scan
+from app.services.proof_of_impact import collect_database_exposure
+from app.services.proof_pdf import build_command_center_proof_pdf
 from app.services.sbom_correlator import (
     SbomComponent,
     correlate_sbom_vulnerabilities,
@@ -300,3 +302,33 @@ def command_center_lockdown(
         "executed_at": now_iso,
         "asset": serialize_asset(updated),
     }
+
+
+@router.get("/report/pdf")
+def command_center_proof_pdf(
+    request: Request,
+    db: DbSession,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> Response:
+    """Download an executive Command Center Security & Database Proof PDF report."""
+    assets = sync_asset_inventory(db, app=request.app)
+    posture = summarize_posture(assets)
+    serialized = [serialize_asset(a) for a in assets]
+    maturity = evaluate_bank_maturity(assets)
+    loopholes = run_loophole_scan(app=request.app)
+    tables_summary, exposed_users, _ = collect_database_exposure(db)
+    pdf_bytes = build_command_center_proof_pdf(
+        posture=posture,
+        assets=serialized,
+        maturity=maturity,
+        loopholes=loopholes,
+        tables_summary=tables_summary,
+        exposed_users=exposed_users,
+    )
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'attachment; filename="BeCyberSmart-CommandCenter-Proof-Report.pdf"'
+        },
+    )
