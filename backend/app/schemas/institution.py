@@ -81,12 +81,57 @@ class SmeCheckItemOut(BaseModel):
     recommendation: str
 
 
+class DnsEvidenceOut(BaseModel):
+    domain: str
+    root_txt_records: list[str]
+    dmarc_txt_records: list[str]
+    spf_present: bool
+    dmarc_present: bool
+    email_spoofing_verdict: str
+
+
+class HttpEvidenceOut(BaseModel):
+    url: str
+    reachable: bool
+    captured_headers: dict[str, str]
+    missing_security_headers: list[str]
+
+
+class DatabaseTableSnapshot(BaseModel):
+    table_name: str
+    row_count: int
+    contents_summary: str
+
+
+class ExposedUserRecord(BaseModel):
+    id: str
+    email: str | None
+    phone: str | None
+    role: str
+    is_active: bool
+    mfa_enabled: bool
+    password_status: str
+    created_at: datetime
+
+
+class ProofOfImpactOut(BaseModel):
+    generated_at: datetime
+    consent_verified: bool
+    blast_radius_summary: str
+    dns_evidence: DnsEvidenceOut
+    http_evidence: HttpEvidenceOut
+    tables_summary: list[DatabaseTableSnapshot]
+    exposed_users: list[ExposedUserRecord]
+    remediation_steps: list[str]
+
+
 class SmeScanResponse(BaseModel):
     institution_id: str
     domain: str
     score: int
     grade: str
     checks: list[SmeCheckItemOut]
+    proof_of_impact: ProofOfImpactOut | None = None
 
 
 class PhishingSimCreateRequest(BaseModel):

@@ -37,6 +37,7 @@ from app.schemas.institution import (
     SmeScanResponse,
 )
 from app.services.domain_proof import normalize_public_domain, verify_domain_txt_proof
+from app.services.proof_of_impact import build_institution_proof_of_impact
 from app.services.sme_scanner import run_sme_security_scan
 from app.services.trends_correlation import (
     build_synthetic_incident_timeline,
@@ -124,6 +125,16 @@ def public_sender_lookup(
         else "No verified institution sender matched that query. Treat unexpected requests cautiously."
     )
     return SenderLookupResponse(query=q.strip(), verified=verified, matches=matches, message=msg)
+
+
+@router.get("/verified", response_model=list[InstitutionOut])
+def list_verified_institutions(
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_INSTITUTION))],
+    db: DbSession,
+) -> list[InstitutionOut]:
+    """List institutions visible to authorized institution/system operators for security scans."""
+    stmt = select(Institution).order_by(Institution.created_at.desc()).limit(100)
+    return [_to_institution_out(i) for i in db.scalars(stmt).all()]
 
 
 @router.get("/admin/queue", response_model=list[InstitutionOut])
@@ -339,6 +350,14 @@ def scan_verified_institution_domain(
             detail="Security scans are strictly restricted to domain-verified, approved institutions.",
         )
     res = run_sme_security_scan(inst.domain)
+    proof = build_institution_proof_of_impact(
+        db,
+        inst,
+        res,
+        root_txt_records=list(res.root_txt_records),
+        dmarc_txt_records=list(res.dmarc_txt_records),
+        http_headers=res.captured_headers,
+    )
     return SmeScanResponse(
         institution_id=str(inst.id),
         domain=res.domain,
@@ -354,6 +373,7 @@ def scan_verified_institution_domain(
             )
             for c in res.checks
         ],
+        proof_of_impact=proof,
     )
 
 

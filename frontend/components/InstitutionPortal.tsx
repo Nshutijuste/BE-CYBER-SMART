@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import InstitutionProofPanel from "@/components/InstitutionProofPanel";
 
 type SenderMatch = {
   id: string;
@@ -195,6 +196,9 @@ export default function InstitutionPortal() {
           </div>
         )}
       </div>
+
+      {/* Consent-Gated Verified Institution Security Scan & Proof of Impact */}
+      <InstitutionProofPanel />
     </div>
   );
 }

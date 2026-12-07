@@ -26,6 +26,9 @@ class SmeScanResult:
     score: int
     grade: str
     checks: tuple[SecurityCheckItem, ...]
+    root_txt_records: tuple[str, ...] = ()
+    dmarc_txt_records: tuple[str, ...] = ()
+    captured_headers: dict[str, str] | None = None
 
 
 def _default_https_headers(domain: str) -> dict[str, str]:
@@ -54,7 +57,8 @@ def run_sme_security_scan(
     checks: list[SecurityCheckItem] = []
 
     # 1. SPF check
-    root_txt = " ".join(txt(domain)).lower()
+    root_txt_list = list(txt(domain))
+    root_txt = " ".join(root_txt_list).lower()
     has_spf = "v=spf1" in root_txt
     checks.append(
         SecurityCheckItem(
@@ -67,7 +71,8 @@ def run_sme_security_scan(
     )
 
     # 2. DMARC check
-    dmarc_txt = " ".join(txt(f"_dmarc.{domain}")).lower()
+    dmarc_txt_list = list(txt(f"_dmarc.{domain}"))
+    dmarc_txt = " ".join(dmarc_txt_list).lower()
     has_dmarc = "v=dmarc1" in dmarc_txt
     checks.append(
         SecurityCheckItem(
@@ -114,4 +119,12 @@ def run_sme_security_scan(
     passed_count = sum(1 for c in checks if c.passed)
     score = int((passed_count / len(checks)) * 100)
     grade = "A" if score >= 90 else "B" if score >= 75 else "C" if score >= 50 else "D"
-    return SmeScanResult(domain=domain, score=score, grade=grade, checks=tuple(checks))
+    return SmeScanResult(
+        domain=domain,
+        score=score,
+        grade=grade,
+        checks=tuple(checks),
+        root_txt_records=tuple(root_txt_list),
+        dmarc_txt_records=tuple(dmarc_txt_list),
+        captured_headers=dict(headers),
+    )
