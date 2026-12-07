@@ -86,25 +86,25 @@ export default function InstitutionPortal() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Public Sender Lookup */}
-      <div className="lg:col-span-6 rounded-[8px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+      <div className="lg:col-span-6 rounded-[8px] border border-slate-300/90 bg-white p-6 sm:p-7 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.22),0_4px_12px_-4px_rgba(15,23,42,0.12)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)] space-y-4">
+        <p className="text-[14px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
           Public Official Sender Lookup
         </p>
-        <p className="text-xs text-slate-600 dark:text-slate-300">
+        <p className="text-[14.5px] leading-relaxed text-slate-600 dark:text-slate-300">
           Check if an SMS sender ID, domain, phone number, or USSD code belongs to a verified, approved institution.
         </p>
-        <form onSubmit={handleLookup} className="flex gap-2">
+        <form onSubmit={handleLookup} className="flex flex-wrap sm:flex-nowrap gap-2.5">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="e.g. MTN MoMo, bk.rw, *182#"
-            className="flex-1 rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+            className="flex-1 min-w-[200px] rounded-[8px] border border-slate-300 bg-slate-50 px-4 py-3 text-[15px] text-slate-900 focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/15 dark:bg-[#001433] dark:text-white dark:focus:border-brand-lime dark:focus:ring-brand-lime"
           />
           <button
             type="submit"
             disabled={lookupLoading || query.trim().length < 2}
-            className="rounded-[8px] bg-[#004197] px-4 py-2 text-xs font-semibold text-white hover:bg-[#003175] disabled:opacity-50"
+            className="bcs-btn-primary bcs-sheen cursor-pointer px-5 py-3 text-[14.5px] font-bold disabled:opacity-50"
           >
             {lookupLoading ? "Checking..." : "Lookup"}
           </button>
@@ -112,7 +112,7 @@ export default function InstitutionPortal() {
 
         {lookupResult && (
           <div
-            className={`rounded-[8px] border p-3.5 text-xs space-y-2 ${
+            className={`rounded-[8px] border p-4 text-[14px] space-y-2 ${
               lookupResult.verified
                 ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
                 : "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
@@ -120,7 +120,7 @@ export default function InstitutionPortal() {
           >
             <p className="font-bold">{lookupResult.message}</p>
             {lookupResult.matches.map((m) => (
-              <div key={m.id} className="rounded-[8px] bg-white/80 p-2 dark:bg-[#051a3f]">
+              <div key={m.id} className="rounded-[8px] bg-white/80 p-2.5 dark:bg-[#051a3f]">
                 <strong>{m.institution_name}</strong> · {m.kind} · <span className="font-mono">{m.value}</span>
                 {m.label ? ` (${m.label})` : ""}
               </div>
@@ -128,25 +128,25 @@ export default function InstitutionPortal() {
           </div>
         )}
 
-        <div className="pt-2 border-t border-slate-200 dark:border-slate-800 text-xs font-semibold">
-          <Link href="/learn/guides" className="text-[#004197] hover:underline dark:text-[#7fb8ff]">
+        <div className="pt-3 border-t border-slate-200 dark:border-sky-400/15 text-[14px] font-bold">
+          <Link href="/learn/guides" className="text-[#004197] hover:underline dark:text-sky-300">
             View institution incident plan templates →
           </Link>
         </div>
       </div>
 
       {/* Institution Signup + Domain Proof */}
-      <div className="lg:col-span-6 rounded-[8px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+      <div className="lg:col-span-6 rounded-[8px] border border-slate-300/90 bg-white p-6 sm:p-7 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.22),0_4px_12px_-4px_rgba(15,23,42,0.12)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)] space-y-4">
+        <p className="text-[14px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
           Institution Sign-up &amp; Domain Proof
         </p>
-        <form onSubmit={handleSignup} className="space-y-3">
+        <form onSubmit={handleSignup} className="space-y-3.5">
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Institution name (e.g. Bank of Kigali)"
-            className="w-full rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+            className="w-full rounded-[8px] border border-slate-300 bg-slate-50 px-4 py-3 text-[15px] text-slate-900 focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/15 dark:bg-[#001433] dark:text-white dark:focus:border-brand-lime dark:focus:ring-brand-lime"
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
@@ -154,21 +154,21 @@ export default function InstitutionPortal() {
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
               placeholder="Official domain (e.g. bk.rw)"
-              className="rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+              className="rounded-[8px] border border-slate-300 bg-slate-50 px-4 py-3 text-[15px] text-slate-900 focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/15 dark:bg-[#001433] dark:text-white dark:focus:border-brand-lime dark:focus:ring-brand-lime"
             />
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="security@institution.rw"
-              className="rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-[#08224e] dark:text-white"
+              className="rounded-[8px] border border-slate-300 bg-slate-50 px-4 py-3 text-[15px] text-slate-900 focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/15 dark:bg-[#001433] dark:text-white dark:focus:border-brand-lime dark:focus:ring-brand-lime"
             />
           </div>
-          {signupError && <p className="text-xs font-semibold text-rose-600">{signupError}</p>}
+          {signupError && <p className="text-[14px] font-semibold text-rose-600 dark:text-rose-300">{signupError}</p>}
           <button
             type="submit"
             disabled={name.trim().length < 2 || domain.trim().length < 3 || email.trim().length < 5}
-            className="bcs-btn-primary bcs-sheen cursor-pointer px-5 py-2.5 text-[14px] font-bold disabled:opacity-50"
+            className="bcs-btn-primary bcs-sheen cursor-pointer px-5 py-3 text-[14.5px] font-bold disabled:opacity-50"
           >
             Register institution
           </button>

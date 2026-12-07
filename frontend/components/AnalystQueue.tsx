@@ -18,6 +18,32 @@ type AnalystCase = {
 
 const STATUSES = ["all", "submitted", "triaged", "investigating", "resolved", "closed"] as const;
 
+const STATUS_BADGE_STYLE: Record<string, string> = {
+  submitted: "border-sky-400/50 bg-sky-500/15 text-sky-800 dark:text-sky-200",
+  triaged: "border-amber-400/60 bg-amber-500/15 text-amber-900 dark:text-amber-200",
+  investigating: "border-violet-400/60 bg-violet-500/15 text-violet-900 dark:text-violet-200",
+  resolved: "border-emerald-400/60 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200",
+  closed: "border-slate-400/50 bg-slate-500/15 text-slate-800 dark:text-slate-300",
+};
+
+const STATUS_BUTTON_ACTIVE: Record<string, string> = {
+  triaged: "border-amber-500 bg-amber-500 text-slate-950 shadow-[0_6px_16px_-4px_rgba(245,158,11,0.55)]",
+  investigating: "border-violet-500 bg-violet-600 text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.55)]",
+  resolved: "border-emerald-500 bg-emerald-600 text-white shadow-[0_6px_16px_-4px_rgba(16,185,129,0.55)]",
+  closed: "border-slate-500 bg-slate-600 text-white shadow-[0_6px_16px_-4px_rgba(100,116,139,0.5)]",
+};
+
+const STATUS_BUTTON_IDLE: Record<string, string> = {
+  triaged:
+    "border-amber-400/45 bg-amber-50/70 text-amber-900 hover:bg-amber-100 dark:border-amber-400/40 dark:bg-amber-500/12 dark:text-amber-200 dark:hover:bg-amber-500/25",
+  investigating:
+    "border-violet-400/45 bg-violet-50/70 text-violet-900 hover:bg-violet-100 dark:border-violet-400/40 dark:bg-violet-500/12 dark:text-violet-200 dark:hover:bg-violet-500/25",
+  resolved:
+    "border-emerald-400/45 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-400/40 dark:bg-emerald-500/12 dark:text-emerald-200 dark:hover:bg-emerald-500/25",
+  closed:
+    "border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-500/45 dark:bg-slate-500/12 dark:text-slate-200 dark:hover:bg-slate-500/25",
+};
+
 async function requestQueue(statusFilter: (typeof STATUSES)[number]): Promise<{
   cases: AnalystCase[];
   error: string | null;
@@ -130,14 +156,23 @@ export default function AnalystQueue() {
           {cases.map((c) => (
             <div
               key={c.reference_code}
-              className="rounded-[8px] border border-slate-300/90 bg-white p-6 shadow-sm dark:border-sky-400/20 dark:bg-[#051a3f] space-y-4"
+              className="rounded-[8px] border border-slate-300/90 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.22),0_4px_12px_-4px_rgba(15,23,42,0.12)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)] space-y-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="font-mono text-[14px] font-bold text-[#004197] dark:text-sky-300">
-                    {c.reference_code} · {c.status.toUpperCase()}
-                  </p>
-                  <p className="text-[13.5px] text-slate-600 dark:text-slate-300">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="font-mono text-[15px] font-extrabold text-[#004197] dark:text-sky-300">
+                      {c.reference_code}
+                    </span>
+                    <span
+                      className={`rounded-[6px] border px-2.5 py-0.5 text-[12px] font-extrabold uppercase tracking-wider ${
+                        STATUS_BADGE_STYLE[c.status] ?? STATUS_BADGE_STYLE.submitted
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                  </div>
+                  <p className="text-[14px] text-slate-600 dark:text-slate-300">
                     {c.category.replace(/_/g, " ")} ({c.channel}) ·{" "}
                     {c.is_anonymous ? "Anonymous" : "Named"} ·{" "}
                     {new Date(c.created_at).toLocaleString()}
@@ -145,7 +180,7 @@ export default function AnalystQueue() {
                 </div>
                 <a
                   href={c.pdf_url}
-                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-slate-300 bg-slate-50 px-4 py-2 text-[13.5px] font-bold text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-slate-300 bg-slate-50 px-4 py-2 text-[13.5px] font-bold text-slate-800 shadow-sm hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
                 >
                   Evidence PDF
                 </a>
@@ -167,17 +202,24 @@ export default function AnalystQueue() {
               </div>
 
               <div className="flex flex-wrap gap-2.5 pt-3 border-t border-slate-200 dark:border-sky-400/15">
-                {(["triaged", "investigating", "resolved", "closed"] as const).map((next) => (
-                  <button
-                    key={next}
-                    type="button"
-                    disabled={updatingRef === c.reference_code || c.status === next}
-                    onClick={() => transitionStatus(c.reference_code, next)}
-                    className="cursor-pointer rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-[13.5px] font-bold capitalize text-slate-800 shadow-xs hover:border-[#0066ff]/50 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:border-sky-300/60 dark:hover:bg-[#113d82] transition-colors"
-                  >
-                    Mark {next}
-                  </button>
-                ))}
+                {(["triaged", "investigating", "resolved", "closed"] as const).map((next) => {
+                  const isCurrent = c.status === next;
+                  return (
+                    <button
+                      key={next}
+                      type="button"
+                      disabled={updatingRef === c.reference_code || isCurrent}
+                      onClick={() => transitionStatus(c.reference_code, next)}
+                      className={`rounded-[8px] border px-4 py-2 text-[13.5px] font-bold capitalize transition-all ${
+                        isCurrent
+                          ? `${STATUS_BUTTON_ACTIVE[next]} cursor-default`
+                          : `${STATUS_BUTTON_IDLE[next]} cursor-pointer shadow-xs disabled:opacity-50`
+                      }`}
+                    >
+                      {isCurrent ? `✓ ${next}` : `Mark ${next}`}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ))}

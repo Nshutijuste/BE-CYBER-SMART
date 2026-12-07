@@ -130,7 +130,7 @@ export default function SubscriberDashboard() {
   return (
     <div className="space-y-6">
       {/* Account Summary */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border border-slate-300/90 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.22),0_4px_12px_-4px_rgba(15,23,42,0.12)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)]">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Signed in as {roleLabel(user.role, user.role)} {user.mfa_verified ? "· 2FA active" : ""}
@@ -212,75 +212,84 @@ export default function SubscriberDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-[8px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="rounded-[8px] border border-slate-300/90 bg-white p-5 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.2),0_4px_12px_-4px_rgba(15,23,42,0.1)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)]">
+          <p className="text-[13px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
             Total reports
           </p>
-          <p className="mt-1 text-2xl font-extrabold">{cases.length}</p>
+          <p className="mt-1.5 text-3xl font-extrabold">{cases.length}</p>
         </div>
-        <div className="rounded-[8px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="rounded-[8px] border border-slate-300/90 bg-white p-5 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.2),0_4px_12px_-4px_rgba(15,23,42,0.1)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)]">
+          <p className="text-[13px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
             In review
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#004197] dark:text-[#7fb8ff]">{openCount}</p>
+          <p className="mt-1.5 text-3xl font-extrabold text-[#004197] dark:text-sky-300">{openCount}</p>
         </div>
-        <div className="rounded-[8px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="rounded-[8px] border border-slate-300/90 bg-white p-5 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.2),0_4px_12px_-4px_rgba(15,23,42,0.1)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)]">
+          <p className="text-[13px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
             Resolved / Closed
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+          <p className="mt-1.5 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {resolvedCount}
           </p>
         </div>
       </div>
 
       {/* Learning Progress & Badges */}
-      <div className="rounded-[8px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] space-y-4">
+      <div className="rounded-[8px] border border-slate-300/90 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.2),0_4px_12px_-4px_rgba(15,23,42,0.1)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+          <h2 className="text-[14.5px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
             Learning Progress &amp; Badges ({completedCount} lessons completed)
           </h2>
-          <div className="flex gap-3 text-xs font-semibold">
-            <Link href="/learn" className="text-[#004197] hover:underline dark:text-[#7fb8ff]">
+          <div className="flex flex-wrap gap-2.5 text-[13.5px] font-bold">
+            <Link
+              href="/learn"
+              className="rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-[#004197] hover:bg-slate-100 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-sky-200 dark:hover:bg-[#113d82] dark:hover:text-white transition-colors"
+            >
               Browse lessons →
             </Link>
-            <Link href="/drills" className="text-slate-600 hover:underline dark:text-slate-300">
+            <Link
+              href="/drills"
+              className="rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-slate-800 hover:bg-slate-100 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
+            >
               Practice drills →
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {badges.map((b) => (
             <div
               key={b.id}
-              className={`rounded-[8px] border p-3 ${
+              className={`rounded-[8px] border p-4 shadow-xs ${
                 b.earned
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-                  : "border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-400"
+                  ? "border-emerald-400/60 bg-emerald-50 text-emerald-950 dark:border-emerald-500/45 dark:bg-emerald-950/50 dark:text-emerald-200"
+                  : "border-slate-200 bg-slate-50 text-slate-700 dark:border-sky-400/18 dark:bg-[#08224e] dark:text-slate-300"
               }`}
             >
-              <p className="text-xs font-bold">
-                {b.name} · {b.earned ? "Earned" : "Locked"}
+              <p className="text-[14px] font-bold text-slate-900 dark:text-white">
+                {b.name} · <span className={b.earned ? "text-emerald-600 dark:text-emerald-300" : "text-slate-500 dark:text-slate-400"}>{b.earned ? "Earned" : "Locked"}</span>
               </p>
-              <p className="mt-1 text-[11px]">{b.description}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed">{b.description}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* Submitted Cases */}
-      <div className="rounded-[8px] border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+      <div className="rounded-[8px] border border-slate-300/90 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.2),0_4px_12px_-4px_rgba(15,23,42,0.1)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 className="text-[14.5px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
             My submitted cases
           </h2>
-          <Link href="/track" className="text-xs font-semibold text-[#004197] hover:underline dark:text-[#7fb8ff]">
+          <Link
+            href="/track"
+            className="rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-[13.5px] font-bold text-[#004197] hover:bg-slate-100 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-sky-200 dark:hover:bg-[#113d82] dark:hover:text-white transition-colors"
+          >
             Look up any reference code →
           </Link>
         </div>
 
         {cases.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-[14px] text-slate-600 dark:text-slate-300">
             No reports linked to your account yet. Reports submitted while signed in appear here automatically.
           </p>
         ) : (
