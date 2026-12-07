@@ -20,6 +20,7 @@ from app.services.asset_inventory import (
     sync_asset_inventory,
     update_asset_classification,
 )
+from app.services.asset_scoring import summarize_posture
 
 router = APIRouter(prefix="/assets", tags=["assets"])
 
@@ -28,6 +29,7 @@ CategoryLiteral = Literal[
 ]
 ClassificationLiteral = Literal["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"]
 TierLiteral = Literal["tier_0", "tier_1", "tier_2"]
+GradeLiteral = Literal["A", "B", "C", "D", "F"]
 
 
 class RegisterAssetRequest(BaseModel):
@@ -48,6 +50,19 @@ class UpdateAssetRequest(BaseModel):
     metadata: dict[str, Any] | None = None
 
 
+@router.get("/posture")
+def get_posture(
+    request: Request,
+    db: DbSession,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> dict[str, Any]:
+    """Return Tier-weighted executive protection posture, grade breakdown & top Tier-0 gaps."""
+    all_assets = list(db.execute(select(SecurityAsset)).scalars().all())
+    if not all_assets:
+        all_assets = sync_asset_inventory(db, app=request.app)
+    return summarize_posture(all_assets)
+
+
 @router.get("")
 def list_assets(
     request: Request,
@@ -56,9 +71,10 @@ def list_assets(
     category: CategoryLiteral | None = None,
     classification: ClassificationLiteral | None = None,
     tier: TierLiteral | None = None,
+    grade: GradeLiteral | None = None,
     q: str | None = Query(default=None, max_length=100),
 ) -> dict[str, Any]:
-    """Return live asset inventory (auto-discovers on first access if empty)."""
+    """Return live asset inventory with per-asset Protection Scores (auto-discovers if empty)."""
     all_assets = list(
         db.execute(
             select(SecurityAsset).order_by(
@@ -90,10 +106,15 @@ def list_assets(
             or needle in a.owner.lower()
         ]
 
+    serialized = [serialize_asset(a) for a in filtered]
+    if grade:
+        serialized = [s for s in serialized if s["protection"]["grade"] == grade]
+
     return {
         "summary": summarize_inventory(all_assets),
-        "count": len(filtered),
-        "items": [serialize_asset(a) for a in filtered],
+        "posture": summarize_posture(all_assets),
+        "count": len(serialized),
+        "items": serialized,
     }
 
 

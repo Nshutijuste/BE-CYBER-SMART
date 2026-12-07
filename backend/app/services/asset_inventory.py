@@ -30,6 +30,7 @@ from app.db.models.asset import SecurityAsset
 from app.db.models.mfa_credential import MfaCredential
 from app.db.models.refresh_token import RefreshToken
 from app.db.models.user import Role, User
+from app.services.asset_scoring import evaluate_asset_protection
 
 VALID_CATEGORIES = frozenset(
     {"database", "users", "role", "crypto_key", "api", "backup", "endpoint"}
@@ -502,6 +503,7 @@ def serialize_asset(asset: SecurityAsset) -> dict[str, Any]:
         "owner": asset.owner,
         "source": asset.source,
         "metadata": metadata,
+        "protection": evaluate_asset_protection(asset),
         "last_seen_at": asset.last_seen_at.isoformat() if asset.last_seen_at else None,
     }
 
