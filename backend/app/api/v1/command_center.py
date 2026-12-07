@@ -37,6 +37,7 @@ from app.services.sbom_correlator import (
     correlate_sbom_vulnerabilities,
     extract_project_sbom,
 )
+from app.services.threat_learner import build_custom_advisory, run_threat_learner
 
 router = APIRouter(prefix="/command-center", tags=["command-center"])
 
@@ -76,6 +77,17 @@ class SbomPackageInput(BaseModel):
 class CustomSbomScanRequest(BaseModel):
     packages: list[SbomPackageInput] = Field(min_length=1, max_length=250)
     offline: bool = False
+
+
+class IngestThreatRequest(BaseModel):
+    title: str = Field(min_length=4, max_length=180)
+    family: str = Field(default="Emerging Threat", min_length=2, max_length=80)
+    severity: Literal["CRITICAL", "HIGH", "MEDIUM"] = "HIGH"
+    vector: str = Field(min_length=4, max_length=240)
+    target_categories: list[CategoryLiteral] = Field(min_length=1, max_length=7)
+    summary: str = Field(min_length=6, max_length=500)
+    cves: list[str] = Field(default_factory=list, max_length=20)
+    strengthening_plan: list[str] = Field(default_factory=list, max_length=10)
 
 
 @router.get("/overview")
@@ -194,6 +206,44 @@ def command_center_loopholes(
 ) -> dict[str, Any]:
     """Run Security-Paradox Loophole Detector across live config, middleware, and codebase."""
     return run_loophole_scan(app=request.app)
+
+
+@router.get("/threat-learner")
+def command_center_threat_learner(
+    request: Request,
+    db: DbSession,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+    include_live_kev: bool = False,
+) -> dict[str, Any]:
+    """Correlate global outside threats & CVEs directly against live internal assets & DBs."""
+    all_assets = list(db.execute(select(SecurityAsset)).scalars().all())
+    if not all_assets:
+        all_assets = sync_asset_inventory(db, app=request.app)
+    return run_threat_learner(all_assets, include_live_kev=include_live_kev)
+
+
+@router.post("/threat-learner/ingest")
+def command_center_ingest_threat(
+    body: IngestThreatRequest,
+    request: Request,
+    db: DbSession,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ASSETS))],
+) -> dict[str, Any]:
+    """Ingest a new breaking external attack/CVE and immediately correlate to internal assets."""
+    all_assets = list(db.execute(select(SecurityAsset)).scalars().all())
+    if not all_assets:
+        all_assets = sync_asset_inventory(db, app=request.app)
+    custom = build_custom_advisory(
+        title=body.title,
+        family=body.family,
+        severity=body.severity,
+        vector=body.vector,
+        target_categories=list(body.target_categories),
+        summary=body.summary,
+        cves=body.cves,
+        strengthening_plan=body.strengthening_plan,
+    )
+    return run_threat_learner(all_assets, extra_advisories=[custom], include_live_kev=False)
 
 
 @router.post("/actions/rescan")
