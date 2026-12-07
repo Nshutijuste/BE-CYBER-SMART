@@ -6,6 +6,7 @@ from app.api.v1 import (
     alerts,
     assets,
     auth,
+    command_center,
     detect,
     health,
     institutions,
@@ -48,4 +49,5 @@ app.include_router(reports.router, prefix="/api/v1")
 app.include_router(detect.router, prefix="/api/v1")
 app.include_router(alerts.router, prefix="/api/v1")
 app.include_router(assets.router, prefix="/api/v1")
+app.include_router(command_center.router, prefix="/api/v1")
 app.include_router(institutions.router, prefix="/api/v1")

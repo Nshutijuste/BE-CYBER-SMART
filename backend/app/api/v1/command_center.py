@@ -1,0 +1,187 @@
+"""Unified Admin Security Command Center API (Wave 4 · w12-3).
+
+Single API-first contract powering full admin feature parity across:
+  - Web Console (/command-center)
+  - Cross-OS Desktop Guard (Linux / Windows / macOS)
+  - Subscriber & Admin Mobile App (Android / iOS)
+
+Enforces RBAC (READ_ASSETS / MANAGE_ASSETS) plus mandatory step-up MFA
+(mfa_verified=True) for all mutating or containment actions.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+
+from app.api.auth_deps import CurrentUser, require_permission
+from app.api.deps import DbSession
+from app.core.permissions import Permission
+from app.db.models.asset import SecurityAsset
+from app.services.asset_inventory import (
+    serialize_asset,
+    summarize_inventory,
+    sync_asset_inventory,
+    update_asset_classification,
+)
+from app.services.asset_scoring import summarize_posture
+
+router = APIRouter(prefix="/command-center", tags=["command-center"])
+
+CategoryLiteral = Literal[
+    "database", "users", "role", "crypto_key", "api", "backup", "endpoint"
+]
+TierLiteral = Literal["tier_0", "tier_1", "tier_2"]
+GradeLiteral = Literal["A", "B", "C", "D", "F"]
+LockdownActionLiteral = Literal["isolate_network", "lock_sensors", "revoke_sessions", "release_lockdown"]
+
+
+def require_step_up_mfa(
+    user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_ASSETS))],
+) -> CurrentUser:
+    """Enforce verified MFA step-up before sensitive Command Center actions."""
+    if not user.mfa_verified:
+        raise HTTPException(
+            status_code=403,
+            detail="Step-up MFA verification is required for this Command Center action.",
+        )
+    return user
+
+
+class LockdownRequest(BaseModel):
+    asset_id: uuid.UUID
+    action: LockdownActionLiteral
+    reason: str = Field(min_length=4, max_length=240)
+    client_platform: Literal["web", "desktop", "mobile"] = "web"
+
+
+@router.get("/overview")
+def command_center_overview(
+    request: Request,
+    db: DbSession,
+    user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+    category: CategoryLiteral | None = None,
+    tier: TierLiteral | None = None,
+    grade: GradeLiteral | None = None,
+    q: str | None = Query(default=None, max_length=100),
+) -> dict[str, Any]:
+    """Unified Command Center payload shared by Web, Desktop Guard, and Mobile App."""
+    all_assets = list(
+        db.execute(
+            select(SecurityAsset).order_by(
+                SecurityAsset.criticality_tier.asc(),
+                SecurityAsset.category.asc(),
+                SecurityAsset.asset_key.asc(),
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not all_assets:
+        all_assets = sync_asset_inventory(db, app=request.app)
+
+    filtered = all_assets
+    if category:
+        filtered = [a for a in filtered if a.category == category]
+    if tier:
+        filtered = [a for a in filtered if a.criticality_tier == tier]
+    if q:
+        needle = q.strip().lower()
+        filtered = [
+            a
+            for a in filtered
+            if needle in a.name.lower()
+            or needle in a.asset_key.lower()
+            or needle in a.owner.lower()
+        ]
+
+    serialized = [serialize_asset(a) for a in filtered]
+    if grade:
+        serialized = [s for s in serialized if s["protection"]["grade"] == grade]
+
+    can_manage = Permission.MANAGE_ASSETS in user.permissions
+    return {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "operator": {
+            "id": str(user.id),
+            "role": user.role,
+            "mfa_verified": user.mfa_verified,
+            "can_manage": can_manage,
+            "step_up_ready": can_manage and user.mfa_verified,
+        },
+        "client_parity": {
+            "platforms": ["web", "desktop_guard", "mobile_app"],
+            "api_version": "v1",
+            "features": [
+                "asset_inventory",
+                "protection_scoring",
+                "live_discovery",
+                "emergency_lockdown",
+            ],
+        },
+        "summary": summarize_inventory(all_assets),
+        "posture": summarize_posture(all_assets),
+        "count": len(serialized),
+        "assets": serialized,
+    }
+
+
+@router.post("/actions/rescan")
+def command_center_rescan(
+    request: Request,
+    db: DbSession,
+    user: Annotated[CurrentUser, Depends(require_step_up_mfa)],
+) -> dict[str, Any]:
+    """Trigger a fresh MFA-verified live discovery & posture rescan."""
+    assets = sync_asset_inventory(db, app=request.app)
+    return {
+        "status": "rescanned",
+        "executed_by": str(user.id),
+        "executed_at": datetime.now(UTC).isoformat(),
+        "summary": summarize_inventory(assets),
+        "posture": summarize_posture(assets),
+    }
+
+
+@router.post("/actions/lockdown")
+def command_center_lockdown(
+    body: LockdownRequest,
+    db: DbSession,
+    user: Annotated[CurrentUser, Depends(require_step_up_mfa)],
+) -> dict[str, Any]:
+    """Execute MFA-verified emergency privacy/network containment on a target asset."""
+    target = db.get(SecurityAsset, body.asset_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Target asset not found")
+
+    now_iso = datetime.now(UTC).isoformat()
+    meta_patch: dict[str, Any] = {
+        "last_containment_action": body.action,
+        "last_containment_reason": body.reason.strip(),
+        "last_containment_by": str(user.id),
+        "last_containment_platform": body.client_platform,
+        "last_containment_at": now_iso,
+    }
+    if body.action == "isolate_network":
+        meta_patch["network_isolated"] = True
+        meta_patch["firewall_active"] = True
+    elif body.action == "lock_sensors":
+        meta_patch["sensors_locked"] = True
+    elif body.action == "release_lockdown":
+        meta_patch["network_isolated"] = False
+        meta_patch["sensors_locked"] = False
+
+    updated = update_asset_classification(db, target.id, metadata=meta_patch)
+    assert updated is not None
+    return {
+        "status": "applied",
+        "action": body.action,
+        "platform": body.client_platform,
+        "executed_at": now_iso,
+        "asset": serialize_asset(updated),
+    }
