@@ -116,12 +116,19 @@ const CATEGORIES = [
 ];
 
 const GRADE_STYLE: Record<string, string> = {
-  A: "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  B: "border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  C: "border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300",
-  D: "border-orange-500/40 bg-orange-500/15 text-orange-800 dark:text-orange-300",
-  F: "border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  A: "border-[#16A34A]/50 bg-[#16A34A]/15 text-[#15803d] dark:text-[#4ade80]",
+  B: "border-[#1D64EC]/50 bg-[#1D64EC]/15 text-[#1D64EC] dark:text-[#60a5fa]",
+  C: "border-[#F5820D]/55 bg-[#F5820D]/15 text-[#c26105] dark:text-[#ffb454]",
+  D: "border-[#E53935]/55 bg-[#E53935]/15 text-[#c62828] dark:text-[#f87171]",
+  F: "border-[#E53935]/65 bg-[#E53935]/20 text-[#b91c1c] dark:text-[#fca5a5]",
 };
+
+function scoreBarTone(score: number): string {
+  if (score >= 90) return "bg-gradient-to-r from-[#15803d] via-[#16A34A] to-[#4ade80]";
+  if (score >= 80) return "bg-gradient-to-r from-[#1D64EC] via-[#2563EB] to-[#60a5fa]";
+  if (score >= 65) return "bg-gradient-to-r from-[#c26105] via-[#F5820D] to-[#ffb454]";
+  return "bg-gradient-to-r from-[#b91c1c] via-[#E53935] to-[#f87171]";
+}
 
 const CLASS_STYLE: Record<string, string> = {
   RESTRICTED: "border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300",
@@ -467,10 +474,10 @@ export default function CommandCenterWorkspace() {
                   </div>
 
                   {/* Progress bar */}
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                     <div
                       style={{ width: `${asset.protection.score}%` }}
-                      className="h-full rounded-full bg-gradient-to-r from-[#00357a] via-[#0066ff] to-sky-400 transition-all duration-500"
+                      className={`h-full rounded-full transition-all duration-500 ${scoreBarTone(asset.protection.score)}`}
                     />
                   </div>
 
@@ -633,10 +640,10 @@ export default function CommandCenterWorkspace() {
                       {stage.subtitle}
                     </p>
 
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                       <div
                         style={{ width: `${stage.readiness_percent}%` }}
-                        className="h-full rounded-full bg-gradient-to-r from-[#00357a] via-[#0066ff] to-sky-400"
+                        className={`h-full rounded-full transition-all duration-500 ${scoreBarTone(stage.readiness_percent)}`}
                       />
                     </div>
 
