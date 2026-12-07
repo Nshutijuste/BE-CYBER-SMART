@@ -200,7 +200,7 @@ export default function AccountPanel({ text }: { text: AccountText }) {
                   <button
                     type="button"
                     onClick={() => void copySecret()}
-                    className="rounded-[8px] border border-slate-300 bg-white px-3 py-2 text-[12.5px] font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white"
+                    className="rounded-[8px] border border-slate-300 bg-white px-3 py-2 text-[12.5px] font-bold text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 transition-colors"
                   >
                     {copiedSecret ? "Copied!" : "Copy Key"}
                   </button>

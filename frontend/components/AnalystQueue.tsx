@@ -145,7 +145,7 @@ export default function AnalystQueue() {
                 </div>
                 <a
                   href={c.pdf_url}
-                  className="rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+                  className="rounded-[8px] border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0f3470] dark:hover:text-white transition-colors"
                 >
                   Evidence PDF
                 </a>
@@ -173,7 +173,7 @@ export default function AnalystQueue() {
                     type="button"
                     disabled={updatingRef === c.reference_code || c.status === next}
                     onClick={() => transitionStatus(c.reference_code, next)}
-                    className="rounded-[8px] border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold capitalize text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+                    className="rounded-[8px] border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold capitalize text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0f3470] dark:hover:text-white transition-colors"
                   >
                     Mark {next}
                   </button>

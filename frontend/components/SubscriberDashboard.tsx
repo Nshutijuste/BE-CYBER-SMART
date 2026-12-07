@@ -115,7 +115,7 @@ export default function SubscriberDashboard() {
           </Link>
           <Link
             href="/track"
-            className="rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+            className="rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0f3470] dark:hover:text-white transition-colors"
           >
             Track anonymous report by code
           </Link>
@@ -303,7 +303,7 @@ export default function SubscriberDashboard() {
                 </div>
                 <a
                   href={c.pdf_url}
-                  className="rounded-[8px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#051a3f] dark:text-slate-200"
+                  className="rounded-[8px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#051a3f] dark:text-slate-200 dark:hover:bg-[#0c2d64] dark:hover:text-white transition-colors"
                 >
                   Download PDF
                 </a>

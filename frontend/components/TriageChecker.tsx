@@ -390,7 +390,7 @@ export default function TriageChecker() {
                   <Link
                     key={`${match.source_kind}-${match.source_slug}`}
                     href={match.href}
-                    className="group rounded-[8px] border border-slate-200 bg-slate-50/80 p-3.5 hover:border-[#004181]/50 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-[#b2cde3]/40 transition-colors space-y-1.5"
+                    className="group rounded-[8px] border border-slate-200 bg-slate-50/80 p-3.5 hover:border-[#004181]/50 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.08] dark:hover:border-[#b2cde3]/40 transition-colors space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#004181] dark:text-[#b2cde3]">

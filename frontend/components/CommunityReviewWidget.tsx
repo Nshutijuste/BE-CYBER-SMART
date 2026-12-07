@@ -113,7 +113,7 @@ export default function CommunityReviewWidget({
             className={`rounded-[8px] border px-4 py-2 text-[14px] font-semibold transition-colors ${
               helpful
                 ? "border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-200"
-                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/20 dark:bg-white/[0.04] dark:text-slate-200"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/20 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/15"
             }`}
           >
             Yes, helpful
@@ -124,7 +124,7 @@ export default function CommunityReviewWidget({
             className={`rounded-[8px] border px-4 py-2 text-[14px] font-semibold transition-colors ${
               !helpful
                 ? "border-rose-500 bg-rose-50 text-rose-800 dark:border-rose-400 dark:bg-rose-950/50 dark:text-rose-200"
-                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/20 dark:bg-white/[0.04] dark:text-slate-200"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/20 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/15"
             }`}
           >
             Needs work

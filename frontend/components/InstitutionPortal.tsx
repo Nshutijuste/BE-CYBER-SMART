@@ -187,7 +187,7 @@ export default function InstitutionPortal() {
             <button
               type="button"
               onClick={handleVerifyDomain}
-              className="rounded-[8px] border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#051a3f] dark:text-white"
+              className="rounded-[8px] border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-[#051a3f] dark:text-white dark:hover:bg-[#0c2d64] transition-colors"
             >
               Verify DNS TXT proof
             </button>
