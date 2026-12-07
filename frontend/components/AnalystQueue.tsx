@@ -33,16 +33,8 @@ const STATUS_BUTTON_ACTIVE: Record<string, string> = {
   closed: "border-[#E53935] bg-[#E53935] text-white shadow-[0_8px_18px_-4px_rgba(229,57,53,0.55)]",
 };
 
-const STATUS_BUTTON_IDLE: Record<string, string> = {
-  triaged:
-    "border-[#F5820D]/45 bg-[#F5820D]/8 text-[#c26105] hover:bg-[#F5820D]/18 dark:border-[#F5820D]/45 dark:bg-[#F5820D]/14 dark:text-[#ffb454] dark:hover:bg-[#F5820D]/28",
-  investigating:
-    "border-[#1D64EC]/45 bg-[#1D64EC]/8 text-[#1D64EC] hover:bg-[#1D64EC]/18 dark:border-[#1D64EC]/50 dark:bg-[#1D64EC]/16 dark:text-[#7db3ff] dark:hover:bg-[#1D64EC]/30",
-  resolved:
-    "border-[#16A34A]/45 bg-[#16A34A]/8 text-[#15803d] hover:bg-[#16A34A]/18 dark:border-[#16A34A]/45 dark:bg-[#16A34A]/14 dark:text-[#4ade80] dark:hover:bg-[#16A34A]/28",
-  closed:
-    "border-[#E53935]/45 bg-[#E53935]/8 text-[#c62828] hover:bg-[#E53935]/18 dark:border-[#E53935]/45 dark:bg-[#E53935]/14 dark:text-[#f87171] dark:hover:bg-[#E53935]/28",
-};
+const NEUTRAL_BUTTON_IDLE =
+  "border-slate-300 bg-white text-slate-800 shadow-[0_3px_10px_-3px_rgba(15,23,42,0.18),0_1px_2px_rgba(15,23,42,0.08)] hover:-translate-y-0.5 hover:border-slate-400 hover:bg-slate-50 hover:shadow-[0_6px_14px_-4px_rgba(15,23,42,0.22)] active:translate-y-0 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-slate-100 dark:shadow-[0_4px_12px_-3px_rgba(0,0,0,0.65)] dark:hover:border-sky-300/55 dark:hover:bg-[#113d82] dark:hover:text-white";
 
 async function requestQueue(statusFilter: (typeof STATUSES)[number]): Promise<{
   cases: AnalystCase[];
@@ -210,10 +202,10 @@ export default function AnalystQueue() {
                       type="button"
                       disabled={updatingRef === c.reference_code || isCurrent}
                       onClick={() => transitionStatus(c.reference_code, next)}
-                      className={`rounded-[8px] border px-4 py-2 text-[13.5px] font-bold capitalize transition-all ${
+                      className={`rounded-[8px] border px-4 py-2 text-[13.5px] font-bold capitalize transition-all duration-150 ${
                         isCurrent
                           ? `${STATUS_BUTTON_ACTIVE[next]} cursor-default`
-                          : `${STATUS_BUTTON_IDLE[next]} cursor-pointer shadow-xs disabled:opacity-50`
+                          : `${NEUTRAL_BUTTON_IDLE} cursor-pointer disabled:opacity-50`
                       }`}
                     >
                       {isCurrent ? `✓ ${next}` : `Mark ${next}`}
