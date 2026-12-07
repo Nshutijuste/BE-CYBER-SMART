@@ -31,6 +31,7 @@ from app.services.asset_inventory import (
 )
 from app.services.asset_scoring import summarize_posture
 from app.services.bank_maturity import evaluate_bank_maturity
+from app.services.loophole_detector import run_loophole_scan
 from app.services.sbom_correlator import (
     SbomComponent,
     correlate_sbom_vulnerabilities,
@@ -184,6 +185,15 @@ def command_center_custom_sbom_scan(
         for p in body.packages
     ]
     return correlate_sbom_vulnerabilities(components, offline=body.offline)
+
+
+@router.get("/loopholes")
+def command_center_loopholes(
+    request: Request,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> dict[str, Any]:
+    """Run Security-Paradox Loophole Detector across live config, middleware, and codebase."""
+    return run_loophole_scan(app=request.app)
 
 
 @router.post("/actions/rescan")
