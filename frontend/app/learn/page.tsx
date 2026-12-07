@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import LearnCard from "@/components/LearnCard";
 import LearnHero from "@/components/LearnHero";
 import LearnHubNav from "@/components/LearnHubNav";
+import LearnSmartSearch from "@/components/LearnSmartSearch";
 import ScrollFocusCard from "@/components/ScrollFocusCard";
 import { getDictionary } from "@/i18n/server";
 import { fetchLearnList, isAudience, LEARN_KINDS } from "@/lib/learn";
@@ -26,6 +27,16 @@ export default async function LearnHubPage({
   );
 
   const nonEmpty = results.filter((entry) => entry.data.count > 0);
+  const searchableItems = results.flatMap(({ kind, data }) =>
+    data.items.map((item) => ({
+      kind,
+      slug: item.slug,
+      topic: item.topic,
+      title: item.title,
+      summary: item.summary,
+      audiences: item.audiences,
+    })),
+  );
   const anyFallback = nonEmpty.some((entry) =>
     entry.data.items.some((item) => item.fallback),
   );
@@ -47,6 +58,8 @@ export default async function LearnHubPage({
               }}
             />
           </LearnHero>
+
+          <LearnSmartSearch items={searchableItems} kindLabels={t.learn.kinds} />
 
           {anyFallback && (
             <div className="rounded-[8px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">

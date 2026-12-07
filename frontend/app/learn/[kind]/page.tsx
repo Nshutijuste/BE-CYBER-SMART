@@ -5,9 +5,10 @@ import Header from "@/components/Header";
 import LearnCard from "@/components/LearnCard";
 import LearnHero from "@/components/LearnHero";
 import LearnHubNav from "@/components/LearnHubNav";
+import LearnSmartSearch from "@/components/LearnSmartSearch";
 import ScrollFocusCard from "@/components/ScrollFocusCard";
 import { getDictionary } from "@/i18n/server";
-import { fetchLearnList, isAudience, isLearnKind } from "@/lib/learn";
+import { fetchLearnList, isAudience, isLearnKind, LEARN_KINDS } from "@/lib/learn";
 
 export default async function LearnKindPage({
   params,
@@ -25,7 +26,25 @@ export default async function LearnKindPage({
   const { audience } = await searchParams;
   const activeAudience = audience && isAudience(audience) ? audience : null;
 
-  const data = await fetchLearnList(kind, { lang: locale, audience: activeAudience });
+  const [data, allResults] = await Promise.all([
+    fetchLearnList(kind, { lang: locale, audience: activeAudience }),
+    Promise.all(
+      LEARN_KINDS.map(async (k) => ({
+        kind: k,
+        data: await fetchLearnList(k, { lang: locale, audience: null }),
+      })),
+    ),
+  ]);
+  const searchableItems = allResults.flatMap(({ kind: k, data: d }) =>
+    d.items.map((item) => ({
+      kind: k,
+      slug: item.slug,
+      topic: item.topic,
+      title: item.title,
+      summary: item.summary,
+      audiences: item.audiences,
+    })),
+  );
   const anyFallback = data.items.some((item) => item.fallback);
 
   return (
@@ -49,6 +68,8 @@ export default async function LearnKindPage({
               }}
             />
           </LearnHero>
+
+          <LearnSmartSearch items={searchableItems} kindLabels={t.learn.kinds} />
 
           {anyFallback && (
             <div className="rounded-[8px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
