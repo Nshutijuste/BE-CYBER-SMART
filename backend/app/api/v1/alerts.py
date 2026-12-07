@@ -1,7 +1,8 @@
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -9,10 +10,27 @@ from app.api.auth_deps import CurrentUser, require_permission
 from app.api.deps import DbSession
 from app.core.permissions import Permission
 from app.db.models.alert import CommunityAlert
+from app.db.models.asset import SecurityAsset
+from app.db.models.audit_entry import AuditEntry
+from app.db.models.institution import BrandImpersonationAlert
+from app.db.models.report import ScamReport
 from app.schemas.alert import CommunityAlertOut, CreateCommunityAlertRequest
+from app.services.asset_scoring import evaluate_asset_protection
 from app.services.input_guard import sanitize_user_input
+from app.services.loophole_detector import run_loophole_scan
 
 router = APIRouter(prefix="/alerts", tags=["alerts"])
+
+
+class OperationalAlertOut(BaseModel):
+    id: str
+    source: Literal["client", "institution", "system", "security"]
+    severity: Literal["critical", "high", "medium", "low"]
+    title: str
+    summary: str
+    action_href: str
+    action_label: str
+    created_at: datetime
 
 _BASELINE_ALERTS: list[CommunityAlertOut] = [
     CommunityAlertOut(
@@ -138,3 +156,151 @@ def publish_community_alert(
         indicators=safe_indicators,
         created_at=alert.created_at,
     )
+
+
+@router.get("/operations", response_model=list[OperationalAlertOut])
+def list_operational_alerts(
+    db: DbSession,
+    _: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> list[OperationalAlertOut]:
+    """Live client, institution, and system security alerts for authorized operators."""
+    now = datetime.now(UTC)
+    items: list[OperationalAlertOut] = []
+
+    # 1. Open client scam reports waiting for triage/investigation
+    try:
+        open_reports = db.scalars(
+            select(ScamReport)
+            .where(ScamReport.status.notin_(["resolved", "closed"]))
+            .order_by(ScamReport.created_at.desc())
+            .limit(15)
+        ).all()
+        for rep in open_reports:
+            items.append(
+                OperationalAlertOut(
+                    id=f"client-report-{rep.id}",
+                    source="client",
+                    severity="high" if rep.category in {"mobile_money_scam", "account_hijack"} else "medium",
+                    title=f"Client Scam Report {rep.reference_code} ({rep.category.replace('_', ' ')})",
+                    summary=f"Submitted via {rep.channel}. Current status: {rep.status}. Needs analyst triage.",
+                    action_href="/analyst",
+                    action_label="Open Analyst Queue",
+                    created_at=rep.created_at or now,
+                )
+            )
+    except SQLAlchemyError:
+        pass
+
+    # 2. Brand impersonation alerts targeting onboarded institutions
+    try:
+        brand_alerts = db.scalars(
+            select(BrandImpersonationAlert)
+            .where(BrandImpersonationAlert.status != "resolved")
+            .order_by(BrandImpersonationAlert.created_at.desc())
+            .limit(15)
+        ).all()
+        for ba in brand_alerts:
+            items.append(
+                OperationalAlertOut(
+                    id=f"brand-alert-{ba.id}",
+                    source="institution",
+                    severity="high",
+                    title=f"Brand Impersonation Detected: {ba.suspected_indicator}",
+                    summary=(
+                        f"Channel: {ba.channel}. Status: {ba.status}. "
+                        f"{ba.notes or 'Review and issue takedown/advisory.'}"
+                    ),
+                    action_href="/institutions",
+                    action_label="Review in Institutions",
+                    created_at=ba.created_at or now,
+                )
+            )
+    except SQLAlchemyError:
+        pass
+
+    # 3. Live system security loopholes (PARADOX-01..07)
+    try:
+        report = run_loophole_scan(db)
+        for finding in report.get("findings", []):
+            if finding.get("status") != "OPEN":
+                continue
+            f_sev = str(finding.get("severity", "HIGH")).lower()
+            norm_f_sev: Literal["critical", "high", "medium", "low"] = (
+                f_sev if f_sev in {"critical", "high", "medium", "low"} else "high"  # type: ignore[assignment]
+            )
+            items.append(
+                OperationalAlertOut(
+                    id=f"system-loophole-{finding['code']}",
+                    source="system",
+                    severity=norm_f_sev,
+                    title=f"[{finding['code']}] {finding['title']}",
+                    summary=str(finding.get("evidence") or finding.get("paradox_explanation") or ""),
+                    action_href="/command-center",
+                    action_label="Inspect in Command Center",
+                    created_at=now,
+                )
+            )
+    except SQLAlchemyError:
+        pass
+
+    # 4. Degraded or low-scoring internal assets
+    try:
+        all_assets = db.scalars(select(SecurityAsset).limit(50)).all()
+        for asset in all_assets:
+            scored = evaluate_asset_protection(asset)
+            if scored["grade"] not in {"D", "F"}:
+                continue
+            items.append(
+                OperationalAlertOut(
+                    id=f"asset-grade-{asset.id}",
+                    source="system",
+                    severity="critical" if scored["grade"] == "F" else "high",
+                    title=f"Low Protection Asset: {asset.name} (Grade {scored['grade']})",
+                    summary=(
+                        f"Category: {asset.category}, Score: {scored['protection_score']}/100, "
+                        f"Tier: {asset.criticality_tier}."
+                    ),
+                    action_href="/command-center",
+                    action_label="Harden Asset",
+                    created_at=asset.updated_at or now,
+                )
+            )
+    except SQLAlchemyError:
+        pass
+
+    # 5. Recent high-signal security audit events (lockouts, token reuse, MFA failures)
+    try:
+        sec_events = db.scalars(
+            select(AuditEntry)
+            .where(
+                AuditEntry.action.in_(
+                    [
+                        "login.lockout",
+                        "token.reuse",
+                        "mfa.failed",
+                        "command_center.lockdown",
+                    ]
+                )
+            )
+            .order_by(AuditEntry.created_at.desc())
+            .limit(10)
+        ).all()
+        for ev in sec_events:
+            items.append(
+                OperationalAlertOut(
+                    id=f"audit-sec-{ev.id}",
+                    source="security",
+                    severity="critical" if ev.action in {"token.reuse", "command_center.lockdown"} else "high",
+                    title=f"Security Event: {ev.action}",
+                    summary=f"Recorded in tamper-evident audit log. Details: {ev.details or 'n/a'}",
+                    action_href="/command-center",
+                    action_label="Open Command Center",
+                    created_at=ev.created_at or now,
+                )
+            )
+    except SQLAlchemyError:
+        pass
+
+    sev_rank = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    items.sort(key=lambda a: (sev_rank[a.severity], -a.created_at.timestamp()))
+    return items

@@ -10,9 +10,9 @@ export default function AlertsPage() {
       <main className="min-h-screen bcs-page-bg text-slate-900 dark:text-white pt-24 pb-24 px-4 sm:px-8 transition-colors duration-300">
         <div className="mx-auto max-w-7xl space-y-10">
           <LearnHero
-            eyebrow="Community Alerts"
-            title="Active scam & phishing advisories"
-            subtitle="Public, non-PII warnings about trending Mobile Money lures, lookalike domains, and account hijacking tactics."
+            eyebrow="Security & Community Alerts"
+            title="Live incidents, system warnings & scam advisories"
+            subtitle="Public scam advisories for citizens, plus real-time client trouble, brand impersonation, and system security alerts for authorized operators."
           />
           <CommunityAlertsFeed />
         </div>
