@@ -31,8 +31,14 @@ const CHANNELS = [
   { value: "other", label: "Other" },
 ];
 
-export default function ReportScamForm() {
-  const [isAnonymous, setIsAnonymous] = useState(true);
+export default function ReportScamForm({
+  defaultAnonymous = true,
+  onSubmitted,
+}: {
+  defaultAnonymous?: boolean;
+  onSubmitted?: () => void;
+} = {}) {
+  const [isAnonymous, setIsAnonymous] = useState(defaultAnonymous);
   const [reporterName, setReporterName] = useState("");
   const [reporterContact, setReporterContact] = useState("");
   const [category, setCategory] = useState("mobile_money_scam");
@@ -72,6 +78,7 @@ export default function ReportScamForm() {
         throw new Error(`Could not submit report (HTTP ${res.status}).`);
       }
       setReceipt(await res.json());
+      onSubmitted?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not submit report.");
     } finally {

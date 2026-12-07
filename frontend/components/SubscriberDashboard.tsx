@@ -12,6 +12,7 @@ type DashboardTab = "overview" | "report" | "detect" | "breach";
 type MeResponse = {
   id: string;
   role: string;
+  permissions?: string[];
   mfa_verified: boolean;
   email?: string | null;
   phone?: string | null;
@@ -24,10 +25,19 @@ type MyCase = {
   category: string;
   channel: string;
   status: string;
-  status_label: string;
-  status_description: string;
+  status_label?: string;
+  status_description?: string;
+  summary?: string;
   pdf_url: string;
   created_at: string;
+};
+
+const CASE_STATUS_PILL: Record<string, string> = {
+  submitted: "border-sky-400/50 bg-sky-500/15 text-sky-800 dark:text-sky-200",
+  triaged: "border-amber-400/60 bg-amber-500/15 text-amber-900 dark:text-amber-200",
+  investigating: "border-violet-400/60 bg-violet-500/15 text-violet-900 dark:text-violet-200",
+  resolved: "border-emerald-400/60 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200",
+  closed: "border-slate-400/50 bg-slate-500/15 text-slate-800 dark:text-slate-300",
 };
 
 type BadgeItem = {
@@ -39,16 +49,25 @@ type BadgeItem = {
 
 export default function SubscriberDashboard() {
   const [user, setUser] = useState<MeResponse | null>(null);
-  const [cases, setCases] = useState<MyCase[]>([]);
+  const [myCases, setMyCases] = useState<MyCase[]>([]);
+  const [allCases, setAllCases] = useState<MyCase[]>([]);
+  const [canReviewAll, setCanReviewAll] = useState(false);
+  const [caseScope, setCaseScope] = useState<"all" | "mine">("mine");
   const [badges, setBadges] = useState<BadgeItem[]>([]);
   const [completedCount, setCompletedCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
 
-  const refreshCases = useCallback(async () => {
-    const casesRes = await fetch("/api/v1/reports/mine");
-    if (casesRes.ok) {
-      setCases((await casesRes.json()) as MyCase[]);
+  const refreshCases = useCallback(async (reviewAll?: boolean) => {
+    const [mineRes, queueRes] = await Promise.all([
+      fetch("/api/v1/reports/mine"),
+      reviewAll ? fetch("/api/v1/reports/analyst/queue") : Promise.resolve(null),
+    ]);
+    if (mineRes.ok) {
+      setMyCases((await mineRes.json()) as MyCase[]);
+    }
+    if (queueRes && queueRes.ok) {
+      setAllCases((await queueRes.json()) as MyCase[]);
     }
   }, []);
 
@@ -62,13 +81,20 @@ export default function SubscriberDashboard() {
         }
         const meData = (await meRes.json()) as MeResponse;
         setUser(meData);
+        const reviewer = Boolean(meData.permissions?.includes("review_cases") && meData.mfa_verified);
+        setCanReviewAll(reviewer);
+        if (reviewer) setCaseScope("all");
 
-        const [casesRes, progRes] = await Promise.all([
+        const [casesRes, queueRes, progRes] = await Promise.all([
           fetch("/api/v1/reports/mine"),
+          reviewer ? fetch("/api/v1/reports/analyst/queue") : Promise.resolve(null),
           fetch("/api/v1/learn/progress"),
         ]);
         if (casesRes.ok) {
-          setCases((await casesRes.json()) as MyCase[]);
+          setMyCases((await casesRes.json()) as MyCase[]);
+        }
+        if (queueRes && queueRes.ok) {
+          setAllCases((await queueRes.json()) as MyCase[]);
         }
         if (progRes.ok) {
           const prog = await progRes.json();
@@ -85,7 +111,7 @@ export default function SubscriberDashboard() {
   function selectTab(next: DashboardTab) {
     setActiveTab(next);
     if (next === "overview") {
-      void refreshCases();
+      void refreshCases(canReviewAll);
     }
   }
 
@@ -124,6 +150,7 @@ export default function SubscriberDashboard() {
     );
   }
 
+  const cases = canReviewAll && caseScope === "all" ? allCases : myCases;
   const openCount = cases.filter((c) => !["resolved", "closed"].includes(c.status)).length;
   const resolvedCount = cases.length - openCount;
 
@@ -203,7 +230,12 @@ export default function SubscriberDashboard() {
         </div>
       </div>
 
-      {activeTab === "report" && <ReportScamForm />}
+      {activeTab === "report" && (
+        <ReportScamForm
+          defaultAnonymous={false}
+          onSubmitted={() => void refreshCases(canReviewAll)}
+        />
+      )}
       {activeTab === "detect" && <DetectWorkspace />}
       {activeTab === "breach" && <BreachChecker />}
 
@@ -276,39 +308,89 @@ export default function SubscriberDashboard() {
 
       {/* Submitted Cases */}
       <div className="rounded-[8px] border border-slate-300/90 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.2),0_4px_12px_-4px_rgba(15,23,42,0.1)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 className="text-[14.5px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
-            My submitted cases
-          </h2>
-          <Link
-            href="/track"
-            className="rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-[13.5px] font-bold text-[#004197] hover:bg-slate-100 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-sky-200 dark:hover:bg-[#113d82] dark:hover:text-white transition-colors"
-          >
-            Look up any reference code →
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-[14.5px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
+              {canReviewAll && caseScope === "all" ? "Platform Scam Reports" : "My Submitted Cases"}
+            </h2>
+            {canReviewAll && (
+              <div className="inline-flex rounded-[8px] border border-slate-300 bg-slate-50 p-1 dark:border-sky-400/25 dark:bg-[#08224e]">
+                <button
+                  type="button"
+                  onClick={() => setCaseScope("all")}
+                  className={`cursor-pointer rounded-[6px] px-3 py-1 text-[12.5px] font-bold transition-colors ${
+                    caseScope === "all"
+                      ? "bg-[#004197] text-white"
+                      : "text-slate-700 hover:bg-slate-200 dark:text-slate-200 dark:hover:bg-white/10"
+                  }`}
+                >
+                  All Platform ({allCases.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCaseScope("mine")}
+                  className={`cursor-pointer rounded-[6px] px-3 py-1 text-[12.5px] font-bold transition-colors ${
+                    caseScope === "mine"
+                      ? "bg-[#004197] text-white"
+                      : "text-slate-700 hover:bg-slate-200 dark:text-slate-200 dark:hover:bg-white/10"
+                  }`}
+                >
+                  Mine ({myCases.length})
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {canReviewAll && (
+              <Link
+                href="/analyst"
+                className="rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-[13.5px] font-bold text-slate-800 hover:bg-slate-100 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
+              >
+                Triage in Analyst Queue →
+              </Link>
+            )}
+            <Link
+              href="/track"
+              className="rounded-[8px] border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-[13.5px] font-bold text-[#004197] hover:bg-slate-100 dark:border-sky-400/30 dark:bg-[#0a2a5e] dark:text-sky-200 dark:hover:bg-[#113d82] dark:hover:text-white transition-colors"
+            >
+              Look up any reference code →
+            </Link>
+          </div>
         </div>
 
         {cases.length === 0 ? (
           <p className="text-[14px] text-slate-600 dark:text-slate-300">
-            No reports linked to your account yet. Reports submitted while signed in appear here automatically.
+            No reports linked to your account yet. Use &ldquo;+ New report&rdquo; above (with anonymous unchecked) to submit a report linked to your dashboard.
           </p>
         ) : (
           <div className="space-y-3">
             {cases.map((c) => (
               <div
                 key={c.reference_code}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-[#08224e]"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-slate-200 bg-slate-50 p-4 shadow-xs dark:border-sky-400/18 dark:bg-[#08224e]"
               >
-                <div>
-                  <p className="font-mono text-xs font-bold text-slate-900 dark:text-white">
-                    {c.reference_code} ·{" "}
-                    <span className="font-sans font-semibold text-[#004197] dark:text-[#7fb8ff]">
-                      {c.status_label}
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[14px] font-extrabold text-slate-900 dark:text-white">
+                      {c.reference_code}
                     </span>
+                    <span
+                      className={`rounded-[6px] border px-2 py-0.5 text-[11.5px] font-extrabold uppercase ${
+                        CASE_STATUS_PILL[c.status] ?? CASE_STATUS_PILL.submitted
+                      }`}
+                    >
+                      {c.status_label ?? c.status}
+                    </span>
+                  </div>
+                  <p className="text-[13.5px] text-slate-600 dark:text-slate-300">
+                    {c.category.replace(/_/g, " ")} ({c.channel}) · {c.is_anonymous ? "Anonymous" : "Named"} ·{" "}
+                    {new Date(c.created_at).toLocaleDateString()}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                    {c.category.replace(/_/g, " ")} ({c.channel}) · {new Date(c.created_at).toLocaleDateString()}
-                  </p>
+                  {c.summary && (
+                    <p className="line-clamp-1 text-[13.5px] text-slate-800 dark:text-slate-100">
+                      {c.summary}
+                    </p>
+                  )}
                 </div>
                 <a
                   href={c.pdf_url}
