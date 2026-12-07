@@ -12,11 +12,11 @@ def test_every_role_can_read_its_own_profile():
 
 
 def test_roles_get_only_their_own_powers():
-    assert Permission.MANAGE_USERS in permissions_for("system_admin")
+    assert permissions_for("system_admin") == frozenset(Permission)
     assert Permission.MANAGE_USERS not in permissions_for("analyst")
     assert Permission.REVIEW_CASES in permissions_for("analyst")
     assert Permission.READ_AUDIT in permissions_for("auditor")
-    assert Permission.READ_AUDIT not in permissions_for("system_admin")
+    assert Permission.MANAGE_USERS not in permissions_for("auditor")
     assert Permission.MANAGE_OWN_REPORTS in permissions_for("subscriber")
     assert Permission.REVIEW_CASES not in permissions_for("subscriber")
 

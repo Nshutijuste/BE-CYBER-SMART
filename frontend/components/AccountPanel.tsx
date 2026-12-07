@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type en from "@/i18n/dictionaries/en.json";
@@ -49,13 +50,23 @@ export default function AccountPanel({ text }: { text: AccountText }) {
           ))}
         </ul>
       </div>
-      <button
-        type="button"
-        onClick={logOut}
-        className="inline-flex min-h-11 items-center rounded-[8px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 px-5 text-[17px] font-bold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004181]"
-      >
-        {text.logOut}
-      </button>
+      <div className="flex flex-wrap items-center gap-3 pt-2">
+        {me.permissions.includes("read_assets") && (
+          <Link
+            href="/command-center"
+            className="bcs-btn-primary bcs-sheen inline-flex min-h-11 items-center px-5 text-[15px] dark:ring-1 dark:ring-sky-300/35"
+          >
+            Open Security Command Center →
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={logOut}
+          className="inline-flex min-h-11 items-center rounded-[8px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 px-5 text-[17px] font-bold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004181]"
+        >
+          {text.logOut}
+        </button>
+      </div>
     </div>
   );
 }

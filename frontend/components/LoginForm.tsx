@@ -4,10 +4,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import type en from "@/i18n/dictionaries/en.json";
-import { ApiRequestError, postJson } from "@/lib/api";
+import { ApiRequestError, getJson, postJson } from "@/lib/api";
 
 type LoginText = typeof en.login;
 type LoginResult = { status: "ok" | "mfa_required"; mfa_token: string | null };
+type MeRole = { role: string };
+
+function landingRouteForRole(role: string): string {
+  switch (role) {
+    case "system_admin":
+    case "auditor":
+      return "/command-center";
+    case "analyst":
+      return "/analyst";
+    case "institution_admin":
+      return "/institutions";
+    case "subscriber":
+      return "/dashboard";
+    default:
+      return "/account";
+  }
+}
 
 function identifierField(value: string) {
   const v = value.trim();
@@ -61,7 +78,14 @@ export default function LoginForm({ text }: { text: LoginText }) {
         await postJson("/auth/login/mfa", { mfa_token: mfaToken, code: code.trim() });
       }
       window.dispatchEvent(new Event("bcs-auth-changed"));
-      router.push("/account");
+      let nextRoute = "/account";
+      try {
+        const me = await getJson<MeRole>("/me");
+        nextRoute = landingRouteForRole(me.role);
+      } catch {
+        nextRoute = "/account";
+      }
+      router.push(nextRoute);
     } catch (e) {
       setError(messageFor(e, text));
     } finally {

@@ -26,15 +26,8 @@ ROLE_PERMISSIONS: dict[str, frozenset[Permission]] = {
     "analyst": frozenset(
         _EVERYONE | {Permission.REVIEW_CASES, Permission.PUBLISH_ALERTS, Permission.READ_ASSETS}
     ),
-    "system_admin": frozenset(
-        _EVERYONE
-        | {
-            Permission.MANAGE_USERS,
-            Permission.MANAGE_CONTENT,
-            Permission.READ_ASSETS,
-            Permission.MANAGE_ASSETS,
-        }
-    ),
+    # system_admin has full platform authority across all domains (strictly MFA-gated below).
+    "system_admin": frozenset(Permission),
     "auditor": frozenset(_EVERYONE | {Permission.READ_AUDIT, Permission.READ_ASSETS}),
 }
 
