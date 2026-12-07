@@ -1,4 +1,3 @@
-import BackToFeaturesLink from "@/components/BackToFeaturesLink";
 import BreachChecker from "@/components/BreachChecker";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -15,9 +14,6 @@ export default function BreachPage() {
             title="Zero-storage breach check"
             subtitle="Check if a password was exposed in known data leaks using 5-character k-anonymity, or review email breach hygiene—with zero data stored."
           />
-          <div className="flex items-center justify-start border-b border-slate-200/90 pb-4 dark:border-sky-400/15">
-            <BackToFeaturesLink />
-          </div>
           <BreachChecker />
         </div>
       </main>

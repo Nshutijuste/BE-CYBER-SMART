@@ -1,4 +1,3 @@
-import BackToFeaturesLink from "@/components/BackToFeaturesLink";
 import CommandCenterWorkspace from "@/components/CommandCenterWorkspace";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -15,9 +14,6 @@ export default function CommandCenterPage() {
             title="Crown-Jewel Asset & Posture Control"
             subtitle="Live asset inventory, NIST data classification, per-asset protection scoring (0–100, Grade A–F), and MFA-gated containment across Web, Desktop Guard, and Mobile."
           />
-          <div className="flex items-center justify-start border-b border-slate-200/90 pb-4 dark:border-sky-400/15">
-            <BackToFeaturesLink />
-          </div>
           <CommandCenterWorkspace />
         </div>
       </main>

@@ -1,4 +1,3 @@
-import BackToFeaturesLink from "@/components/BackToFeaturesLink";
 import CaseTracker from "@/components/CaseTracker";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -15,9 +14,6 @@ export default function TrackPage() {
             title="Track your report status"
             subtitle="Enter your BCS reference code to follow triage and investigation progress or download your evidence PDF."
           />
-          <div className="flex items-center justify-start border-b border-slate-200/90 pb-4 dark:border-sky-400/15">
-            <BackToFeaturesLink />
-          </div>
           <CaseTracker />
         </div>
       </main>

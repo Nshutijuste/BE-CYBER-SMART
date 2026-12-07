@@ -1,5 +1,4 @@
 import Link from "next/link";
-import BackToFeaturesLink from "@/components/BackToFeaturesLink";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LearnHero from "@/components/LearnHero";
@@ -16,8 +15,7 @@ export default function ReportPage() {
             title="Report an incident safely"
             subtitle="Submit a scam or suspicious contact anonymously or with your details for follow-up. Any accidental PINs or passwords are automatically redacted."
           />
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 pb-4 dark:border-sky-400/15">
-            <BackToFeaturesLink />
+          <div className="flex flex-wrap items-center justify-end gap-3 border-b border-slate-200/90 pb-4 dark:border-sky-400/15">
             <Link
               href="/track"
               className="bcs-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-[13.5px] font-bold"

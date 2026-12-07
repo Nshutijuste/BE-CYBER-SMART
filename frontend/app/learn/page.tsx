@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import BackToFeaturesLink from "@/components/BackToFeaturesLink";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LearnCard from "@/components/LearnCard";
@@ -48,9 +47,6 @@ export default async function LearnHubPage({
               }}
             />
           </LearnHero>
-          <div className="flex items-center justify-start">
-            <BackToFeaturesLink />
-          </div>
 
           {anyFallback && (
             <div className="rounded-[8px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-[14px] font-medium text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">

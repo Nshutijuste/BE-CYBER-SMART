@@ -1,4 +1,3 @@
-import BackToFeaturesLink from "@/components/BackToFeaturesLink";
 import DetectWorkspace from "@/components/DetectWorkspace";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -15,9 +14,6 @@ export default function DetectPage() {
             title="Scam, link & number checker"
             subtitle="Inspect suspicious messages, check links safely with SSRF protection and VirusTotal, or verify phone numbers and USSD codes."
           />
-          <div className="flex items-center justify-start">
-            <BackToFeaturesLink />
-          </div>
           <DetectWorkspace />
         </div>
       </main>

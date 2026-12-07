@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import BreachChecker from "@/components/BreachChecker";
+import DetectWorkspace from "@/components/DetectWorkspace";
+import ReportScamForm from "@/components/ReportScamForm";
+
+type DashboardTab = "overview" | "report" | "detect" | "breach";
 
 type MeResponse = {
   id: string;
@@ -34,6 +39,14 @@ export default function SubscriberDashboard() {
   const [badges, setBadges] = useState<BadgeItem[]>([]);
   const [completedCount, setCompletedCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+
+  const refreshCases = useCallback(async () => {
+    const casesRes = await fetch("/api/v1/reports/mine");
+    if (casesRes.ok) {
+      setCases((await casesRes.json()) as MyCase[]);
+    }
+  }, []);
 
   useEffect(() => {
     async function load() {
@@ -62,8 +75,15 @@ export default function SubscriberDashboard() {
         setLoading(false);
       }
     }
-    load();
+    void load();
   }, []);
+
+  function selectTab(next: DashboardTab) {
+    setActiveTab(next);
+    if (next === "overview") {
+      void refreshCases();
+    }
+  }
 
   if (loading) {
     return (
@@ -116,24 +136,50 @@ export default function SubscriberDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link
-            href="/report"
-            className="rounded-[8px] bg-[#004197] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#003175]"
+          <button
+            type="button"
+            onClick={() => selectTab("overview")}
+            className={`rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
+              activeTab === "overview"
+                ? "bg-[#004197] text-white shadow-xs"
+                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0c2d64]"
+            }`}
+          >
+            Overview
+          </button>
+          <button
+            type="button"
+            onClick={() => selectTab("report")}
+            className={`rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
+              activeTab === "report"
+                ? "bg-[#004197] text-white shadow-xs"
+                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0c2d64]"
+            }`}
           >
             + New report
-          </Link>
-          <Link
-            href="/detect"
-            className="rounded-[8px] border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+          </button>
+          <button
+            type="button"
+            onClick={() => selectTab("detect")}
+            className={`rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
+              activeTab === "detect"
+                ? "bg-[#004197] text-white shadow-xs"
+                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0c2d64]"
+            }`}
           >
             Scam &amp; Link Checker
-          </Link>
-          <Link
-            href="/breach"
-            className="rounded-[8px] border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200"
+          </button>
+          <button
+            type="button"
+            onClick={() => selectTab("breach")}
+            className={`rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
+              activeTab === "breach"
+                ? "bg-[#004197] text-white shadow-xs"
+                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#08224e] dark:text-slate-200 dark:hover:bg-[#0c2d64]"
+            }`}
           >
             Breach Check
-          </Link>
+          </button>
           {user.role === "analyst" && (
             <Link
               href="/analyst"
@@ -144,6 +190,13 @@ export default function SubscriberDashboard() {
           )}
         </div>
       </div>
+
+      {activeTab === "report" && <ReportScamForm />}
+      {activeTab === "detect" && <DetectWorkspace />}
+      {activeTab === "breach" && <BreachChecker />}
+
+      {activeTab === "overview" && (
+        <>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -247,6 +300,8 @@ export default function SubscriberDashboard() {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }
