@@ -6,6 +6,7 @@ import GoldenRule from "@/components/GoldenRule";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import HowItWorks from "@/components/HowItWorks";
+import IncidentChatWidget from "@/components/IncidentChatWidget";
 import Reveal from "@/components/Reveal";
 import WaveEdge from "@/components/WaveEdge";
 import { getDictionary } from "@/i18n/server";
@@ -56,6 +57,7 @@ export default async function Home() {
       </main>
       <Footer />
       <ApiStatus />
+      <IncidentChatWidget />
     </>
   );
 }
