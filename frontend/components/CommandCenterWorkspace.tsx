@@ -133,7 +133,7 @@ const CLASS_STYLE: Record<string, string> = {
 export default function CommandCenterWorkspace() {
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [loading, setLoading] = useState(true);
-  const [authState, setAuthState] = useState<"ok" | "unauth" | "forbidden">("ok");
+  const [authState, setAuthState] = useState<"ok" | "unauth" | "mfa_required" | "forbidden">("ok");
   const [category, setCategory] = useState("all");
   const [grade, setGrade] = useState("");
   const [query, setQuery] = useState("");
@@ -162,6 +162,7 @@ export default function CommandCenterWorkspace() {
         if (!active) return;
         if (err instanceof ApiRequestError) {
           if (err.status === 401) setAuthState("unauth");
+          else if (err.code === "mfa_required") setAuthState("mfa_required");
           else if (err.status === 403) setAuthState("forbidden");
         }
       })
@@ -182,6 +183,7 @@ export default function CommandCenterWorkspace() {
     } catch (err) {
       if (err instanceof ApiRequestError) {
         if (err.status === 401) setAuthState("unauth");
+        else if (err.code === "mfa_required") setAuthState("mfa_required");
         else if (err.status === 403) setAuthState("forbidden");
       }
     } finally {
@@ -230,27 +232,39 @@ export default function CommandCenterWorkspace() {
     }
   }
 
-  if (authState === "unauth" || authState === "forbidden") {
+  if (authState === "unauth" || authState === "mfa_required" || authState === "forbidden") {
     return (
       <KineticCard className="p-8 sm:p-10 text-center space-y-4">
         <span className="bcs-pill-badge mx-auto">RBAC + Step-Up MFA Protected</span>
         <h2 className="font-display text-2xl font-extrabold text-slate-950 dark:text-white">
           {authState === "unauth"
             ? "Sign in with an Admin or Analyst account"
-            : "Insufficient permissions for Security Command Center"}
+            : authState === "mfa_required"
+              ? "Two-Step Verification (MFA) Required"
+              : "Insufficient permissions for Security Command Center"}
         </h2>
         <p className="mx-auto max-w-xl text-[15px] text-slate-600 dark:text-slate-300">
           {authState === "unauth"
             ? "The Unified Security Command Center requires an authenticated security operator session with READ_ASSETS permission (and verified MFA for live containment)."
-            : "Your current role does not hold READ_ASSETS. Switch to a system_admin, analyst, auditor, or institution_admin account."}
+            : authState === "mfa_required"
+              ? "You are signed in with an authorized operator role, but Step-Up 2FA must be enabled and verified before entering the Security Command Center."
+              : "Your current role does not hold READ_ASSETS. Switch to a system_admin, analyst, auditor, or institution_admin account."}
         </p>
-        <div className="pt-2 flex justify-center gap-3">
-          <Link href="/login" className="bcs-btn-primary bcs-sheen px-6 py-2.5 text-[15px]">
-            Go to Sign In →
-          </Link>
-          <Link href="/account" className="bcs-btn-secondary px-5 py-2.5 text-[15px]">
-            View Account Role
-          </Link>
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
+          {authState === "mfa_required" ? (
+            <Link href="/account" className="bcs-btn-primary bcs-sheen px-6 py-2.5 text-[15px]">
+              Set Up 2-Step MFA Now →
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="bcs-btn-primary bcs-sheen px-6 py-2.5 text-[15px]">
+                Go to Sign In →
+              </Link>
+              <Link href="/account" className="bcs-btn-secondary px-5 py-2.5 text-[15px]">
+                View Account Role
+              </Link>
+            </>
+          )}
         </div>
       </KineticCard>
     );

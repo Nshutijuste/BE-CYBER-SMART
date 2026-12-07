@@ -8,9 +8,14 @@ import { ApiRequestError, getJson, postJson } from "@/lib/api";
 
 type LoginText = typeof en.login;
 type LoginResult = { status: "ok" | "mfa_required"; mfa_token: string | null };
-type MeRole = { role: string };
+type MeRole = { role: string; mfa_verified: boolean };
 
-function landingRouteForRole(role: string): string {
+const MFA_ROLES = new Set(["system_admin", "institution_admin", "analyst", "auditor"]);
+
+function landingRouteForRole(role: string, mfaVerified: boolean): string {
+  if (MFA_ROLES.has(role) && !mfaVerified) {
+    return "/account";
+  }
   switch (role) {
     case "system_admin":
     case "auditor":
@@ -81,7 +86,7 @@ export default function LoginForm({ text }: { text: LoginText }) {
       let nextRoute = "/account";
       try {
         const me = await getJson<MeRole>("/me");
-        nextRoute = landingRouteForRole(me.role);
+        nextRoute = landingRouteForRole(me.role, me.mfa_verified);
       } catch {
         nextRoute = "/account";
       }
