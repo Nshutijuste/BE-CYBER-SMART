@@ -19,29 +19,29 @@ type AnalystCase = {
 const STATUSES = ["all", "submitted", "triaged", "investigating", "resolved", "closed"] as const;
 
 const STATUS_BADGE_STYLE: Record<string, string> = {
-  submitted: "border-sky-400/50 bg-sky-500/15 text-sky-800 dark:text-sky-200",
-  triaged: "border-amber-400/60 bg-amber-500/15 text-amber-900 dark:text-amber-200",
-  investigating: "border-violet-400/60 bg-violet-500/15 text-violet-900 dark:text-violet-200",
-  resolved: "border-emerald-400/60 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200",
-  closed: "border-slate-400/50 bg-slate-500/15 text-slate-800 dark:text-slate-300",
+  submitted: "border-[#1D64EC]/45 bg-[#1D64EC]/12 text-[#1D64EC] dark:text-[#60a5fa]",
+  triaged: "border-[#F5820D]/50 bg-[#F5820D]/14 text-[#c26105] dark:text-[#ffb454]",
+  investigating: "border-[#1D64EC]/50 bg-[#1D64EC]/14 text-[#1D64EC] dark:text-[#60a5fa]",
+  resolved: "border-[#16A34A]/50 bg-[#16A34A]/14 text-[#15803d] dark:text-[#4ade80]",
+  closed: "border-[#E53935]/50 bg-[#E53935]/14 text-[#c62828] dark:text-[#f87171]",
 };
 
 const STATUS_BUTTON_ACTIVE: Record<string, string> = {
-  triaged: "border-amber-500 bg-amber-500 text-slate-950 shadow-[0_6px_16px_-4px_rgba(245,158,11,0.55)]",
-  investigating: "border-violet-500 bg-violet-600 text-white shadow-[0_6px_16px_-4px_rgba(124,58,237,0.55)]",
-  resolved: "border-emerald-500 bg-emerald-600 text-white shadow-[0_6px_16px_-4px_rgba(16,185,129,0.55)]",
-  closed: "border-slate-500 bg-slate-600 text-white shadow-[0_6px_16px_-4px_rgba(100,116,139,0.5)]",
+  triaged: "border-[#F5820D] bg-[#F5820D] text-white shadow-[0_8px_18px_-4px_rgba(245,130,13,0.55)]",
+  investigating: "border-[#1D64EC] bg-[#1D64EC] text-white shadow-[0_8px_18px_-4px_rgba(29,100,236,0.55)]",
+  resolved: "border-[#16A34A] bg-[#16A34A] text-white shadow-[0_8px_18px_-4px_rgba(22,163,74,0.55)]",
+  closed: "border-[#E53935] bg-[#E53935] text-white shadow-[0_8px_18px_-4px_rgba(229,57,53,0.55)]",
 };
 
 const STATUS_BUTTON_IDLE: Record<string, string> = {
   triaged:
-    "border-amber-400/45 bg-amber-50/70 text-amber-900 hover:bg-amber-100 dark:border-amber-400/40 dark:bg-amber-500/12 dark:text-amber-200 dark:hover:bg-amber-500/25",
+    "border-[#F5820D]/45 bg-[#F5820D]/8 text-[#c26105] hover:bg-[#F5820D]/18 dark:border-[#F5820D]/45 dark:bg-[#F5820D]/14 dark:text-[#ffb454] dark:hover:bg-[#F5820D]/28",
   investigating:
-    "border-violet-400/45 bg-violet-50/70 text-violet-900 hover:bg-violet-100 dark:border-violet-400/40 dark:bg-violet-500/12 dark:text-violet-200 dark:hover:bg-violet-500/25",
+    "border-[#1D64EC]/45 bg-[#1D64EC]/8 text-[#1D64EC] hover:bg-[#1D64EC]/18 dark:border-[#1D64EC]/50 dark:bg-[#1D64EC]/16 dark:text-[#7db3ff] dark:hover:bg-[#1D64EC]/30",
   resolved:
-    "border-emerald-400/45 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-400/40 dark:bg-emerald-500/12 dark:text-emerald-200 dark:hover:bg-emerald-500/25",
+    "border-[#16A34A]/45 bg-[#16A34A]/8 text-[#15803d] hover:bg-[#16A34A]/18 dark:border-[#16A34A]/45 dark:bg-[#16A34A]/14 dark:text-[#4ade80] dark:hover:bg-[#16A34A]/28",
   closed:
-    "border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-500/45 dark:bg-slate-500/12 dark:text-slate-200 dark:hover:bg-slate-500/25",
+    "border-[#E53935]/45 bg-[#E53935]/8 text-[#c62828] hover:bg-[#E53935]/18 dark:border-[#E53935]/45 dark:bg-[#E53935]/14 dark:text-[#f87171] dark:hover:bg-[#E53935]/28",
 };
 
 async function requestQueue(statusFilter: (typeof STATUSES)[number]): Promise<{

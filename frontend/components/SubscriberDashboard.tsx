@@ -33,11 +33,11 @@ type MyCase = {
 };
 
 const CASE_STATUS_PILL: Record<string, string> = {
-  submitted: "border-sky-400/50 bg-sky-500/15 text-sky-800 dark:text-sky-200",
-  triaged: "border-amber-400/60 bg-amber-500/15 text-amber-900 dark:text-amber-200",
-  investigating: "border-violet-400/60 bg-violet-500/15 text-violet-900 dark:text-violet-200",
-  resolved: "border-emerald-400/60 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200",
-  closed: "border-slate-400/50 bg-slate-500/15 text-slate-800 dark:text-slate-300",
+  submitted: "border-[#1D64EC]/45 bg-[#1D64EC]/12 text-[#1D64EC] dark:text-[#60a5fa]",
+  triaged: "border-[#F5820D]/50 bg-[#F5820D]/14 text-[#c26105] dark:text-[#ffb454]",
+  investigating: "border-[#1D64EC]/50 bg-[#1D64EC]/14 text-[#1D64EC] dark:text-[#60a5fa]",
+  resolved: "border-[#16A34A]/50 bg-[#16A34A]/14 text-[#15803d] dark:text-[#4ade80]",
+  closed: "border-[#E53935]/50 bg-[#E53935]/14 text-[#c62828] dark:text-[#f87171]",
 };
 
 type BadgeItem = {
