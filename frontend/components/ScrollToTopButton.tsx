@@ -15,7 +15,7 @@ export default function ScrollToTopButton() {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const pct = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
       setProgress(pct);
-      setVisible(scrollTop > 320);
+      setVisible(scrollTop > 120);
     };
 
     update();
@@ -36,7 +36,7 @@ export default function ScrollToTopButton() {
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Scroll back to top"
       title={`Back to top (${percent}%)`}
-      className={`group fixed bottom-6 right-6 z-40 flex size-13 cursor-pointer items-center justify-center rounded-[8px] border border-slate-300/90 bg-white/95 text-[#00357a] shadow-[0_14px_30px_-8px_rgba(0,41,102,0.32),0_4px_10px_-3px_rgba(15,23,42,0.14)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#0066ff] hover:text-[#0066ff] dark:border-sky-400/35 dark:bg-[#081736]/92 dark:text-sky-200 dark:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.85),0_0_20px_rgba(56,189,248,0.22)] dark:hover:border-sky-300 dark:hover:text-white ${
+      className={`group fixed bottom-6 right-6 z-50 flex h-[52px] w-[52px] cursor-pointer items-center justify-center rounded-[8px] border border-slate-300/90 bg-white/95 text-[#00357a] shadow-[0_14px_30px_-8px_rgba(0,41,102,0.32),0_4px_10px_-3px_rgba(15,23,42,0.14)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#0066ff] hover:text-[#0066ff] dark:border-sky-400/35 dark:bg-[#081736]/92 dark:text-sky-200 dark:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.85),0_0_20px_rgba(56,189,248,0.22)] dark:hover:border-sky-300 dark:hover:text-white ${
         visible
           ? "opacity-100 translate-y-0 scale-100"
           : "pointer-events-none opacity-0 translate-y-4 scale-90"
