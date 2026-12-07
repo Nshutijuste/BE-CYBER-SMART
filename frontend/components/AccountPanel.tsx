@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
+import CommandCenterInvitePanel from "@/components/CommandCenterInvitePanel";
 import type en from "@/i18n/dictionaries/en.json";
 import { ApiRequestError, getJson, postJson } from "@/lib/api";
 
@@ -116,8 +117,11 @@ export default function AccountPanel({ text }: { text: AccountText }) {
     );
   }
 
+  const canManageInvites = me.permissions.includes("manage_users") && me.mfa_verified;
+
   return (
-    <div className="mt-6 space-y-5 text-[16px] sm:text-[17px] text-slate-800 dark:text-slate-200">
+    <div className="space-y-8">
+      <div className="rounded-[8px] border border-slate-300/90 bg-white p-6 sm:p-8 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.22),0_4px_12px_-4px_rgba(15,23,42,0.12)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)] space-y-5 text-[16px] sm:text-[17px] text-slate-800 dark:text-slate-200">
       {(me.display_name || me.email || me.phone) && (
         <p>
           <span className="font-semibold text-slate-900 dark:text-white">Signed in as:</span>{" "}
@@ -276,11 +280,14 @@ export default function AccountPanel({ text }: { text: AccountText }) {
         <button
           type="button"
           onClick={logOut}
-          className="inline-flex min-h-11 items-center rounded-[8px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 px-5 text-[15px] font-bold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004181]"
+          className="cursor-pointer inline-flex min-h-11 items-center rounded-[8px] border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 px-5 text-[15px] font-bold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004181]"
         >
           {text.logOut}
         </button>
       </div>
+      </div>
+
+      {canManageInvites && <CommandCenterInvitePanel />}
     </div>
   );
 }
