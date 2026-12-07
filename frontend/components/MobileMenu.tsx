@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getJson } from "@/lib/api";
-import { type NavLink, navLinksForRole } from "@/lib/roleNav";
+import { type NavLink, navLinksForRole, roleLabel } from "@/lib/roleNav";
 
 type AuthLink = { href: string; label: string; primary?: boolean };
 
@@ -42,7 +42,7 @@ export default function MobileMenu({
 
   const visibleLinks = navLinksForRole(role, links);
   const visibleAuthLinks: AuthLink[] | undefined = role
-    ? [{ href: "/account", label: "Account", primary: true }]
+    ? [{ href: "/account", label: roleLabel(role, "Account"), primary: true }]
     : authLinks;
 
   useEffect(() => {

@@ -3,6 +3,19 @@ export type NavLink = {
   label: string;
 };
 
+const ROLE_BADGE_LABELS: Record<string, string> = {
+  system_admin: "System Admin",
+  institution_admin: "Institution Admin",
+  analyst: "SOC Analyst",
+  auditor: "Auditor",
+  subscriber: "Subscriber",
+};
+
+export function roleLabel(role: string | null, fallback: string): string {
+  if (!role) return fallback;
+  return ROLE_BADGE_LABELS[role] ?? role.replace(/_/g, " ");
+}
+
 export function navLinksForRole(role: string | null, publicLinks: NavLink[]): NavLink[] {
   switch (role) {
     case "system_admin":
