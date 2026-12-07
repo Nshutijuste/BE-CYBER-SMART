@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { getJson } from "@/lib/api";
+import { type NavLink, navLinksForRole } from "@/lib/roleNav";
 
-type NavLink = { href: string; label: string };
 type AuthLink = { href: string; label: string; primary?: boolean };
 
 export default function MobileMenu({
@@ -15,7 +17,33 @@ export default function MobileMenu({
   authLinks?: AuthLink[];
   label: string;
 }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const check = () => {
+      getJson<{ role: string }>("/me")
+        .then((me) => {
+          if (active) setRole(me.role);
+        })
+        .catch(() => {
+          if (active) setRole(null);
+        });
+    };
+    check();
+    window.addEventListener("bcs-auth-changed", check);
+    return () => {
+      active = false;
+      window.removeEventListener("bcs-auth-changed", check);
+    };
+  }, [pathname]);
+
+  const visibleLinks = navLinksForRole(role, links);
+  const visibleAuthLinks: AuthLink[] | undefined = role
+    ? [{ href: "/account", label: "Account", primary: true }]
+    : authLinks;
 
   useEffect(() => {
     if (!open) return;
@@ -65,21 +93,21 @@ export default function MobileMenu({
           className="absolute inset-x-4 top-full z-20 mt-2 rounded-[8px] border border-slate-200 bg-white/95 text-slate-900 dark:border-white/15 dark:bg-[#000e24]/95 dark:text-white p-3 shadow-2xl backdrop-blur-xl"
         >
           <ul className="space-y-1">
-            {links.map((l) => (
+            {visibleLinks.map((l) => (
               <li key={l.href}>
-                <a
+                <Link
                   href={l.href}
                   onClick={() => setOpen(false)}
                   className="block rounded-[8px] px-4 py-2.5 text-base font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-brand-lime transition-colors focus-visible:outline-2 focus-visible:outline-brand-lime"
                 >
                   {l.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
-          {authLinks && authLinks.length > 0 && (
+          {visibleAuthLinks && visibleAuthLinks.length > 0 && (
             <div className="mt-3 border-t border-slate-200 dark:border-white/10 pt-3 flex flex-col gap-2">
-              {authLinks.map((a) => (
+              {visibleAuthLinks.map((a) => (
                 <Link
                   key={a.href}
                   href={a.href}

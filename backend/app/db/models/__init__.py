@@ -9,6 +9,7 @@ from app.db.models.institution import (
     OfficialSender,
     PhishingSimulation,
 )
+from app.db.models.invite_link import RoleInviteLink
 from app.db.models.kb import KbChunk
 from app.db.models.known_device import KnownDevice
 from app.db.models.lesson_progress import LessonProgress
@@ -36,6 +37,7 @@ __all__ = [
     "PhishingSimulation",
     "RefreshToken",
     "Role",
+    "RoleInviteLink",
     "ScamReport",
     "SecurityAsset",
     "User",

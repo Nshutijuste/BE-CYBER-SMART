@@ -1,11 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
-import { ApiRequestError, postJson } from "@/lib/api";
+import { type FormEvent, useEffect, useState } from "react";
+import { ApiRequestError, getJson, postJson } from "@/lib/api";
 import type en from "@/i18n/dictionaries/en.json";
 
 type AuthText = typeof en.auth;
+
+type InvitePreview = {
+  valid: boolean;
+  role_name: string | null;
+  label: string | null;
+  selectable_roles: string[];
+  reason: string | null;
+};
+
+const ROLE_DISPLAY: Record<string, string> = {
+  system_admin: "System Administrator",
+  institution_admin: "Institution Admin",
+  analyst: "SOC Analyst",
+  auditor: "Security Auditor",
+  subscriber: "Subscriber",
+  selectable: "Role Choice Enabled",
+};
 
 function identifierField(value: string) {
   const v = value.trim();
@@ -13,6 +30,9 @@ function identifierField(value: string) {
 }
 
 function messageFor(code: string, errors: AuthText["errors"]): string {
+  if (code === "invalid_invite") {
+    return "This invitation link is inactive, expired, or invalid.";
+  }
   return code in errors ? errors[code as keyof typeof errors] : errors.server_error;
 }
 
@@ -20,7 +40,13 @@ const inputClass =
   "w-full rounded-[8px] border border-slate-300 bg-white px-4 py-3 text-[16px] text-slate-900 placeholder:text-[15px] placeholder-slate-400 shadow-2xs transition-all focus:border-[#004181] focus:outline-none focus:ring-1 focus:ring-[#004181] dark:border-white/15 dark:bg-[#001433] dark:text-white dark:placeholder-slate-400 dark:focus:border-brand-lime dark:focus:ring-brand-lime";
 const labelClass = "text-[13px] sm:text-[15px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block";
 
-export default function RegisterForm({ text }: { text: AuthText }) {
+export default function RegisterForm({
+  text,
+  inviteToken = null,
+}: {
+  text: AuthText;
+  inviteToken?: string | null;
+}) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -29,10 +55,49 @@ export default function RegisterForm({ text }: { text: AuthText }) {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [inviteInfo, setInviteInfo] = useState<InvitePreview | null>(null);
+  const [checkingInvite, setCheckingInvite] = useState(Boolean(inviteToken));
+  const [selectedRole, setSelectedRole] = useState<string>("");
+
+  useEffect(() => {
+    if (!inviteToken) return;
+    let active = true;
+    getJson<InvitePreview>(`/auth/invite/${encodeURIComponent(inviteToken)}`)
+      .then((info) => {
+        if (!active) return;
+        setInviteInfo(info);
+        if (info.valid && info.role_name === "selectable" && info.selectable_roles.length > 0) {
+          setSelectedRole(info.selectable_roles[0]);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setInviteInfo({
+            valid: false,
+            role_name: null,
+            label: null,
+            selectable_roles: [],
+            reason: "not_found",
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setCheckingInvite(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [inviteToken]);
+
+  const inviteBlocked = Boolean(inviteToken && !checkingInvite && inviteInfo && !inviteInfo.valid);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    if (inviteBlocked) {
+      setError("This invitation link is inactive, expired, or invalid.");
+      return;
+    }
     if (password.length < 12) {
       setError(text.errors.password_short);
       return;
@@ -43,7 +108,17 @@ export default function RegisterForm({ text }: { text: AuthText }) {
     }
     setSending(true);
     try {
-      await postJson("/auth/register", { ...identifierField(identifier), password });
+      const payload: Record<string, string | undefined> = {
+        ...identifierField(identifier),
+        password,
+      };
+      if (inviteToken) {
+        payload.invite_token = inviteToken;
+        if (inviteInfo?.role_name === "selectable" && selectedRole) {
+          payload.selected_role = selectedRole;
+        }
+      }
+      await postJson("/auth/register", payload);
       setDone(true);
       setPassword("");
       setConfirmPassword("");
@@ -72,6 +147,66 @@ export default function RegisterForm({ text }: { text: AuthText }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      {inviteToken && (
+        <div
+          className={`rounded-[8px] border p-3.5 text-[14px] ${
+            checkingInvite
+              ? "border-slate-300 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"
+              : inviteInfo?.valid
+                ? "border-emerald-500/40 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
+                : "border-rose-400/50 bg-rose-50 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200"
+          }`}
+        >
+          {checkingInvite ? (
+            <p className="font-semibold">Verifying role invitation link…</p>
+          ) : inviteInfo?.valid ? (
+            <div className="space-y-1">
+              <p className="font-bold">
+                Invited Registration: {inviteInfo.label ?? "Authorized Link"}
+              </p>
+              <p className="text-[13px] opacity-90">
+                Assigned role:{" "}
+                <span className="font-semibold">
+                  {ROLE_DISPLAY[inviteInfo.role_name ?? ""] ?? inviteInfo.role_name}
+                </span>
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <p className="font-bold">Invitation Link Inactive or Invalid</p>
+              <p className="text-[13px]">
+                This link has been deactivated, expired, or used up. Ask your administrator to activate it or{" "}
+                <Link href="/register" className="underline font-semibold">
+                  register as a standard subscriber
+                </Link>
+                .
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {inviteInfo?.valid && inviteInfo.role_name === "selectable" && (
+        <div>
+          <label htmlFor="selectedRole" className={labelClass}>
+            Choose Your Role
+          </label>
+          <select
+            id="selectedRole"
+            value={selectedRole}
+            onChange={(e) => setSelectedRole(e.target.value)}
+            className={`${inputClass} font-semibold`}
+            required
+          >
+            {inviteInfo.selectable_roles.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_DISPLAY[r] ?? r}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <div>
         <label htmlFor="identifier" className={labelClass}>
           {text.identifier}
@@ -192,7 +327,7 @@ export default function RegisterForm({ text }: { text: AuthText }) {
 
       <button
         type="submit"
-        disabled={sending}
+        disabled={sending || checkingInvite || inviteBlocked}
         className="bcs-btn-primary bcs-sheen inline-flex min-h-12 w-full items-center justify-center px-6 text-[16px] disabled:opacity-50"
       >
         {sending ? text.wait : text.createAccount}

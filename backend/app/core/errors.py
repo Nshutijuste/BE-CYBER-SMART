@@ -44,6 +44,12 @@ class WeakPasswordError(AppError):
     message = "This password appears in known data leaks. Please choose another."
 
 
+class InvalidInviteError(AppError):
+    status_code = 400
+    code = "invalid_invite"
+    message = "This invitation link is inactive, expired, or invalid."
+
+
 class AuthenticationError(AppError):
     status_code = 401
     code = "invalid_credentials"

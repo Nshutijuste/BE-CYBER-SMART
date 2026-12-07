@@ -12,6 +12,8 @@ class RegisterRequest(BaseModel):
     email: EmailStr | None = None
     phone: str | None = Field(default=None, pattern=r"^\+[1-9]\d{7,14}$")
     password: SecretStr = Field(min_length=12, max_length=128)
+    invite_token: str | None = Field(default=None, min_length=8, max_length=128)
+    selected_role: str | None = Field(default=None, max_length=50)
 
     @model_validator(mode="after")
     def need_email_or_phone(self) -> Self:
@@ -22,6 +24,14 @@ class RegisterRequest(BaseModel):
 
 class RegisterResponse(BaseModel):
     id: uuid.UUID
+
+
+class InvitePreviewResponse(BaseModel):
+    valid: bool
+    role_name: str | None = None
+    label: str | None = None
+    selectable_roles: list[str] = Field(default_factory=list)
+    reason: str | None = None
 
 
 class LoginRequest(BaseModel):

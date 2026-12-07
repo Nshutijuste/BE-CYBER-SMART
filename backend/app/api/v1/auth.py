@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from app.api.auth_deps import CurrentUser, csrf_protect, get_current_user
 from app.api.cookies import REFRESH_COOKIE, clear_session_cookies, set_session_cookies
 from app.api.deps import (
+    DbSession,
     get_app_settings,
     get_auth_service,
     get_login_service,
@@ -15,7 +16,9 @@ from app.api.deps import (
 from app.core.config import Settings
 from app.core.errors import AuthenticationError, InvalidSessionError
 from app.core.tokens import InvalidTokenError, TokenService
+from app.db.session import get_db
 from app.schemas.auth import (
+    InvitePreviewResponse,
     LoginRequest,
     LoginResponse,
     MfaCodeRequest,
@@ -25,7 +28,12 @@ from app.schemas.auth import (
     RegisterResponse,
     StatusResponse,
 )
-from app.services.auth_service import AuthService
+from app.services.auth_service import SUBSCRIBER_ROLE, AuthService
+from app.services.invite_service import (
+    consume_invite,
+    preview_invite,
+    validate_invite_for_registration,
+)
 from app.services.login_service import LoginService
 from app.services.mfa_service import MfaService
 from app.services.session_service import SessionService
@@ -39,12 +47,41 @@ def _client(request: Request) -> tuple[str, str | None]:
     return source_ip, device
 
 
+@router.get("/invite/{token}")
+def get_invite_preview(token: str, db: DbSession) -> InvitePreviewResponse:
+    info = preview_invite(db, token)
+    return InvitePreviewResponse(
+        valid=info.valid,
+        role_name=info.role_name,
+        label=info.label,
+        selectable_roles=info.selectable_roles,
+        reason=info.reason,
+    )
+
+
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(
     data: RegisterRequest,
+    request: Request,
     service: Annotated[AuthService, Depends(get_auth_service)],
 ) -> RegisterResponse:
-    return RegisterResponse(id=service.register(data))
+    if not data.invite_token:
+        user_id = service.register(data, role=SUBSCRIBER_ROLE)
+        return RegisterResponse(id=user_id)
+
+    db_provider = request.app.dependency_overrides.get(get_db, get_db)
+    db_gen = db_provider()
+    db = next(db_gen)
+    try:
+        role, link = validate_invite_for_registration(db, data.invite_token, data.selected_role)
+        user_id = service.register(data, role=role)
+        consume_invite(db, link)
+    finally:
+        try:
+            next(db_gen)
+        except StopIteration:
+            pass
+    return RegisterResponse(id=user_id)
 
 
 @router.post("/login")

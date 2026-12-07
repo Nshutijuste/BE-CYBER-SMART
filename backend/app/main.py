@@ -10,6 +10,7 @@ from app.api.v1 import (
     detect,
     health,
     institutions,
+    invites,
     learn,
     me,
     reports,
@@ -51,3 +52,4 @@ app.include_router(alerts.router, prefix="/api/v1")
 app.include_router(assets.router, prefix="/api/v1")
 app.include_router(command_center.router, prefix="/api/v1")
 app.include_router(institutions.router, prefix="/api/v1")
+app.include_router(invites.router, prefix="/api/v1")

@@ -18,7 +18,7 @@ class AuthService:
         self._hasher = hasher
         self._breach = breach_checker
 
-    def register(self, data: RegisterRequest) -> uuid.UUID:
+    def register(self, data: RegisterRequest, *, role: str = SUBSCRIBER_ROLE) -> uuid.UUID:
         password = data.password.get_secret_value()
         if self._breach.is_breached(password):
             raise WeakPasswordError()
@@ -37,5 +37,5 @@ class AuthService:
             email=email,
             phone=data.phone,
             password_hash=password_hash,
-            role=SUBSCRIBER_ROLE,
+            role=role,
         )

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import CommandCenterIntelTabs from "@/components/CommandCenterIntelTabs";
+import CommandCenterInvitePanel from "@/components/CommandCenterInvitePanel";
 import KineticCard from "@/components/KineticCard";
 import { ApiRequestError, getJson, postJson } from "@/lib/api";
 
@@ -662,6 +663,9 @@ export default function CommandCenterWorkspace() {
 
       {/* Loophole Detector, Global Threat Learner & CISA KEV / OSV SBOM Tabs (w13-1..4) */}
       <CommandCenterIntelTabs />
+
+      {/* Admin-Controlled Role Invite Links */}
+      {data.operator.can_manage && <CommandCenterInvitePanel />}
     </div>
   );
 }
