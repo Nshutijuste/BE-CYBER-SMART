@@ -31,6 +31,11 @@ from app.services.asset_inventory import (
 )
 from app.services.asset_scoring import summarize_posture
 from app.services.bank_maturity import evaluate_bank_maturity
+from app.services.sbom_correlator import (
+    SbomComponent,
+    correlate_sbom_vulnerabilities,
+    extract_project_sbom,
+)
 
 router = APIRouter(prefix="/command-center", tags=["command-center"])
 
@@ -59,6 +64,17 @@ class LockdownRequest(BaseModel):
     action: LockdownActionLiteral
     reason: str = Field(min_length=4, max_length=240)
     client_platform: Literal["web", "desktop", "mobile"] = "web"
+
+
+class SbomPackageInput(BaseModel):
+    ecosystem: Literal["PyPI", "npm"] = "PyPI"
+    name: str = Field(min_length=1, max_length=120)
+    version: str = Field(min_length=1, max_length=60)
+
+
+class CustomSbomScanRequest(BaseModel):
+    packages: list[SbomPackageInput] = Field(min_length=1, max_length=250)
+    offline: bool = False
 
 
 @router.get("/overview")
@@ -145,6 +161,29 @@ def command_center_maturity(
     if not all_assets:
         all_assets = sync_asset_inventory(db, app=request.app)
     return evaluate_bank_maturity(all_assets)
+
+
+@router.get("/sbom-scan")
+def command_center_sbom_scan(
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+    offline: bool = False,
+) -> dict[str, Any]:
+    """Scan live project SBOM (PyPI + npm) against OSV.dev & CISA KEV with 24h SLA alerts."""
+    components = extract_project_sbom()
+    return correlate_sbom_vulnerabilities(components, offline=offline)
+
+
+@router.post("/sbom-scan")
+def command_center_custom_sbom_scan(
+    body: CustomSbomScanRequest,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> dict[str, Any]:
+    """Correlate a submitted external SBOM against OSV.dev & CISA KEV with 24h SLA alerts."""
+    components = [
+        SbomComponent(ecosystem=p.ecosystem, name=p.name, version=p.version)
+        for p in body.packages
+    ]
+    return correlate_sbom_vulnerabilities(components, offline=body.offline)
 
 
 @router.post("/actions/rescan")
