@@ -1,4 +1,5 @@
 from app.db.models.alert import CommunityAlert
+from app.db.models.asset import SecurityAsset
 from app.db.models.audit_entry import AuditEntry
 from app.db.models.content import ContentAudience, ContentItem, ContentTranslation
 from app.db.models.content_review import ContentReview
@@ -36,5 +37,6 @@ __all__ = [
     "RefreshToken",
     "Role",
     "ScamReport",
+    "SecurityAsset",
     "User",
 ]

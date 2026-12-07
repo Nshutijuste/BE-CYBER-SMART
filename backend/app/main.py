@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1 import (
     admin,
     alerts,
+    assets,
     auth,
     detect,
     health,
@@ -33,7 +34,7 @@ app.add_middleware(
         else None
     ),
     allow_credentials=True,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Content-Type", "X-CSRF-Token", "Authorization"],
 )
 
@@ -46,4 +47,5 @@ app.include_router(triage.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
 app.include_router(detect.router, prefix="/api/v1")
 app.include_router(alerts.router, prefix="/api/v1")
+app.include_router(assets.router, prefix="/api/v1")
 app.include_router(institutions.router, prefix="/api/v1")

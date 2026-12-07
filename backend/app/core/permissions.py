@@ -12,16 +12,30 @@ class Permission(StrEnum):
     MANAGE_USERS = "manage_users"
     MANAGE_CONTENT = "manage_content"
     READ_AUDIT = "read_audit"
+    READ_ASSETS = "read_assets"
+    MANAGE_ASSETS = "manage_assets"
 
 
 _EVERYONE = {Permission.READ_OWN_PROFILE}
 
 ROLE_PERMISSIONS: dict[str, frozenset[Permission]] = {
     "subscriber": frozenset(_EVERYONE | {Permission.MANAGE_OWN_REPORTS}),
-    "institution_admin": frozenset(_EVERYONE | {Permission.MANAGE_INSTITUTION}),
-    "analyst": frozenset(_EVERYONE | {Permission.REVIEW_CASES, Permission.PUBLISH_ALERTS}),
-    "system_admin": frozenset(_EVERYONE | {Permission.MANAGE_USERS, Permission.MANAGE_CONTENT}),
-    "auditor": frozenset(_EVERYONE | {Permission.READ_AUDIT}),
+    "institution_admin": frozenset(
+        _EVERYONE | {Permission.MANAGE_INSTITUTION, Permission.READ_ASSETS}
+    ),
+    "analyst": frozenset(
+        _EVERYONE | {Permission.REVIEW_CASES, Permission.PUBLISH_ALERTS, Permission.READ_ASSETS}
+    ),
+    "system_admin": frozenset(
+        _EVERYONE
+        | {
+            Permission.MANAGE_USERS,
+            Permission.MANAGE_CONTENT,
+            Permission.READ_ASSETS,
+            Permission.MANAGE_ASSETS,
+        }
+    ),
+    "auditor": frozenset(_EVERYONE | {Permission.READ_AUDIT, Permission.READ_ASSETS}),
 }
 
 # FR-AUTH-5: staff and institution admins must use a second step.
