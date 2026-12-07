@@ -61,7 +61,7 @@ export default function SubscriberDashboard() {
   const refreshCases = useCallback(async (reviewAll?: boolean) => {
     const [mineRes, queueRes] = await Promise.all([
       fetch("/api/v1/reports/mine"),
-      reviewAll ? fetch("/api/v1/reports/analyst/queue") : Promise.resolve(null),
+      reviewAll ? fetch("/api/v1/reports/queue") : Promise.resolve(null),
     ]);
     if (mineRes.ok) {
       setMyCases((await mineRes.json()) as MyCase[]);
@@ -87,7 +87,7 @@ export default function SubscriberDashboard() {
 
         const [casesRes, queueRes, progRes] = await Promise.all([
           fetch("/api/v1/reports/mine"),
-          reviewer ? fetch("/api/v1/reports/analyst/queue") : Promise.resolve(null),
+          reviewer ? fetch("/api/v1/reports/queue") : Promise.resolve(null),
           fetch("/api/v1/learn/progress"),
         ]);
         if (casesRes.ok) {

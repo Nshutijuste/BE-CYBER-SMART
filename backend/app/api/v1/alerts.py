@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -160,6 +160,7 @@ def publish_community_alert(
 
 @router.get("/operations", response_model=list[OperationalAlertOut])
 def list_operational_alerts(
+    request: Request,
     db: DbSession,
     _: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
 ) -> list[OperationalAlertOut]:
@@ -220,7 +221,7 @@ def list_operational_alerts(
 
     # 3. Live system security loopholes (PARADOX-01..07)
     try:
-        report = run_loophole_scan(db)
+        report = run_loophole_scan(app=request.app)
         for finding in report.get("findings", []):
             if finding.get("status") != "OPEN":
                 continue
@@ -240,7 +241,7 @@ def list_operational_alerts(
                     created_at=now,
                 )
             )
-    except SQLAlchemyError:
+    except (SQLAlchemyError, RuntimeError, ValueError):
         pass
 
     # 4. Degraded or low-scoring internal assets
@@ -257,7 +258,7 @@ def list_operational_alerts(
                     severity="critical" if scored["grade"] == "F" else "high",
                     title=f"Low Protection Asset: {asset.name} (Grade {scored['grade']})",
                     summary=(
-                        f"Category: {asset.category}, Score: {scored['protection_score']}/100, "
+                        f"Category: {asset.category}, Score: {scored['score']}/100, "
                         f"Tier: {asset.criticality_tier}."
                     ),
                     action_href="/command-center",
