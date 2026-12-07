@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import BreachChecker from "@/components/BreachChecker";
 import DetectWorkspace from "@/components/DetectWorkspace";
 import ReportScamForm from "@/components/ReportScamForm";
+import { roleLabel } from "@/lib/roleNav";
 
 type DashboardTab = "overview" | "report" | "detect" | "breach";
 
@@ -12,6 +13,9 @@ type MeResponse = {
   id: string;
   role: string;
   mfa_verified: boolean;
+  email?: string | null;
+  phone?: string | null;
+  display_name?: string | null;
 };
 
 type MyCase = {
@@ -129,10 +133,18 @@ export default function SubscriberDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#051a3f]">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Signed in subscriber · {user.role} {user.mfa_verified ? "· 2FA active" : ""}
+            Signed in as {roleLabel(user.role, user.role)} {user.mfa_verified ? "· 2FA active" : ""}
           </p>
-          <p className="mt-0.5 font-mono text-sm font-bold text-slate-900 dark:text-white">
-            Account ID: {user.id}
+          <p className="mt-0.5 text-base font-extrabold text-slate-900 dark:text-white">
+            {user.display_name || user.email || user.phone || "Active Account"}
+            {user.email && user.display_name ? (
+              <span className="ml-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                ({user.email})
+              </span>
+            ) : null}
+          </p>
+          <p className="mt-0.5 font-mono text-[11px] text-slate-400 dark:text-slate-500">
+            ID: {user.id}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

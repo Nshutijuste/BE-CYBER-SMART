@@ -21,6 +21,8 @@ class UserProfile:
     id: uuid.UUID
     role: str
     is_active: bool
+    email: str | None = None
+    phone: str | None = None
 
 
 @dataclass(frozen=True)

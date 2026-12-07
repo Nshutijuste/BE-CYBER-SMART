@@ -27,6 +27,8 @@ class CurrentUser:
     role: str
     permissions: frozenset[Permission]
     mfa_verified: bool
+    email: str | None = None
+    phone: str | None = None
 
 
 def _raw_token(request: Request) -> str | None:
@@ -58,6 +60,8 @@ def get_current_user(
         role=profile.role,
         permissions=permissions_for(profile.role),
         mfa_verified=claims.mfa,
+        email=profile.email,
+        phone=profile.phone,
     )
 
 

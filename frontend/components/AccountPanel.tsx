@@ -7,7 +7,15 @@ import type en from "@/i18n/dictionaries/en.json";
 import { getJson, postJson } from "@/lib/api";
 
 type AccountText = typeof en.account;
-type Me = { id: string; role: string; permissions: string[]; mfa_verified: boolean };
+type Me = {
+  id: string;
+  role: string;
+  permissions: string[];
+  mfa_verified: boolean;
+  email?: string | null;
+  phone?: string | null;
+  display_name?: string | null;
+};
 
 export default function AccountPanel({ text }: { text: AccountText }) {
   const router = useRouter();
@@ -35,6 +43,12 @@ export default function AccountPanel({ text }: { text: AccountText }) {
 
   return (
     <div className="mt-6 space-y-5 text-[17px] sm:text-[19px] text-slate-800 dark:text-slate-200">
+      {(me.display_name || me.email || me.phone) && (
+        <p>
+          <span className="font-semibold text-slate-900 dark:text-white">Signed in as:</span>{" "}
+          {me.display_name ? `${me.display_name} (${me.email ?? me.phone})` : (me.email ?? me.phone)}
+        </p>
+      )}
       <p>
         <span className="font-semibold text-slate-900 dark:text-white">{text.role}:</span> {me.role}
       </p>

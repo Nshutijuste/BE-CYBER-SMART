@@ -80,3 +80,6 @@ class MeResponse(BaseModel):
     role: str
     permissions: list[str]
     mfa_verified: bool
+    email: str | None = None
+    phone: str | None = None
+    display_name: str | None = None

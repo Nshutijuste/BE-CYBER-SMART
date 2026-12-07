@@ -70,10 +70,16 @@ class SqlUserRepository:
 
     def find_by_id(self, user_id: uuid.UUID) -> UserProfile | None:
         row = self._session.execute(
-            select(User.id, Role.name, User.is_active)
+            select(User.id, Role.name, User.is_active, User.email, User.phone)
             .join(Role, Role.id == User.role_id)
             .where(User.id == user_id)
         ).first()
         if row is None:
             return None
-        return UserProfile(id=row.id, role=row.name, is_active=row.is_active)
+        return UserProfile(
+            id=row.id,
+            role=row.name,
+            is_active=row.is_active,
+            email=row.email,
+            phone=row.phone,
+        )
