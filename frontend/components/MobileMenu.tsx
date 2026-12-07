@@ -2,9 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { getJson } from "@/lib/api";
-import { type NavLink, navLinksForRole, roleLabel } from "@/lib/roleNav";
+import {
+  type NavLink,
+  getCachedRole,
+  navLinksForRole,
+  roleLabel,
+  setCachedRole,
+} from "@/lib/roleNav";
 
 type AuthLink = { href: string; label: string; primary?: boolean };
 
@@ -12,33 +17,43 @@ export default function MobileMenu({
   links,
   authLinks,
   label,
+  initialRole = null,
 }: {
   links: NavLink[];
   authLinks?: AuthLink[];
   label: string;
+  initialRole?: string | null;
 }) {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [role, setRole] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(() => {
+    const cached = getCachedRole();
+    return initialRole ?? (cached !== undefined ? cached : null);
+  });
 
   useEffect(() => {
     let active = true;
-    const check = () => {
+    const sync = () => {
       getJson<{ role: string }>("/me")
         .then((me) => {
+          setCachedRole(me.role);
           if (active) setRole(me.role);
         })
         .catch(() => {
+          setCachedRole(null);
           if (active) setRole(null);
         });
     };
-    check();
-    window.addEventListener("bcs-auth-changed", check);
+    if (initialRole !== null) {
+      setCachedRole(initialRole);
+    } else if (getCachedRole() === undefined) {
+      sync();
+    }
+    window.addEventListener("bcs-auth-changed", sync);
     return () => {
       active = false;
-      window.removeEventListener("bcs-auth-changed", check);
+      window.removeEventListener("bcs-auth-changed", sync);
     };
-  }, [pathname]);
+  }, [initialRole]);
 
   const visibleLinks = navLinksForRole(role, links);
   const visibleAuthLinks: AuthLink[] | undefined = role

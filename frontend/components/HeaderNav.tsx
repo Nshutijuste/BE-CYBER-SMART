@@ -4,37 +4,53 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getJson } from "@/lib/api";
-import { type NavLink, navLinksForRole } from "@/lib/roleNav";
+import {
+  type NavLink,
+  getCachedRole,
+  navLinksForRole,
+  setCachedRole,
+} from "@/lib/roleNav";
 
 export default function HeaderNav({
   links,
   menuLabel,
+  initialRole = null,
 }: {
   links: NavLink[];
   menuLabel: string;
+  initialRole?: string | null;
 }) {
   const pathname = usePathname();
   const [activeHash, setActiveHash] = useState<string>("");
-  const [role, setRole] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(() => {
+    const cached = getCachedRole();
+    return initialRole ?? (cached !== undefined ? cached : null);
+  });
 
   useEffect(() => {
     let active = true;
-    const check = () => {
+    const sync = () => {
       getJson<{ role: string }>("/me")
         .then((me) => {
+          setCachedRole(me.role);
           if (active) setRole(me.role);
         })
         .catch(() => {
+          setCachedRole(null);
           if (active) setRole(null);
         });
     };
-    check();
-    window.addEventListener("bcs-auth-changed", check);
+    if (initialRole !== null) {
+      setCachedRole(initialRole);
+    } else if (getCachedRole() === undefined) {
+      sync();
+    }
+    window.addEventListener("bcs-auth-changed", sync);
     return () => {
       active = false;
-      window.removeEventListener("bcs-auth-changed", check);
+      window.removeEventListener("bcs-auth-changed", sync);
     };
-  }, [pathname]);
+  }, [initialRole]);
 
   const visibleLinks = navLinksForRole(role, links);
 
@@ -91,7 +107,7 @@ export default function HeaderNav({
   return (
     <nav
       aria-label={menuLabel}
-      className="hidden items-center gap-1.5 rounded-full border border-slate-400/50 bg-white/95 p-2 shadow-[0_8px_22px_-8px_rgba(0,41,102,0.18),0_2px_8px_-2px_rgba(15,23,42,0.1)] backdrop-blur-md dark:border-sky-400/22 dark:bg-[#081736]/85 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.65)] lg:flex"
+      className="hidden items-center gap-1 rounded-full border border-slate-400/50 bg-white/95 p-1.5 shadow-[0_8px_22px_-8px_rgba(0,41,102,0.18),0_2px_8px_-2px_rgba(15,23,42,0.1)] backdrop-blur-md dark:border-sky-400/22 dark:bg-[#081736]/85 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.65)] lg:flex"
     >
       {visibleLinks.map((l) => {
         const active = isActive(l.href);
@@ -100,7 +116,7 @@ export default function HeaderNav({
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`shrink-0 whitespace-nowrap rounded-full px-3.5 xl:px-4.5 py-2.5 text-[14px] xl:text-[14.5px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 xl:px-4 py-2 text-[13.5px] xl:text-[14px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-lime ${
               active
                 ? "bg-gradient-to-r from-[#00357a] to-[#0066ff] text-white shadow-sm shadow-[#0066ff]/30 dark:from-[#0052cc] dark:to-[#0066ff] dark:text-white dark:ring-1 dark:ring-sky-300/40 dark:shadow-[0_0_18px_rgba(56,189,248,0.3)]"
                 : "text-slate-700 hover:bg-[#0066ff]/8 hover:text-[#004181] dark:text-slate-200 dark:hover:bg-sky-400/12 dark:hover:text-white"

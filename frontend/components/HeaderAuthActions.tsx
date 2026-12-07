@@ -1,59 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getJson, postJson } from "@/lib/api";
-import { roleLabel } from "@/lib/roleNav";
+import { getCachedRole, roleLabel, setCachedRole } from "@/lib/roleNav";
 
 export default function HeaderAuthActions({
   loginLabel,
   registerLabel,
   logoutLabel,
   accountLabel,
+  initialRole = null,
 }: {
   loginLabel: string;
   registerLabel: string;
   logoutLabel: string;
   accountLabel: string;
+  initialRole?: string | null;
 }) {
-  const pathname = usePathname();
   const router = useRouter();
-  const [signedIn, setSignedIn] = useState(false);
-  const [role, setRole] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(() => {
+    const cached = getCachedRole();
+    return initialRole ?? (cached !== undefined ? cached : null);
+  });
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const check = () => {
+    const sync = () => {
       getJson<{ role: string }>("/me")
         .then((me) => {
-          if (active) {
-            setSignedIn(true);
-            setRole(me.role);
-          }
+          setCachedRole(me.role);
+          if (active) setRole(me.role);
         })
         .catch(() => {
-          if (active) {
-            setSignedIn(false);
-            setRole(null);
-          }
+          setCachedRole(null);
+          if (active) setRole(null);
         });
     };
 
-    check();
-    window.addEventListener("bcs-auth-changed", check);
+    if (initialRole !== null) {
+      setCachedRole(initialRole);
+    } else if (getCachedRole() === undefined) {
+      sync();
+    }
+    window.addEventListener("bcs-auth-changed", sync);
     return () => {
       active = false;
-      window.removeEventListener("bcs-auth-changed", check);
+      window.removeEventListener("bcs-auth-changed", sync);
     };
-  }, [pathname]);
+  }, [initialRole]);
 
   async function handleLogout() {
     setLoggingOut(true);
     try {
       await postJson("/auth/logout").catch(() => undefined);
-      setSignedIn(false);
+      setCachedRole(null);
+      setRole(null);
       window.dispatchEvent(new Event("bcs-auth-changed"));
       router.push("/login");
       router.refresh();
@@ -62,7 +66,7 @@ export default function HeaderAuthActions({
     }
   }
 
-  if (signedIn) {
+  if (role) {
     return (
       <>
         <Link

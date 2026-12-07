@@ -1,5 +1,6 @@
 from typing import Annotated
 
+import segno
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.api.auth_deps import CurrentUser, csrf_protect, get_current_user
@@ -161,8 +162,16 @@ def mfa_setup(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     mfa: Annotated[MfaService, Depends(get_mfa_service)],
 ) -> MfaSetupResponse:
-    setup = mfa.begin_setup(user.id, account_label=str(user.id))
-    return MfaSetupResponse(secret=setup.secret, otpauth_uri=setup.otpauth_uri)
+    label = user.email or user.phone or str(user.id)
+    setup = mfa.begin_setup(user.id, account_label=label)
+    qr_svg = segno.make(setup.otpauth_uri).svg_data_uri(
+        scale=6, border=2, dark="#030B1C", light="#FFFFFF"
+    )
+    return MfaSetupResponse(
+        secret=setup.secret,
+        otpauth_uri=setup.otpauth_uri,
+        qr_svg_data_uri=qr_svg,
+    )
 
 
 @router.post("/mfa/confirm", dependencies=[Depends(csrf_protect)])

@@ -69,6 +69,7 @@ class MfaCodeRequest(BaseModel):
 class MfaSetupResponse(BaseModel):
     secret: str
     otpauth_uri: str
+    qr_svg_data_uri: str = ""
 
 
 class StatusResponse(BaseModel):

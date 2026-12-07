@@ -3,6 +3,16 @@ export type NavLink = {
   label: string;
 };
 
+let _cachedRole: string | null | undefined = undefined;
+
+export function getCachedRole(): string | null | undefined {
+  return _cachedRole;
+}
+
+export function setCachedRole(role: string | null): void {
+  _cachedRole = role;
+}
+
 const ROLE_BADGE_LABELS: Record<string, string> = {
   system_admin: "System Admin",
   institution_admin: "Institution Admin",
@@ -25,20 +35,23 @@ export function navLinksForRole(role: string | null, publicLinks: NavLink[]): Na
         { href: "/institutions", label: "Institutions" },
         { href: "/dashboard", label: "Dashboard" },
         { href: "/alerts", label: "Alerts" },
+        { href: "/learn", label: "Learn" },
       ];
     case "institution_admin":
       return [
         { href: "/institutions", label: "Institutions" },
         { href: "/command-center", label: "Command Center" },
-        { href: "/detect", label: "Detect" },
+        { href: "/dashboard", label: "Dashboard" },
         { href: "/alerts", label: "Alerts" },
+        { href: "/learn", label: "Learn" },
       ];
     case "analyst":
       return [
         { href: "/analyst", label: "Analyst" },
         { href: "/command-center", label: "Command Center" },
-        { href: "/detect", label: "Detect" },
+        { href: "/dashboard", label: "Dashboard" },
         { href: "/alerts", label: "Alerts" },
+        { href: "/learn", label: "Learn" },
       ];
     case "auditor":
       return [

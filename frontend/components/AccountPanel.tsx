@@ -20,6 +20,7 @@ type Me = {
 type MfaSetup = {
   secret: string;
   otpauth_uri: string;
+  qr_svg_data_uri?: string;
 };
 
 function formatSecret(secret: string): string {
@@ -169,10 +170,28 @@ export default function AccountPanel({ text }: { text: AccountText }) {
               {mfaBusy ? "Generating key…" : "Set Up 2-Step Verification"}
             </button>
           ) : (
-            <form onSubmit={confirmMfa} className="space-y-3">
+            <form onSubmit={confirmMfa} className="space-y-4">
+              {mfaSetup.qr_svg_data_uri && (
+                <div className="space-y-2">
+                  <p className="text-[12px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    1. Scan this QR Code with your Authenticator App
+                  </p>
+                  <div className="inline-block rounded-[8px] border border-slate-300 bg-white p-2.5 shadow-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={mfaSetup.qr_svg_data_uri}
+                      alt="2-Step Verification QR Code"
+                      width={184}
+                      height={184}
+                      className="block rounded-[4px]"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <p className="text-[12px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  1. Enter this Setup Key in your Authenticator App (Time-based / TOTP)
+                  Or enter this Setup Key manually (Time-based / TOTP)
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <code className="rounded-[8px] border border-slate-300 bg-white px-3 py-2 font-mono text-[14px] font-bold tracking-wider text-slate-900 dark:border-white/15 dark:bg-[#030B1C] dark:text-sky-200">
