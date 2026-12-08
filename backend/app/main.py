@@ -10,6 +10,7 @@ from app.api.v1 import (
     command_center,
     detect,
     extension,
+    hardening,
     health,
     institutions,
     invites,
@@ -21,12 +22,14 @@ from app.api.v1 import (
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
+from app.core.security_headers import SecurityHeadersMiddleware
 
 settings = get_settings()
 configure_logging("DEBUG" if settings.app_env == "development" else "INFO")
 
 app = FastAPI(title="BE CYBER SMART")
 register_error_handlers(app)
+app.add_middleware(SecurityHeadersMiddleware)
 
 # Only our own website may call the API with cookies.
 app.add_middleware(
@@ -57,3 +60,4 @@ app.include_router(institutions.router, prefix="/api/v1")
 app.include_router(invites.router, prefix="/api/v1")
 app.include_router(extension.router, prefix="/api/v1")
 app.include_router(clients.router, prefix="/api/v1")
+app.include_router(hardening.router, prefix="/api/v1")
