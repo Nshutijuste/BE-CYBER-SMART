@@ -24,9 +24,17 @@ type CheckItem = {
 type ProofOfImpact = {
   generated_at: string;
   consent_verified: boolean;
+  organization_profile?: {
+    detected_sector: string;
+    system_purpose_note: string;
+    executive_plain_summary: string;
+    plain_english_findings: string[];
+  };
   blast_radius_summary: string;
   dns_evidence: {
     domain: string;
+    resolved_ips?: string[];
+    mx_records?: string[];
     root_txt_records: string[];
     dmarc_txt_records: string[];
     spf_present: boolean;
@@ -36,6 +44,9 @@ type ProofOfImpact = {
   http_evidence: {
     url: string;
     reachable: boolean;
+    http_status?: number | null;
+    page_title?: string;
+    meta_description?: string;
     captured_headers: Record<string, string>;
     missing_security_headers: string[];
   };
@@ -88,6 +99,7 @@ export default function InstitutionProofPanel() {
   const [scanningId, setScanningId] = useState<string | null>(null);
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -152,6 +164,25 @@ export default function InstitutionProofPanel() {
       setError(e instanceof ApiRequestError ? e.message : "Could not confirm DNS verification.");
     } finally {
       setVerifyingId(null);
+    }
+  }
+
+  async function handleDelete(inst: InstitutionRow) {
+    if (!window.confirm(`Remove institution "${inst.name}" (${inst.domain})? This cannot be undone.`)) {
+      return;
+    }
+    setDeletingId(inst.id);
+    setError(null);
+    try {
+      await postJson(`/institutions/${inst.id}/delete`);
+      setInstitutions((prev) => prev.filter((row) => row.id !== inst.id));
+      if (scanResult?.institution_id === inst.id) {
+        setScanResult(null);
+      }
+    } catch (e) {
+      setError(e instanceof ApiRequestError ? e.message : "Could not remove institution.");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -285,6 +316,16 @@ export default function InstitutionProofPanel() {
                         Download Proof PDF
                       </a>
                     )}
+                    {canApprove && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(row)}
+                        disabled={deletingId === row.id}
+                        className="cursor-pointer rounded-[8px] border border-[#E53935]/50 bg-[#E53935]/10 px-3.5 py-2 text-[13px] font-bold text-[#c62828] hover:bg-[#E53935]/20 dark:text-[#fca5a5] disabled:opacity-50 transition-colors"
+                      >
+                        {deletingId === row.id ? "Removing…" : "Remove"}
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -328,10 +369,37 @@ export default function InstitutionProofPanel() {
             </div>
           </div>
 
+          {/* Part I: Formal Executive Briefing (Non-Technical) */}
+          {proof.organization_profile && (
+            <div className="rounded-[8px] border border-[#1D64EC]/35 bg-[#1D64EC]/6 p-5 space-y-3 dark:border-sky-400/25 dark:bg-[#08224e]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[13px] font-extrabold uppercase tracking-wider text-[#1D64EC] dark:text-sky-300">
+                  Part I · Formal Executive Briefing (Plain Language)
+                </p>
+                <span className="rounded-[6px] border border-[#1D64EC]/40 bg-white px-2.5 py-0.5 text-[12px] font-bold text-[#00357a] dark:border-sky-400/35 dark:bg-[#030B1C] dark:text-sky-200">
+                  {proof.organization_profile.detected_sector}
+                </span>
+              </div>
+              <p className="text-[14.5px] leading-relaxed text-slate-900 dark:text-white">
+                {proof.organization_profile.system_purpose_note}
+              </p>
+              <p className="text-[14px] font-semibold leading-relaxed text-slate-700 dark:text-slate-200">
+                {proof.organization_profile.executive_plain_summary}
+              </p>
+              {proof.organization_profile.plain_english_findings.length > 0 && (
+                <ul className="list-disc space-y-1.5 pl-5 text-[13.5px] text-slate-800 dark:text-slate-200">
+                  {proof.organization_profile.plain_english_findings.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
           {/* 1. Executive Blast Radius */}
           <div className="rounded-[8px] border border-[#E53935]/45 bg-[#E53935]/10 p-4 sm:p-5 space-y-1.5">
             <p className="text-[13px] font-extrabold uppercase tracking-wider text-[#c62828] dark:text-[#fca5a5]">
-              1. Attacker Blast Radius (Executive Impact)
+              Part II · Technical Verification &amp; Attacker Blast Radius
             </p>
             <p className="text-[14.5px] font-semibold leading-relaxed text-slate-900 dark:text-white">
               {proof.blast_radius_summary}
@@ -342,12 +410,24 @@ export default function InstitutionProofPanel() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-[8px] border border-slate-200 bg-slate-50 p-4 dark:border-sky-400/18 dark:bg-[#08224e] space-y-2.5">
               <p className="text-[13px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
-                2A. Live DNS &amp; Email Spoofing Proof
+                2A. Live DNS &amp; Network Verification Proof
               </p>
               <p className="text-[13.5px] font-bold text-slate-900 dark:text-white">
                 {proof.dns_evidence.email_spoofing_verdict}
               </p>
               <div className="font-mono text-[12px] text-slate-600 dark:text-slate-300 space-y-1">
+                <p>
+                  Resolved IP(s):{" "}
+                  {proof.dns_evidence.resolved_ips && proof.dns_evidence.resolved_ips.length > 0
+                    ? proof.dns_evidence.resolved_ips.join(", ")
+                    : "(no public A/AAAA record returned)"}
+                </p>
+                <p>
+                  Mail Servers (MX):{" "}
+                  {proof.dns_evidence.mx_records && proof.dns_evidence.mx_records.length > 0
+                    ? proof.dns_evidence.mx_records.join(" | ")
+                    : "(no MX record returned)"}
+                </p>
                 <p>
                   SPF ({proof.dns_evidence.spf_present ? "Present" : "MISSING"}):{" "}
                   {proof.dns_evidence.root_txt_records.length > 0
@@ -365,11 +445,19 @@ export default function InstitutionProofPanel() {
 
             <div className="rounded-[8px] border border-slate-200 bg-slate-50 p-4 dark:border-sky-400/18 dark:bg-[#08224e] space-y-2.5">
               <p className="text-[13px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
-                2B. Live HTTPS Security Headers ({proof.http_evidence.url})
+                2B. Live HTTPS &amp; Site Fingerprint ({proof.http_evidence.url})
               </p>
               <p className="text-[13.5px] font-semibold text-slate-800 dark:text-slate-200">
-                Status: {proof.http_evidence.reachable ? "Reachable over HTTPS" : "Unreachable during passive probe"}
+                Status:{" "}
+                {proof.http_evidence.reachable
+                  ? `Reachable (HTTP ${proof.http_evidence.http_status ?? "OK"})`
+                  : "Unreachable during passive probe"}
               </p>
+              {proof.http_evidence.page_title && (
+                <p className="text-[12.5px] text-slate-700 dark:text-sky-100">
+                  Live Page Title: <strong>{proof.http_evidence.page_title}</strong>
+                </p>
+              )}
               {proof.http_evidence.missing_security_headers.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {proof.http_evidence.missing_security_headers.map((h) => (

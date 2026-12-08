@@ -216,6 +216,20 @@ def admin_verify_institution_domain(
     return _to_institution_out(inst)
 
 
+@router.post("/{institution_id}/delete")
+def delete_institution(
+    institution_id: str,
+    _admin: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_USERS))],
+    db: DbSession,
+) -> dict[str, str]:
+    """Remove a registered institution and its cascading records (system_admin with MFA only)."""
+    inst = _get_institution_or_404(db, institution_id)
+    deleted_id = str(inst.id)
+    db.delete(inst)
+    db.commit()
+    return {"status": "deleted", "id": deleted_id}
+
+
 @router.patch("/{institution_id}/approval", response_model=InstitutionOut)
 def approve_or_reject_institution(
     institution_id: str,

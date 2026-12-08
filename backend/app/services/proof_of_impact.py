@@ -1,8 +1,9 @@
 """Consent-gated Proof-of-Impact evidence builder for verified institutions.
 
-Shows real live DNS/HTTP posture and live database/user records (strictly hiding
-passwords, MFA secrets, and raw cryptographic keys) so executives immediately see
-what an attacker can reach if vulnerabilities are left unfixed.
+Shows real live DNS/HTTP verification proof (IPs, MX, TXT, live homepage title),
+a formal plain-English executive note explaining what the system does and why the
+findings matter to non-technical leaders, AND live database/user records (strictly
+hiding passwords, MFA secrets, and raw cryptographic keys).
 """
 
 from __future__ import annotations
@@ -28,9 +29,142 @@ from app.schemas.institution import (
     DnsEvidenceOut,
     ExposedUserRecord,
     HttpEvidenceOut,
+    OrganizationProfileOut,
     ProofOfImpactOut,
 )
 from app.services.sme_scanner import SmeScanResult
+
+_SECTOR_RULES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "Hospital / Healthcare Institution",
+        "delivers healthcare, medical, or clinical services where patient trust, appointment portals, and confidential health communications must be strictly protected",
+        ("hospital", "clinic", "health", "medical", "pharma", "doctor", "patient", "care", "med"),
+    ),
+    (
+        "Bank / Financial Institution",
+        "provides banking, payments, credit, or financial services where spoofed emails or compromised accounts directly threaten customer funds",
+        ("bank", "finance", "credit", "sacco", "microfinance", "pay", "wallet", "capital", "insur", "bk.rw"),
+    ),
+    (
+        "Telecom / Mobile Money Operator",
+        "operates telecommunications or mobile money services frequently targeted by SIM-swap, USSD, and brand-impersonation scammers",
+        ("telecom", "momo", "mtn", "airtel", "mobile", "network", "isp", "fiber"),
+    ),
+    (
+        "Government / Public Service Portal",
+        "provides public administration or citizen e-services where impersonation can deceive citizens into sharing national IDs or fees",
+        (".gov", "gov.rw", "ministry", "authority", "public", "municipality", "irembo", "rra", "citizen"),
+    ),
+    (
+        "Education / University Institution",
+        "serves students, parents, and faculty with academic portals, tuition notices, and institutional email accounts",
+        ("university", "school", "college", "academy", "edu", "ac.rw", "institute", "student"),
+    ),
+    (
+        "Media, Creative Studio & Digital Production",
+        "operates a creative studio, media production, or digital agency website serving commercial clients and online bookings",
+        ("studio", "media", "film", "photo", "music", "design", "creative", "production", "agency"),
+    ),
+    (
+        "E-Commerce & Commercial Enterprise",
+        "operates an online business platform interacting with customers, invoices, and digital orders",
+        ("shop", "store", "market", "mart", "commerce", "hotel", "travel", "logistics", "delivery"),
+    ),
+)
+
+
+def _infer_organization_profile(
+    inst: Institution,
+    scan: SmeScanResult,
+    *,
+    spoofing_possible: bool,
+    missing_headers: list[str],
+    users_without_mfa: int,
+) -> OrganizationProfileOut:
+    blob = f"{inst.name} {inst.domain} {scan.page_title} {scan.meta_description}".lower()
+
+    sector = "Digital Organization / Web Platform"
+    sector_desc = (
+        "operates a public-facing digital platform and email domain serving clients, "
+        "partners, and staff online"
+    )
+    for label, desc, keywords in _SECTOR_RULES:
+        if any(kw in blob for kw in keywords):
+            sector = label
+            sector_desc = desc
+            break
+
+    if scan.page_title:
+        live_desc = f' Live homepage title observed: "{scan.page_title}".'
+        if scan.meta_description:
+            live_desc += f' Site summary: "{scan.meta_description}".'
+    elif scan.resolved_ips:
+        live_desc = (
+            f" Live DNS resolution confirmed active server(s) at {', '.join(scan.resolved_ips[:3])}, "
+            "though no public HTML title was returned during the passive check."
+        )
+    else:
+        live_desc = (
+            " Passive check could not reach a live HTML homepage on this domain at scan time "
+            "(either DNS is not publicly pointing to a web server yet or the host blocked passive probes)."
+        )
+
+    purpose_note = (
+        f"Based on live verification of {inst.name} ({inst.domain}), this system is classified as a "
+        f"{sector} that {sector_desc}.{live_desc}"
+    )
+
+    plain_findings: list[str] = []
+    if spoofing_possible:
+        plain_findings.append(
+            f"Email Impersonation Risk: Anyone on the internet can currently send fake emails that "
+            f"appear to come officially from {inst.domain} (such as fake invoices, payment requests, "
+            f"or password resets) because email-authentication records (SPF/DMARC) are incomplete."
+        )
+    else:
+        plain_findings.append(
+            f"Email Protection Active: {inst.domain} has published email-authentication records "
+            "that help mail providers reject forged messages pretending to be your organization."
+        )
+
+    if not scan.http_status:
+        plain_findings.append(
+            f"Website Reachability Notice: https://{inst.domain} did not respond to our secure HTTPS check. "
+            "Visitors or automated security monitors may be unable to verify an encrypted connection."
+        )
+    elif missing_headers:
+        plain_findings.append(
+            f"Browser Safety Controls Missing: The website at https://{inst.domain} is reachable "
+            f"(HTTP {scan.http_status}), but it is missing {len(missing_headers)} standard browser "
+            "protection header(s) that stop attackers from hijacking visitor sessions or embedding fake overlays."
+        )
+    else:
+        plain_findings.append(
+            f"Website Browser Protections Active: https://{inst.domain} responded over HTTPS with "
+            "recommended browser protection headers enabled."
+        )
+
+    if users_without_mfa > 0:
+        plain_findings.append(
+            f"Account Takeover Exposure: {users_without_mfa} active account(s) in the connected database "
+            "do not have 2-Step Verification (MFA) enabled. A single stolen password would grant full login access."
+        )
+
+    failed_count = sum(1 for c in scan.checks if not c.passed)
+    executive_summary = (
+        f"Executive Assessment for {inst.name} ({inst.domain}): Our automated verification rated the "
+        f"external security posture at {scan.score}% (Grade {scan.grade}), with {failed_count} of "
+        f"{len(scan.checks)} key safeguards needing attention. In practical terms, leaving these gaps open "
+        f"makes it significantly easier for scammers to impersonate {inst.name} to your clients or staff "
+        "and increases the impact of any stolen credentials."
+    )
+
+    return OrganizationProfileOut(
+        detected_sector=sector,
+        system_purpose_note=purpose_note,
+        executive_plain_summary=executive_summary,
+        plain_english_findings=plain_findings,
+    )
 
 
 def collect_database_exposure(
@@ -109,9 +243,9 @@ def build_institution_proof_of_impact(
     http_headers: dict[str, str] | None = None,
 ) -> ProofOfImpactOut:
     """Assemble live, password-safe Proof-of-Impact evidence for a verified institution."""
-    root_txt = root_txt_records or []
-    dmarc_txt = dmarc_txt_records or []
-    headers = http_headers or {}
+    root_txt = root_txt_records if root_txt_records is not None else list(scan.root_txt_records)
+    dmarc_txt = dmarc_txt_records if dmarc_txt_records is not None else list(scan.dmarc_txt_records)
+    headers = http_headers if http_headers is not None else (scan.captured_headers or {})
 
     spf_present = any("v=spf1" in r.lower() for r in root_txt)
     dmarc_present = any("v=dmarc1" in r.lower() for r in dmarc_txt)
@@ -119,6 +253,8 @@ def build_institution_proof_of_impact(
 
     dns_evidence = DnsEvidenceOut(
         domain=inst.domain,
+        resolved_ips=list(scan.resolved_ips),
+        mx_records=list(scan.mx_records),
         root_txt_records=root_txt[:10],
         dmarc_txt_records=dmarc_txt[:10],
         spf_present=spf_present,
@@ -141,13 +277,24 @@ def build_institution_proof_of_impact(
     captured = {k: v for k, v in headers.items() if k in (*watched_headers, "server")}
     missing = [h for h in watched_headers if h not in headers]
     http_evidence = HttpEvidenceOut(
-        url=f"https://{inst.domain}",
+        url=scan.final_url or f"https://{inst.domain}",
         reachable=len(headers) > 0,
+        http_status=scan.http_status,
+        page_title=scan.page_title,
+        meta_description=scan.meta_description,
         captured_headers=captured,
         missing_security_headers=missing,
     )
 
     tables_summary, exposed_users, users_without_mfa = collect_database_exposure(db)
+
+    org_profile = _infer_organization_profile(
+        inst,
+        scan,
+        spoofing_possible=spoofing_possible,
+        missing_headers=missing,
+        users_without_mfa=users_without_mfa,
+    )
 
     failed_checks = [c for c in scan.checks if not c.passed]
     total_users = next((t.row_count for t in tables_summary if t.table_name == "users"), 0)
@@ -178,6 +325,7 @@ def build_institution_proof_of_impact(
     return ProofOfImpactOut(
         generated_at=datetime.now(UTC),
         consent_verified=bool(inst.domain_verified and inst.approval_status == "approved"),
+        organization_profile=org_profile,
         blast_radius_summary=blast_radius,
         dns_evidence=dns_evidence,
         http_evidence=http_evidence,

@@ -147,6 +147,11 @@ def test_institution_proof_pdf_and_admin_dns_override(proof_env):
     assert ov.status_code == 200
     assert ov.json()["domain_verified"] is True
 
+    # System admin can delete an institution cleanly
+    deleted = client.post(f"/api/v1/institutions/{pending_id}/delete")
+    assert deleted.status_code == 200
+    assert deleted.json()["status"] == "deleted"
+
     # Download Command Center Executive Proof PDF
     cc_pdf = client.get("/api/v1/command-center/report/pdf")
     assert cc_pdf.status_code == 200

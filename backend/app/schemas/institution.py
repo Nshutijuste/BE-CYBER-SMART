@@ -83,6 +83,8 @@ class SmeCheckItemOut(BaseModel):
 
 class DnsEvidenceOut(BaseModel):
     domain: str
+    resolved_ips: list[str] = Field(default_factory=list)
+    mx_records: list[str] = Field(default_factory=list)
     root_txt_records: list[str]
     dmarc_txt_records: list[str]
     spf_present: bool
@@ -93,8 +95,18 @@ class DnsEvidenceOut(BaseModel):
 class HttpEvidenceOut(BaseModel):
     url: str
     reachable: bool
+    http_status: int | None = None
+    page_title: str = ""
+    meta_description: str = ""
     captured_headers: dict[str, str]
     missing_security_headers: list[str]
+
+
+class OrganizationProfileOut(BaseModel):
+    detected_sector: str
+    system_purpose_note: str
+    executive_plain_summary: str
+    plain_english_findings: list[str] = Field(default_factory=list)
 
 
 class DatabaseTableSnapshot(BaseModel):
@@ -117,6 +129,7 @@ class ExposedUserRecord(BaseModel):
 class ProofOfImpactOut(BaseModel):
     generated_at: datetime
     consent_verified: bool
+    organization_profile: OrganizationProfileOut
     blast_radius_summary: str
     dns_evidence: DnsEvidenceOut
     http_evidence: HttpEvidenceOut

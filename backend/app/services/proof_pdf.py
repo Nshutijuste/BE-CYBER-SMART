@@ -100,18 +100,61 @@ def build_institution_proof_pdf(
     scan: SmeScanResult,
     proof: ProofOfImpactOut,
 ) -> bytes:
-    """Build a downloadable PDF Proof-of-Impact report for a verified institution."""
+    """Build a dual-audience PDF report: Formal Executive Briefing + Technical Forensic Proof."""
     ts = proof.generated_at.strftime("%Y-%m-%d %H:%M UTC")
     pdf = _new_doc(
-        "BE CYBER SMART - Executive Proof-of-Impact Report",
-        f"Institution: {inst.name} ({inst.domain})   |   Score: {scan.score}% (Grade {scan.grade})   |   {ts}",
+        "BE CYBER SMART - Formal Security & Proof-of-Impact Report",
+        f"Organization: {inst.name} ({inst.domain})   |   Score: {scan.score}% (Grade {scan.grade})   |   {ts}",
     )
 
-    _section(pdf, "1. Attacker Blast Radius (Executive Summary)")
+    # ---- PART I: FORMAL EXECUTIVE BRIEFING (NON-TECHNICAL) ----
+    _section(pdf, "PART I - FORMAL EXECUTIVE BRIEFING (FOR LEADERSHIP & NON-TECHNICAL READERS)")
+    pdf.set_x(14)
+    pdf.set_font("Helvetica", "B", 9.5)
+    pdf.multi_cell(
+        182,
+        5.5,
+        _safe(f"System Classification: {proof.organization_profile.detected_sector}"),
+    )
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_x(14)
+    pdf.multi_cell(182, 5.5, _safe(proof.organization_profile.system_purpose_note))
+    pdf.ln(1.5)
+    pdf.set_x(14)
+    pdf.multi_cell(182, 5.5, _safe(proof.organization_profile.executive_plain_summary))
+    pdf.ln(1.5)
+    pdf.set_x(14)
+    pdf.set_font("Helvetica", "B", 9.5)
+    pdf.cell(0, 6, "What This Means in Plain Language:", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 9)
+    for finding in proof.organization_profile.plain_english_findings:
+        pdf.set_x(14)
+        pdf.multi_cell(182, 5.2, _safe(f"- {finding}"))
+
+    # ---- PART II: TECHNICAL VERIFICATION & LIVE FORENSIC PROOF ----
+    _section(pdf, "PART II - TECHNICAL VERIFICATION & LIVE FORENSIC PROOF (FOR IT & SECURITY)")
     pdf.set_x(14)
     pdf.multi_cell(182, 5.5, _safe(proof.blast_radius_summary))
 
-    _section(pdf, "2. Live DNS & Email Spoofing Evidence")
+    _section(pdf, "1. Live DNS & Network Resolution Verification")
+    pdf.set_x(14)
+    pdf.multi_cell(
+        182,
+        5,
+        _safe(
+            "Resolved IP Address(es) (A/AAAA): "
+            + (", ".join(proof.dns_evidence.resolved_ips) or "(no public A/AAAA record returned)")
+        ),
+    )
+    pdf.set_x(14)
+    pdf.multi_cell(
+        182,
+        5,
+        _safe(
+            "Mail Servers (MX): "
+            + (", ".join(proof.dns_evidence.mx_records) or "(no MX record returned)")
+        ),
+    )
     pdf.set_x(14)
     pdf.multi_cell(182, 5.5, _safe(proof.dns_evidence.email_spoofing_verdict))
     pdf.set_x(14)
@@ -133,7 +176,17 @@ def build_institution_proof_pdf(
         ),
     )
 
-    _section(pdf, "3. Live HTTPS & Security Controls Check")
+    _section(pdf, "2. Live HTTPS & Security Controls Check")
+    pdf.set_x(14)
+    pdf.multi_cell(
+        182,
+        5,
+        _safe(
+            f"Endpoint: {proof.http_evidence.url} | HTTP Status: "
+            f"{proof.http_evidence.http_status or 'Unreachable'}"
+            + (f' | Title: "{proof.http_evidence.page_title}"' if proof.http_evidence.page_title else "")
+        ),
+    )
     for chk in scan.checks:
         tag = "PASS" if chk.passed else "FAIL"
         pdf.set_x(14)
@@ -151,7 +204,7 @@ def build_institution_proof_pdf(
 
     _render_db_and_users(pdf, proof.tables_summary, proof.exposed_users)
 
-    _section(pdf, "4. Prioritized Remediation Plan")
+    _section(pdf, "3. Prioritized Remediation Plan")
     for idx, step in enumerate(proof.remediation_steps, start=1):
         pdf.set_x(14)
         pdf.multi_cell(182, 5.5, _safe(f"{idx}. {step}"))
