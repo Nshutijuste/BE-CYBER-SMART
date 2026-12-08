@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import InstitutionAssetsDrawer from "@/components/InstitutionAssetsDrawer";
 import { ApiRequestError, getJson, postJson } from "@/lib/api";
 
 type InstitutionRow = {
@@ -100,6 +101,7 @@ export default function InstitutionProofPanel() {
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [managingId, setManagingId] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -241,11 +243,13 @@ export default function InstitutionProofPanel() {
           <div className="space-y-3">
             {institutions.map((row) => {
               const ready = row.domain_verified && row.approval_status === "approved";
+              const isManaging = managingId === row.id;
               return (
                 <div
                   key={row.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-slate-200 bg-slate-50 p-4 dark:border-sky-400/18 dark:bg-[#08224e]"
+                  className="rounded-[8px] border border-slate-200 bg-slate-50 p-4 dark:border-sky-400/18 dark:bg-[#08224e]"
                 >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[15px] font-extrabold text-slate-950 dark:text-white">
@@ -309,12 +313,21 @@ export default function InstitutionProofPanel() {
                       {scanningId === row.id ? "Scanning & Gathering Proof…" : "Run Scan & Proof of Impact"}
                     </button>
                     {ready && (
-                      <a
-                        href={`/api/v1/institutions/${row.id}/proof-of-impact/pdf`}
-                        className="inline-flex items-center rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-[13.5px] font-bold text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
-                      >
-                        Download Proof PDF
-                      </a>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setManagingId(isManaging ? null : row.id)}
+                          className="cursor-pointer rounded-[8px] border border-[#1D64EC]/45 bg-[#1D64EC]/10 px-4 py-2 text-[13.5px] font-bold text-[#1D64EC] hover:bg-[#1D64EC]/20 dark:border-sky-400/35 dark:bg-sky-400/12 dark:text-sky-200 dark:hover:bg-sky-400/22 transition-colors"
+                        >
+                          {isManaging ? "Hide Senders & Alerts" : "Senders & Alerts"}
+                        </button>
+                        <a
+                          href={`/api/v1/institutions/${row.id}/proof-of-impact/pdf`}
+                          className="inline-flex items-center rounded-[8px] border border-slate-300 bg-white px-4 py-2 text-[13.5px] font-bold text-slate-800 shadow-xs hover:bg-slate-100 dark:border-sky-400/35 dark:bg-[#0a2a5e] dark:text-white dark:hover:bg-[#113d82] transition-colors"
+                        >
+                          Download Proof PDF
+                        </a>
+                      </>
                     )}
                     {canApprove && (
                       <button
@@ -327,6 +340,14 @@ export default function InstitutionProofPanel() {
                       </button>
                     )}
                   </div>
+                  </div>
+                  {ready && isManaging && (
+                    <InstitutionAssetsDrawer
+                      institutionId={row.id}
+                      institutionName={row.name}
+                      domain={row.domain}
+                    />
+                  )}
                 </div>
               );
             })}
