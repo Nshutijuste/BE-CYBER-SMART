@@ -89,10 +89,10 @@ export default function WorkspaceScopeBar({
       className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#0052cc]/60 bg-gradient-to-r from-[#00357a] to-[#0066ff] px-4 py-3 text-white shadow-[0_14px_30px_-10px_rgba(0,65,129,0.45)] dark:border-sky-300/35 dark:from-[#002966] dark:to-[#0052cc] dark:shadow-[0_16px_34px_-12px_rgba(0,0,0,0.85),0_0_22px_rgba(0,102,255,0.22)]"
     >
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="inline-flex items-center gap-2 pr-1 text-[12px] font-extrabold uppercase tracking-wider text-sky-100">
+        <span className="inline-flex items-center gap-2 pr-1 text-[12.5px] font-extrabold uppercase tracking-wider text-white">
           <svg
             viewBox="0 0 24 24"
-            className="size-4 text-sky-100"
+            className="size-4 text-white"
             fill="none"
             stroke="currentColor"
             strokeWidth="2.2"
@@ -131,7 +131,14 @@ export default function WorkspaceScopeBar({
                 : "border border-white/25 bg-white/12 text-white hover:border-white/45 hover:bg-white/22"
             }`}
           >
-            {inst.name} <span className="font-mono text-[11.5px] opacity-80">({inst.domain})</span>
+            {inst.name}{" "}
+            <span
+              className={`font-mono text-[12px] font-semibold ${
+                selectedId === inst.id ? "text-[#00357a]" : "text-white"
+              }`}
+            >
+              ({inst.domain})
+            </span>
           </button>
         ))}
       </div>
