@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: float = 20.0
     virustotal_api_key: SecretStr | None = None
     virustotal_timeout_seconds: float = 8.0
+    safe_browsing_api_key: SecretStr | None = None
+    abuseipdb_api_key: SecretStr | None = None
     access_token_minutes: int = 15
     refresh_token_days: int = 14
 

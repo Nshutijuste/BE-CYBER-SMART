@@ -8,6 +8,7 @@ from app.api.v1 import (
     auth,
     command_center,
     detect,
+    extension,
     health,
     institutions,
     invites,
@@ -53,3 +54,4 @@ app.include_router(assets.router, prefix="/api/v1")
 app.include_router(command_center.router, prefix="/api/v1")
 app.include_router(institutions.router, prefix="/api/v1")
 app.include_router(invites.router, prefix="/api/v1")
+app.include_router(extension.router, prefix="/api/v1")

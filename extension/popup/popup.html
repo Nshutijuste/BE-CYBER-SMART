@@ -15,18 +15,37 @@
           <span class="subtitle">Browser Safeguard · MV3</span>
         </div>
       </div>
-      <span id="status-pill" class="pill pill-safe">Protected</span>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="rw">RW</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+      </div>
     </header>
 
     <main class="content">
       <section class="card">
-        <div class="label">Current Site</div>
+        <div class="row-between">
+          <span id="lbl-site" class="label">Current Site</span>
+          <span id="status-pill" class="pill pill-safe">Protected</span>
+        </div>
         <div id="current-host" class="host">Inspecting tab…</div>
-        <div id="site-note" class="note">HTTPS &amp; blocklist guard active.</div>
+        <div id="site-note" class="note">HTTPS &amp; signed blocklist guard active.</div>
+        <button id="deep-scan-btn" type="button" class="btn-primary full-width mt-8">
+          Deep Threat-Intel Scan
+        </button>
+      </section>
+
+      <section class="card">
+        <div id="lbl-quick" class="label">Quick Link &amp; Official Sender Check</div>
+        <div class="input-row">
+          <input id="quick-input" type="text" placeholder="URL or sender (e.g. bk.rw, MTN MoMo)" />
+          <button id="quick-check-btn" type="button" class="btn-secondary compact">Check</button>
+        </div>
+        <div id="quick-result" class="result hidden"></div>
       </section>
 
       <div class="actions">
-        <button id="toggle-protection" type="button" class="btn-primary">
+        <button id="toggle-protection" type="button" class="btn-secondary">
           Protection: ON
         </button>
         <button id="open-options" type="button" class="btn-secondary">
