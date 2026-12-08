@@ -66,8 +66,10 @@ def _render_db_and_users(
     pdf: FPDF,
     tables_summary: list[DatabaseTableSnapshot],
     exposed_users: list[ExposedUserRecord],
+    *,
+    section_title: str = "Live Database Exposure Proof (Passwords & Secrets Strictly Hidden)",
 ) -> None:
-    _section(pdf, "Live Database Exposure Proof (Passwords & Secrets Strictly Hidden)")
+    _section(pdf, section_title)
     for tbl in tables_summary:
         pdf.set_x(14)
         pdf.multi_cell(
@@ -76,10 +78,23 @@ def _render_db_and_users(
             _safe(f"- {tbl.table_name}: {tbl.row_count} row(s) - {tbl.contents_summary}"),
         )
 
+    if not exposed_users:
+        pdf.ln(1.5)
+        pdf.set_x(14)
+        pdf.set_font("Helvetica", "I", 8.8)
+        pdf.multi_cell(
+            182,
+            5,
+            "Internal private database records are not accessible from an external passive domain scan. "
+            "Deploy an authorized BeCyberSmart Read-Only Sensor inside the organization's network to audit internal DB tables.",
+        )
+        pdf.set_font("Helvetica", "", 9.5)
+        return
+
     pdf.ln(2)
     pdf.set_x(14)
     pdf.set_font("Helvetica", "B", 9.5)
-    pdf.cell(0, 6, "Live User Records Snapshot (Passphrase / Hash Field Hidden):", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, "Live Active User Records Snapshot (Passphrase / Hash Field Hidden):", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 8.5)
     for u in exposed_users[:25]:
         ident = u.email or u.phone or u.id

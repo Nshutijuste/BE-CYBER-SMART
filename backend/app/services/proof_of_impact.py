@@ -170,7 +170,7 @@ def _infer_organization_profile(
 def collect_database_exposure(
     db: Session,
 ) -> tuple[list[DatabaseTableSnapshot], list[ExposedUserRecord], int]:
-    """Collect live DB table counts and password-safe user records."""
+    """Collect live BeCyberSmart DB table counts and active password-safe user records (for Command Center)."""
     table_specs = [
         ("users", User, "Accounts, emails, phones, roles (passwords hidden)"),
         ("mfa_credentials", MfaCredential, "2-Step MFA enrollment records (secrets hidden)"),
@@ -209,12 +209,15 @@ def collect_database_exposure(
                 User.created_at,
             )
             .join(Role, Role.id == User.role_id)
+            .where(User.is_active.is_(True))
             .order_by(User.created_at.desc())
             .limit(25)
         ).all()
         for row in rows:
+            if row.email and row.email.endswith("@deleted.local"):
+                continue
             has_mfa = row.id in mfa_enabled_ids
-            if row.is_active and not has_mfa:
+            if not has_mfa:
                 users_without_mfa += 1
             exposed_users.append(
                 ExposedUserRecord(
@@ -231,6 +234,48 @@ def collect_database_exposure(
     except SQLAlchemyError:
         pass
     return tables_summary, exposed_users, users_without_mfa
+
+
+def _collect_institution_scoped_records(
+    db: Session,
+    inst: Institution,
+) -> list[DatabaseTableSnapshot]:
+    """Collect ONLY records belonging specifically to this institution (never global platform users)."""
+    try:
+        sender_cnt = int(
+            db.scalar(
+                select(func.count())
+                .select_from(OfficialSender)
+                .where(OfficialSender.institution_id == inst.id)
+            )
+            or 0
+        )
+    except SQLAlchemyError:
+        sender_cnt = 0
+    try:
+        alert_cnt = int(
+            db.scalar(
+                select(func.count())
+                .select_from(BrandImpersonationAlert)
+                .where(BrandImpersonationAlert.institution_id == inst.id)
+            )
+            or 0
+        )
+    except SQLAlchemyError:
+        alert_cnt = 0
+
+    return [
+        DatabaseTableSnapshot(
+            table_name=f"official_senders ({inst.domain})",
+            row_count=sender_cnt,
+            contents_summary=f"Verified official SMS/domain senders registered for {inst.name}",
+        ),
+        DatabaseTableSnapshot(
+            table_name=f"brand_impersonation_alerts ({inst.domain})",
+            row_count=alert_cnt,
+            contents_summary=f"Brand spoofing & lookalike alerts logged against {inst.name}",
+        ),
+    ]
 
 
 def build_institution_proof_of_impact(
@@ -286,40 +331,36 @@ def build_institution_proof_of_impact(
         missing_security_headers=missing,
     )
 
-    tables_summary, exposed_users, users_without_mfa = collect_database_exposure(db)
+    # Strictly institution-scoped records ONLY (never expose BeCyberSmart's own platform users here!)
+    tables_summary = _collect_institution_scoped_records(db, inst)
+    exposed_users: list[ExposedUserRecord] = []
 
     org_profile = _infer_organization_profile(
         inst,
         scan,
         spoofing_possible=spoofing_possible,
         missing_headers=missing,
-        users_without_mfa=users_without_mfa,
+        users_without_mfa=0,
     )
 
     failed_checks = [c for c in scan.checks if not c.passed]
-    total_users = next((t.row_count for t in tables_summary if t.table_name == "users"), 0)
-    total_reports = next((t.row_count for t in tables_summary if t.table_name == "scam_reports"), 0)
 
     blast_radius = (
-        f"Proof for {inst.name} ({inst.domain}): {len(failed_checks)} of {len(scan.checks)} external "
-        f"controls failed (Score {scan.score}% / Grade {scan.grade}). "
-        f"Live database snapshot confirms {total_users} real user accounts ({users_without_mfa} active without 2FA) "
-        f"and {total_reports} incident reports would be directly exposed if DB credentials or host secrets are compromised. "
-        f"All passwords and cryptographic keys remain strictly hidden."
+        f"External Verification Proof for {inst.name} ({inst.domain}): {len(failed_checks)} of "
+        f"{len(scan.checks)} external safeguards failed (Score {scan.score}% / Grade {scan.grade}). "
+        f"Resolved IPs: {', '.join(scan.resolved_ips) if scan.resolved_ips else 'none'}. "
+        f"Note: BeCyberSmart only inspects public DNS/HTTPS signals for external domains and does not "
+        f"access {inst.domain}'s private internal database unless an authorized Read-Only Sensor is deployed."
     )
 
     remediation_steps = [c.recommendation for c in failed_checks]
-    if users_without_mfa > 0:
-        remediation_steps.append(
-            f"Enforce 2-Step MFA on all {users_without_mfa} active account(s) currently missing MFA."
-        )
     if missing:
         remediation_steps.append(
             f"Configure missing HTTP security headers on https://{inst.domain}: {', '.join(missing)}."
         )
     if not remediation_steps:
         remediation_steps.append(
-            "All checked external controls passed. Maintain continuous monitoring and quarterly key rotation."
+            "All checked external controls passed. Maintain continuous monitoring and quarterly reviews."
         )
 
     return ProofOfImpactOut(

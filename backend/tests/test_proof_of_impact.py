@@ -125,11 +125,11 @@ def test_verified_institution_scan_returns_live_password_safe_proof(proof_env):
     assert "HIGH RISK" in proof["dns_evidence"]["email_spoofing_verdict"]
     assert "strict-transport-security" in proof["http_evidence"]["missing_security_headers"]
 
-    # Real user record is included, password hash is strictly hidden
-    emails = [u["email"] for u in proof["exposed_users"]]
-    assert "director@verifiedbank.rw" in emails
-    assert all("REDACTED" in u["password_status"] for u in proof["exposed_users"])
+    # Institution external scan NEVER leaks BeCyberSmart's own platform users table
+    assert proof["exposed_users"] == []
+    assert "director@verifiedbank.rw" not in r.text
     assert "SUPER_SECRET_HASH_DO_NOT_LEAK" not in r.text
+    assert all("verifiedbank.rw" in t["table_name"] for t in proof["tables_summary"])
 
 
 def test_institution_proof_pdf_and_admin_dns_override(proof_env):

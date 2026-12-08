@@ -473,86 +473,86 @@ export default function InstitutionProofPanel() {
             </div>
           </div>
 
-          {/* 3. Live Database & User Exposure Proof (Passwords Strictly Hidden) */}
+          {/* 3. Institution-Scoped Records & Internal DB Boundary */}
           <div className="space-y-4">
             <div>
               <p className="text-[13px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
-                3. Live Database &amp; User Exposure Proof (Passwords Strictly Hidden)
+                3. Institution-Scoped Telemetry ({scanResult.domain})
               </p>
               <p className="mt-0.5 text-[13.5px] text-slate-600 dark:text-slate-300">
-                Real live database tables and user records accessible if credentials or host secrets are compromised. Passwords and MFA secrets are never exposed.
+                Strictly scoped to {scanResult.domain}. External passive scans never fabricate or mix another system&apos;s private database records.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {proof.tables_summary.map((tbl) => (
                 <div
                   key={tbl.table_name}
-                  className="rounded-[8px] border border-slate-200 bg-slate-50 p-3.5 dark:border-sky-400/18 dark:bg-[#08224e]"
+                  className="rounded-[8px] border border-slate-200 bg-slate-50 p-4 dark:border-sky-400/18 dark:bg-[#08224e]"
                 >
-                  <p className="font-mono text-[12px] font-bold text-[#004197] dark:text-sky-300">
+                  <p className="font-mono text-[12.5px] font-bold text-[#004197] dark:text-sky-300">
                     {tbl.table_name}
                   </p>
                   <p className="mt-1 text-2xl font-extrabold text-slate-950 dark:text-white">
                     {tbl.row_count}
                   </p>
-                  <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-[12.5px] text-slate-500 dark:text-slate-400">
                     {tbl.contents_summary}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="overflow-x-auto rounded-[8px] border border-slate-200 dark:border-sky-400/18">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-[13px] dark:divide-sky-400/15">
-                <thead className="bg-slate-100 text-[11.5px] font-extrabold uppercase tracking-wider text-slate-700 dark:bg-[#030B1C] dark:text-sky-200">
-                  <tr>
-                    <th className="px-4 py-3">User / Email</th>
-                    <th className="px-4 py-3">Role</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">2FA / MFA</th>
-                    <th className="px-4 py-3">Password Field</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 bg-white dark:divide-sky-400/12 dark:bg-[#08224e]">
-                  {proof.exposed_users.map((u) => (
-                    <tr key={u.id}>
-                      <td className="px-4 py-3 font-mono text-[12.5px] font-semibold text-slate-900 dark:text-white">
-                        {u.email || u.phone || u.id}
-                      </td>
-                      <td className="px-4 py-3 font-semibold text-slate-800 dark:text-sky-200">
-                        {u.role}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`rounded-[6px] px-2 py-0.5 text-[11px] font-bold ${
-                            u.is_active
-                              ? "bg-[#16A34A]/15 text-[#15803d] dark:text-[#4ade80]"
-                              : "bg-slate-500/15 text-slate-600 dark:text-slate-400"
-                          }`}
-                        >
-                          {u.is_active ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`rounded-[6px] px-2 py-0.5 text-[11px] font-bold ${
-                            u.mfa_enabled
-                              ? "bg-[#16A34A]/15 text-[#15803d] dark:text-[#4ade80]"
-                              : "bg-[#E53935]/15 text-[#c62828] dark:text-[#fca5a5]"
-                          }`}
-                        >
-                          {u.mfa_enabled ? "2FA Enabled" : "No 2FA"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 font-mono text-[11.5px] text-slate-500 dark:text-slate-400">
-                        {u.password_status}
-                      </td>
+            {proof.exposed_users.length === 0 ? (
+              <div className="rounded-[8px] border border-slate-200 bg-slate-50 p-4 text-[13.5px] text-slate-700 dark:border-sky-400/18 dark:bg-[#08224e] dark:text-slate-300">
+                <strong>Internal Private Database Audit:</strong> Not connected. BeCyberSmart cannot read {scanResult.domain}&apos;s private internal database over the public internet. To audit internal tables and user accounts for {scanResult.domain}, deploy the authorized Read-Only Sensor inside their infrastructure (or inspect your own BeCyberSmart database via <strong>Command Center → Download Proof Report (PDF)</strong>).
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-[8px] border border-slate-200 dark:border-sky-400/18">
+                <table className="min-w-full divide-y divide-slate-200 text-left text-[13px] dark:divide-sky-400/15">
+                  <thead className="bg-slate-100 text-[11.5px] font-extrabold uppercase tracking-wider text-slate-700 dark:bg-[#030B1C] dark:text-sky-200">
+                    <tr>
+                      <th className="px-4 py-3">User / Email</th>
+                      <th className="px-4 py-3">Role</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">2FA / MFA</th>
+                      <th className="px-4 py-3">Password Field</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 bg-white dark:divide-sky-400/12 dark:bg-[#08224e]">
+                    {proof.exposed_users.map((u) => (
+                      <tr key={u.id}>
+                        <td className="px-4 py-3 font-mono text-[12.5px] font-semibold text-slate-900 dark:text-white">
+                          {u.email || u.phone || u.id}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-slate-800 dark:text-sky-200">
+                          {u.role}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="rounded-[6px] bg-[#16A34A]/15 px-2 py-0.5 text-[11px] font-bold text-[#15803d] dark:text-[#4ade80]">
+                            Active
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded-[6px] px-2 py-0.5 text-[11px] font-bold ${
+                              u.mfa_enabled
+                                ? "bg-[#16A34A]/15 text-[#15803d] dark:text-[#4ade80]"
+                                : "bg-[#E53935]/15 text-[#c62828] dark:text-[#fca5a5]"
+                            }`}
+                          >
+                            {u.mfa_enabled ? "2FA Enabled" : "No 2FA"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[11.5px] text-slate-500 dark:text-slate-400">
+                          {u.password_status}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
 
           {/* 4. Remediation Steps */}
