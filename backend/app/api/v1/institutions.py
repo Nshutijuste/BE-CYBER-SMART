@@ -37,6 +37,7 @@ from app.schemas.institution import (
     SmeScanResponse,
 )
 from app.services.domain_proof import normalize_public_domain, verify_domain_txt_proof
+from app.services.prelaunch_gate import run_prelaunch_security_gate
 from app.services.proof_of_impact import build_institution_proof_of_impact
 from app.services.proof_pdf import build_institution_proof_pdf
 from app.services.sme_scanner import run_sme_security_scan
@@ -126,6 +127,32 @@ def public_sender_lookup(
         else "No verified institution sender matched that query. Treat unexpected requests cautiously."
     )
     return SenderLookupResponse(query=q.strip(), verified=verified, matches=matches, message=msg)
+
+
+from pydantic import BaseModel, Field
+
+
+class PrelaunchCheckRequest(BaseModel):
+    project_name: str = Field(min_length=2, max_length=120)
+    planned_domain: str | None = Field(default=None, max_length=160)
+    staging_url: str | None = Field(default=None, max_length=500)
+    config_or_html: str = Field(default="", max_length=40000)
+    dependencies_text: str = Field(default="", max_length=40000)
+
+
+@router.post("/prelaunch-check")
+def prelaunch_security_check(
+    body: PrelaunchCheckRequest,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.MANAGE_INSTITUTION))],
+) -> dict:
+    """Defensive Pre-Launch Security Gate for unpublished / pre-DNS apps."""
+    return run_prelaunch_security_gate(
+        project_name=body.project_name,
+        planned_domain=body.planned_domain,
+        staging_url=body.staging_url,
+        config_or_html=body.config_or_html,
+        dependencies_text=body.dependencies_text,
+    )
 
 
 @router.get("/verified", response_model=list[InstitutionOut])

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import InstitutionProofPanel from "@/components/InstitutionProofPanel";
+import PrelaunchGatePanel from "@/components/PrelaunchGatePanel";
 
 type SenderMatch = {
   id: string;
@@ -199,6 +200,9 @@ export default function InstitutionPortal() {
 
       {/* Consent-Gated Verified Institution Security Scan & Proof of Impact */}
       <InstitutionProofPanel />
+
+      {/* Defensive Pre-Launch / Pre-DNS Security Gate */}
+      <PrelaunchGatePanel />
     </div>
   );
 }
