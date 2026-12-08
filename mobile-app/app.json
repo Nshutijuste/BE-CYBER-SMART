@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "BeCyberSmart Safeguard",
+    "slug": "becybersmart-safeguard",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#030B1C",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "rw.becybersmart.safeguard"
+    },
+    "android": {
+      "package": "rw.becybersmart.safeguard",
+      "adaptiveIcon": {
+        "backgroundColor": "#030B1C"
+      }
+    }
+  }
+}

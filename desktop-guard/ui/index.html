@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BeCyberSmart Desktop Guard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>BeCyberSmart Desktop Guard</h1>
+        <p class="sub">Cross-OS File, Network &amp; Persistence Shield · Rust / Tauri</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="rw">RW</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="row-between">
+          <h2 id="lbl-status">Endpoint Protection Status</h2>
+          <span id="guard-pill" class="pill pill-safe">Protected</span>
+        </div>
+        <p id="guard-note" class="muted">
+          Downloads SHA-256 Guard, Network Port Guard, and Startup Command Auditor active.
+        </p>
+        <button id="heartbeat-btn" type="button" class="btn-primary">
+          Send Zero-PII Heartbeat
+        </button>
+        <div id="heartbeat-out" class="output hidden"></div>
+      </section>
+
+      <section class="card">
+        <h2 id="lbl-file">File SHA-256 &amp; Double-Extension Check</h2>
+        <div class="field-row">
+          <input id="file-input" type="file" />
+          <button id="scan-file-btn" type="button" class="btn-primary">Inspect File</button>
+        </div>
+        <div id="file-out" class="output hidden"></div>
+      </section>
+
+      <section class="card full">
+        <h2 id="lbl-url">Real-Time URL &amp; Official Sender Verification</h2>
+        <div class="field-row">
+          <input id="url-input" type="text" placeholder="https://example.rw or sender name" />
+          <button id="scan-url-btn" type="button" class="btn-secondary">Check</button>
+        </div>
+        <div id="url-out" class="output hidden"></div>
+      </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

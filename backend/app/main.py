@@ -6,6 +6,7 @@ from app.api.v1 import (
     alerts,
     assets,
     auth,
+    clients,
     command_center,
     detect,
     extension,
@@ -37,7 +38,7 @@ app.add_middleware(
         else None
     ),
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH"],
+    allow_methods=["GET", "POST", "PUT", "PATCH"],
     allow_headers=["Content-Type", "X-CSRF-Token", "Authorization"],
 )
 
@@ -55,3 +56,4 @@ app.include_router(command_center.router, prefix="/api/v1")
 app.include_router(institutions.router, prefix="/api/v1")
 app.include_router(invites.router, prefix="/api/v1")
 app.include_router(extension.router, prefix="/api/v1")
+app.include_router(clients.router, prefix="/api/v1")

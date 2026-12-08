@@ -25,3 +25,7 @@ pgdata/
 coverage.xml
 .coverage
 htmlcov/
+
+# Desktop Guard (Rust/Tauri) & Mobile (Expo)
+desktop-guard/src-tauri/target/
+mobile-app/.expo/
