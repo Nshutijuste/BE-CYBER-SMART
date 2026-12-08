@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BeCyberSmart Safeguard</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon-48.png" alt="BeCyberSmart" width="28" height="28" />
+        <div>
+          <h1>BeCyberSmart</h1>
+          <span class="subtitle">Browser Safeguard · MV3</span>
+        </div>
+      </div>
+      <span id="status-pill" class="pill pill-safe">Protected</span>
+    </header>
+
+    <main class="content">
+      <section class="card">
+        <div class="label">Current Site</div>
+        <div id="current-host" class="host">Inspecting tab…</div>
+        <div id="site-note" class="note">HTTPS &amp; blocklist guard active.</div>
+      </section>
+
+      <div class="actions">
+        <button id="toggle-protection" type="button" class="btn-primary">
+          Protection: ON
+        </button>
+        <button id="open-options" type="button" class="btn-secondary">
+          Settings
+        </button>
+      </div>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
