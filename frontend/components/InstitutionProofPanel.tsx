@@ -67,6 +67,12 @@ type ProofOfImpact = {
     created_at: string;
   }[];
   remediation_steps: string[];
+  recommended_verifiers?: {
+    name: string;
+    purpose: string;
+    url: string;
+    recommended_now: boolean;
+  }[];
 };
 
 type ScanResult = {
@@ -144,7 +150,7 @@ export default function InstitutionProofPanel() {
       const res = await fetch(`/api/v1/institutions/${instId}/approval`, {
         method: "PATCH",
         headers,
-        body: JSON.stringify({ approval_status: "approved" }),
+        body: JSON.stringify({ approval_status: "approved", confirm_consent: true }),
       });
       if (!res.ok) throw new Error("Could not approve institution.");
       const updated = (await res.json()) as InstitutionRow;
@@ -300,7 +306,7 @@ export default function InstitutionProofPanel() {
                         disabled={approvingId === row.id}
                         className="cursor-pointer rounded-[8px] border border-[#16A34A]/50 bg-[#16A34A]/12 px-4 py-2 text-[13.5px] font-bold text-[#15803d] hover:bg-[#16A34A]/22 dark:text-[#4ade80] disabled:opacity-50"
                       >
-                        {approvingId === row.id ? "Approving…" : "Approve"}
+                        {approvingId === row.id ? "Approving…" : "Approve (Consent Confirmed)"}
                       </button>
                     )}
                     <button
@@ -587,6 +593,48 @@ export default function InstitutionProofPanel() {
               ))}
             </ul>
           </div>
+
+          {/* 5. Recommended External Defensive Verification Tools */}
+          {proof.recommended_verifiers && proof.recommended_verifiers.length > 0 && (
+            <div className="space-y-3">
+              <div>
+                <p className="text-[13px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
+                  5. Recommended External Verification Tools (Pre-Filled for {scanResult.domain})
+                </p>
+                <p className="text-[13.5px] text-slate-600 dark:text-slate-300">
+                  Need deeper TLS, DNS, header, or reputation details beyond our passive check? Open any trusted verifier below pre-filled for {scanResult.domain}.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {proof.recommended_verifiers.map((v) => (
+                  <a
+                    key={v.name}
+                    href={v.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col justify-between rounded-[8px] border border-slate-200 bg-slate-50 p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#0066ff]/50 hover:bg-white dark:border-sky-400/20 dark:bg-[#08224e] dark:hover:border-sky-300/50 dark:hover:bg-[#0f3470]"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[14px] font-extrabold text-slate-950 dark:text-white">
+                          {v.name}
+                        </span>
+                        {v.recommended_now && (
+                          <span className="rounded-[6px] bg-[#F5820D]/15 px-2 py-0.5 text-[10.5px] font-extrabold uppercase text-[#c26105] dark:text-[#ffb454]">
+                            Recommended
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[12.5px] text-slate-600 dark:text-slate-300">{v.purpose}</p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center text-[12.5px] font-bold text-[#004197] group-hover:underline dark:text-sky-300">
+                      Open Verifier ↗
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>

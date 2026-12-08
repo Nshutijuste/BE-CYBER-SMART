@@ -9,6 +9,7 @@ hiding passwords, MFA secrets, and raw cryptographic keys).
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from urllib.parse import quote
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -26,6 +27,7 @@ from app.db.models.report import ScamReport
 from app.db.models.user import Role, User
 from app.schemas.institution import (
     DatabaseTableSnapshot,
+    DefensiveVerifierLink,
     DnsEvidenceOut,
     ExposedUserRecord,
     HttpEvidenceOut,
@@ -363,6 +365,46 @@ def build_institution_proof_of_impact(
             "All checked external controls passed. Maintain continuous monitoring and quarterly reviews."
         )
 
+    q_dom = quote(inst.domain, safe="")
+    recommended_verifiers = [
+        DefensiveVerifierLink(
+            name="MXToolbox (SPF / DMARC / Blacklist)",
+            purpose="Verify live SPF, DMARC, MX records and email blacklist status.",
+            url=f"https://mxtoolbox.com/SuperTool.aspx?action=dmarc%3a{q_dom}",
+            recommended_now=spoofing_possible,
+        ),
+        DefensiveVerifierLink(
+            name="SSL Labs TLS Audit",
+            purpose="Deep check of TLS certificate chain, expiration, and cipher strength.",
+            url=f"https://www.ssllabs.com/ssltest/analyze.html?d={q_dom}",
+            recommended_now=(not http_evidence.reachable) or ("strict-transport-security" in missing),
+        ),
+        DefensiveVerifierLink(
+            name="SecurityHeaders.com",
+            purpose="Independent HTTP security header grade (CSP, HSTS, X-Frame-Options).",
+            url=f"https://securityheaders.com/?q=https%3A%2F%2F{q_dom}&followRedirects=on",
+            recommended_now=len(missing) > 0,
+        ),
+        DefensiveVerifierLink(
+            name="Mozilla HTTP Observatory",
+            purpose="Comprehensive web security posture & cookie hygiene check.",
+            url=f"https://developer.mozilla.org/en-US/observatory/analyze?host={q_dom}",
+            recommended_now=len(missing) > 0,
+        ),
+        DefensiveVerifierLink(
+            name="VirusTotal Domain Reputation",
+            purpose="Check global threat intelligence for phishing or malware flags on this domain.",
+            url=f"https://www.virustotal.com/gui/domain/{q_dom}",
+            recommended_now=True,
+        ),
+        DefensiveVerifierLink(
+            name="crt.sh Certificate Transparency",
+            purpose="Inspect all TLS certificates and subdomains ever issued for this domain.",
+            url=f"https://crt.sh/?q=%25.{q_dom}",
+            recommended_now=False,
+        ),
+    ]
+
     return ProofOfImpactOut(
         generated_at=datetime.now(UTC),
         consent_verified=bool(inst.domain_verified and inst.approval_status == "approved"),
@@ -373,4 +415,5 @@ def build_institution_proof_of_impact(
         tables_summary=tables_summary,
         exposed_users=exposed_users,
         remediation_steps=remediation_steps,
+        recommended_verifiers=recommended_verifiers,
     )

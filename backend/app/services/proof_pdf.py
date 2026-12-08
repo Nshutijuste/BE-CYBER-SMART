@@ -224,6 +224,13 @@ def build_institution_proof_pdf(
         pdf.set_x(14)
         pdf.multi_cell(182, 5.5, _safe(f"{idx}. {step}"))
 
+    if proof.recommended_verifiers:
+        _section(pdf, "4. Recommended External Defensive Verification Tools")
+        for v in proof.recommended_verifiers:
+            tag = "[RECOMMENDED]" if v.recommended_now else "[OPTIONAL]"
+            pdf.set_x(14)
+            pdf.multi_cell(182, 5, _safe(f"- {tag} {v.name}: {v.purpose} ({v.url})"))
+
     return bytes(pdf.output())
 
 

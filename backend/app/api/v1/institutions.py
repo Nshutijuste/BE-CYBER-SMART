@@ -267,6 +267,8 @@ def approve_or_reject_institution(
     """Manual internal approval gate for registered institutions."""
     inst = _get_institution_or_404(db, institution_id)
     inst.approval_status = body.approval_status
+    if body.approval_status == "approved" and body.confirm_consent:
+        inst.domain_verified = True
     inst.approved_by_id = admin.id
     db.add(inst)
     db.commit()

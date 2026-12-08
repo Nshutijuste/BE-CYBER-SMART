@@ -71,6 +71,7 @@ class ImpersonationAlertOut(BaseModel):
 
 class InstitutionApprovalRequest(BaseModel):
     approval_status: Literal["approved", "rejected"]
+    confirm_consent: bool = False
 
 
 class SmeCheckItemOut(BaseModel):
@@ -126,6 +127,13 @@ class ExposedUserRecord(BaseModel):
     created_at: datetime
 
 
+class DefensiveVerifierLink(BaseModel):
+    name: str
+    purpose: str
+    url: str
+    recommended_now: bool = False
+
+
 class ProofOfImpactOut(BaseModel):
     generated_at: datetime
     consent_verified: bool
@@ -136,6 +144,7 @@ class ProofOfImpactOut(BaseModel):
     tables_summary: list[DatabaseTableSnapshot]
     exposed_users: list[ExposedUserRecord]
     remediation_steps: list[str]
+    recommended_verifiers: list[DefensiveVerifierLink] = Field(default_factory=list)
 
 
 class SmeScanResponse(BaseModel):

@@ -44,6 +44,12 @@ type ScanResponse = {
       missing_security_headers: string[];
     };
     remediation_steps: string[];
+    recommended_verifiers?: {
+      name: string;
+      purpose: string;
+      url: string;
+      recommended_now: boolean;
+    }[];
   } | null;
 };
 
@@ -238,6 +244,29 @@ export default function InstitutionCommandView({
               </div>
             ))}
           </div>
+          {proof?.recommended_verifiers && proof.recommended_verifiers.length > 0 && (
+            <div className="rounded-[8px] border border-slate-300/90 bg-white p-5 shadow-sm dark:border-sky-400/20 dark:bg-[#051a3f] space-y-3">
+              <p className="text-[13px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-sky-200">
+                Recommended External Defensive Verifiers ({institution.domain})
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {proof.recommended_verifiers.map((v) => (
+                  <a
+                    key={v.name}
+                    href={v.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group rounded-[8px] border border-slate-200 bg-slate-50 p-3.5 transition-all hover:border-[#0066ff]/50 hover:bg-white dark:border-sky-400/20 dark:bg-[#08224e] dark:hover:bg-[#0f3470]"
+                  >
+                    <p className="text-[13.5px] font-extrabold text-slate-950 dark:text-white">
+                      {v.name} ↗
+                    </p>
+                    <p className="mt-1 text-[12px] text-slate-600 dark:text-slate-300">{v.purpose}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       ) : null}
 
