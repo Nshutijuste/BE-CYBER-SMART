@@ -1,8 +1,9 @@
 /**
- * BeCyberSmart Safeguard — Manifest V3 Background Service Worker (w14-1..w14-5)
+ * BeCyberSmart Safeguard — Manifest V3 Background Service Worker (w14-1..w15-6)
  * Cross-browser compatible (Chrome, Edge, Brave, Firefox, Android Kiwi).
  */
 
+import { attachDownloadGuard, auditInstalledExtensions } from "../guards/downloadAndExtGuard.js";
 import { evaluateNetworkSafety } from "../guards/networkGuard.js";
 import { offlinePreCheck, syncSignedDeltaBlocklist } from "../rules/blocklist.js";
 
@@ -21,6 +22,7 @@ const BADGE_COLORS = {
 };
 
 const tabReports = new Map();
+const tabDevAdvisories = new Map();
 
 async function getSettings() {
   const stored = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
@@ -42,18 +44,30 @@ async function inspectTab(tabId, rawUrl, telemetry = {}) {
 
   const pre = offlinePreCheck(rawUrl);
   const net = await evaluateNetworkSafety(rawUrl, telemetry);
+  const runtimeFindings = Array.isArray(telemetry.runtimeFindings) ? telemetry.runtimeFindings : [];
 
   let level = "safe";
-  const reasons = [...pre.reasons, ...net.warnings];
+  const reasons = [
+    ...pre.reasons,
+    ...net.warnings,
+    ...runtimeFindings.map((f) => f.detail).filter(Boolean),
+  ];
 
-  if (pre.level === "malicious" || net.severity === "danger") {
+  const hasRuntimeDanger = runtimeFindings.some((f) => f.severity === "danger");
+  const hasRuntimeWarn = runtimeFindings.some((f) => f.severity === "warn");
+
+  if (pre.level === "malicious" || net.severity === "danger" || hasRuntimeDanger) {
     level = "danger";
     setBadge(tabId, "!", "danger");
-  } else if (pre.level === "suspicious" || net.severity === "warn") {
+  } else if (pre.level === "suspicious" || net.severity === "warn" || hasRuntimeWarn) {
     level = "warn";
     setBadge(tabId, net.protocol === "http:" ? "HTTP" : "?", "warn");
   } else {
     setBadge(tabId, "OK", "safe");
+  }
+
+  if (telemetry.devAdvisory) {
+    tabDevAdvisories.set(tabId, telemetry.devAdvisory);
   }
 
   const report = {
@@ -63,11 +77,14 @@ async function inspectTab(tabId, rawUrl, telemetry = {}) {
     reasons,
     downgradeDetected: net.downgradeDetected,
     precheckLatencyMs: pre.latencyMs,
+    runtimeAlertCount: runtimeFindings.length,
     checkedAt: Date.now(),
   };
   tabReports.set(tabId, report);
   return report;
 }
+
+attachDownloadGuard(getSettings);
 
 chrome.runtime.onInstalled.addListener(async () => {
   const current = await getSettings();
@@ -90,6 +107,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   tabReports.delete(tabId);
+  tabDevAdvisories.delete(tabId);
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -103,6 +121,48 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "BCS_GET_TAB_REPORT") {
     const report = tabReports.get(message.tabId) || null;
     sendResponse({ ok: true, report });
+    return false;
+  }
+
+  if (message.type === "BCS_GET_DEV_ADVISORY") {
+    const advisory = tabDevAdvisories.get(message.tabId) || null;
+    sendResponse({ ok: true, advisory });
+    return false;
+  }
+
+  if (message.type === "BCS_AUDIT_EXTENSIONS") {
+    auditInstalledExtensions().then((res) => sendResponse({ ok: true, ...res }));
+    return true;
+  }
+
+  if (message.type === "BCS_RUNTIME_ALERT" && sender.tab?.id) {
+    const existing = tabReports.get(sender.tab.id);
+    const finding = message.payload?.finding;
+    if (existing && finding?.detail) {
+      if (!existing.reasons.includes(finding.detail)) {
+        existing.reasons.push(finding.detail);
+      }
+      if (finding.severity === "danger") {
+        existing.level = "danger";
+        setBadge(sender.tab.id, "!", "danger");
+      }
+      tabReports.set(sender.tab.id, existing);
+    }
+    sendResponse({ ok: true });
+    return false;
+  }
+
+  if (message.type === "BCS_FORCE_LOGOUT") {
+    if (chrome.notifications?.create) {
+      chrome.notifications.create(`bcs-logout-${Date.now()}`, {
+        type: "basic",
+        iconUrl: "icons/icon-128.png",
+        title: "BeCyberSmart Force-Logout",
+        message: `Local session cleared for ${message.hostname || "suspicious site"}. Change your password if you entered it.`,
+        priority: 2,
+      });
+    }
+    sendResponse({ ok: true });
     return false;
   }
 

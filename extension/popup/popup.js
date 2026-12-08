@@ -55,10 +55,16 @@ const quickResult = document.getElementById("quick-result");
 const toggleBtn = document.getElementById("toggle-protection");
 const optionsBtn = document.getElementById("open-options");
 const langBtns = Array.from(document.querySelectorAll(".lang-btn"));
+const devScoreEl = document.getElementById("dev-score");
+const devSummaryEl = document.getElementById("dev-summary");
+const exportDevBtn = document.getElementById("export-dev-btn");
+const auditExtBtn = document.getElementById("audit-ext-btn");
+const auditResultEl = document.getElementById("audit-result");
 
 let currentLang = "en";
 let apiBaseUrl = "http://127.0.0.1:8001/api/v1";
 let currentTabUrl = "";
+let currentDevAdvisory = null;
 
 function applyLang(lang) {
   currentLang = DICT[lang] ? lang : "en";
@@ -111,6 +117,24 @@ async function init() {
         resp.report.reasons?.length > 0
           ? resp.report.reasons.join(" ")
           : "Encrypted connection & signed blocklist guard active.";
+    }
+    const devResp = await chrome.runtime.sendMessage({ type: "BCS_GET_DEV_ADVISORY", tabId: tab.id });
+    if (devResp?.advisory) {
+      currentDevAdvisory = devResp.advisory;
+      devScoreEl.textContent = `${devResp.advisory.score}/100`;
+      devScoreEl.className =
+        devResp.advisory.score >= 80
+          ? "pill pill-safe"
+          : devResp.advisory.score >= 55
+            ? "pill pill-warn"
+            : "pill pill-danger";
+      devSummaryEl.textContent =
+        devResp.advisory.findingsCount === 0
+          ? "No passive client-side issues detected."
+          : `${devResp.advisory.findingsCount} passive finding(s): ${devResp.advisory.findings
+              .map((f) => f.title)
+              .slice(0, 2)
+              .join("; ")}`;
     }
   }
 }
@@ -179,5 +203,38 @@ toggleBtn.addEventListener("click", async () => {
 });
 
 optionsBtn.addEventListener("click", () => chrome.runtime.openOptionsPage());
+
+exportDevBtn.addEventListener("click", () => {
+  if (!currentDevAdvisory) {
+    auditResultEl.classList.remove("hidden");
+    auditResultEl.textContent = "Reload the active web page to capture a Dev Advisor report.";
+    return;
+  }
+  const blob = new Blob([JSON.stringify(currentDevAdvisory, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `becybersmart-dev-advisory-${currentDevAdvisory.hostname || "site"}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+auditExtBtn.addEventListener("click", async () => {
+  auditResultEl.classList.remove("hidden");
+  auditResultEl.textContent = "Auditing installed browser extensions…";
+  const res = await chrome.runtime.sendMessage({ type: "BCS_AUDIT_EXTENSIONS" });
+  if (!res?.ok) {
+    auditResultEl.textContent = "Extension audit unavailable in this browser context.";
+    return;
+  }
+  if (!res.risky || res.risky.length === 0) {
+    auditResultEl.textContent = `✓ Audited ${res.audited} active extension(s): no risky permission combos found.`;
+  } else {
+    const names = res.risky.map((r) => `${r.name} (${r.riskLevel})`).join(", ");
+    auditResultEl.textContent = `⚠ ${res.risky.length} risky extension(s) out of ${res.audited}: ${names}`;
+  }
+});
 
 void init();

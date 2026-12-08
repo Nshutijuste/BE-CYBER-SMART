@@ -43,7 +43,13 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["src/content/content.js"],
+      "js": [
+        "src/guards/eskimmingGuard.js",
+        "src/guards/clipboardKeyloggerGuard.js",
+        "src/guards/devAdvisor.js",
+        "src/content/holdOverlay.js",
+        "src/content/content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
