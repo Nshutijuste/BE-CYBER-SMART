@@ -86,13 +86,13 @@ export default function WorkspaceScopeBar({
     <div
       role="region"
       aria-label="Institution Scope Switcher"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-slate-700/80 border-l-4 border-l-slate-400 bg-slate-900 px-4 py-3 text-slate-100 shadow-[0_14px_30px_-10px_rgba(15,23,42,0.45)] dark:border-slate-600/70 dark:border-l-slate-300 dark:bg-[#0d192b] dark:shadow-[0_16px_34px_-12px_rgba(0,0,0,0.85)]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#0052cc]/60 bg-gradient-to-r from-[#00357a] to-[#0066ff] px-4 py-3 text-white shadow-[0_14px_30px_-10px_rgba(0,65,129,0.45)] dark:border-sky-300/35 dark:from-[#002966] dark:to-[#0052cc] dark:shadow-[0_16px_34px_-12px_rgba(0,0,0,0.85),0_0_22px_rgba(0,102,255,0.22)]"
     >
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="inline-flex items-center gap-2 pr-1 text-[12px] font-extrabold uppercase tracking-wider text-slate-300">
+        <span className="inline-flex items-center gap-2 pr-1 text-[12px] font-extrabold uppercase tracking-wider text-sky-100">
           <svg
             viewBox="0 0 24 24"
-            className="size-4 text-slate-300"
+            className="size-4 text-sky-100"
             fill="none"
             stroke="currentColor"
             strokeWidth="2.2"
@@ -114,8 +114,8 @@ export default function WorkspaceScopeBar({
           onClick={() => onSelect("platform")}
           className={`cursor-pointer rounded-[8px] px-3.5 py-1.5 text-[13px] font-bold transition-all ${
             selectedId === "platform"
-              ? "bg-white text-slate-950 shadow-sm"
-              : "border border-slate-600/80 bg-slate-800/80 text-slate-200 hover:border-slate-400 hover:bg-slate-700 hover:text-white"
+              ? "bg-white text-[#00357a] shadow-sm"
+              : "border border-white/25 bg-white/12 text-white hover:border-white/45 hover:bg-white/22"
           }`}
         >
           BeCyberSmart Platform (All)
@@ -127,11 +127,11 @@ export default function WorkspaceScopeBar({
             onClick={() => onSelect(inst.id)}
             className={`cursor-pointer rounded-[8px] px-3.5 py-1.5 text-[13px] font-bold transition-all ${
               selectedId === inst.id
-                ? "bg-white text-slate-950 shadow-sm"
-                : "border border-slate-600/80 bg-slate-800/80 text-slate-200 hover:border-slate-400 hover:bg-slate-700 hover:text-white"
+                ? "bg-white text-[#00357a] shadow-sm"
+                : "border border-white/25 bg-white/12 text-white hover:border-white/45 hover:bg-white/22"
             }`}
           >
-            {inst.name} <span className="font-mono text-[11.5px] opacity-75">({inst.domain})</span>
+            {inst.name} <span className="font-mono text-[11.5px] opacity-80">({inst.domain})</span>
           </button>
         ))}
       </div>
