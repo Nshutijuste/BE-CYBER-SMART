@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import WorkspaceScopeBar, { useWorkspaceScope } from "@/components/WorkspaceScopeBar";
 import { ApiRequestError, getJson, postJson } from "@/lib/api";
 
 type AlertItem = {
@@ -51,6 +52,7 @@ async function requestAlerts(severity: (typeof SEVERITIES)[number]): Promise<Ale
 }
 
 export default function CommunityAlertsFeed() {
+  const { scope, institutions, selectedId, selectScope } = useWorkspaceScope();
   const [view, setView] = useState<"community" | "operations">("community");
   const [severity, setSeverity] = useState<(typeof SEVERITIES)[number]>("all");
   const [opsSource, setOpsSource] = useState<(typeof OPS_SOURCES)[number]>("all");
@@ -148,11 +150,29 @@ export default function CommunityAlertsFeed() {
     }
   }
 
+  const scopedOps =
+    scope.kind === "institution"
+      ? opsAlerts.filter((a) => {
+          const hay = `${a.title} ${a.summary}`.toLowerCase();
+          return (
+            hay.includes(scope.institution.name.toLowerCase()) ||
+            hay.includes(scope.institution.domain.toLowerCase())
+          );
+        })
+      : opsAlerts;
+
   const filteredOps =
-    opsSource === "all" ? opsAlerts : opsAlerts.filter((a) => a.source === opsSource);
+    opsSource === "all" ? scopedOps : scopedOps.filter((a) => a.source === opsSource);
 
   return (
     <div className="space-y-6">
+      {canViewOps && (
+        <WorkspaceScopeBar
+          institutions={institutions}
+          selectedId={selectedId}
+          onSelect={selectScope}
+        />
+      )}
       {canViewOps && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex flex-wrap gap-2 rounded-[8px] border border-slate-300/90 bg-white p-2 shadow-sm dark:border-sky-400/20 dark:bg-[#051a3f]">

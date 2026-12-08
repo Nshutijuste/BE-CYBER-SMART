@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import BreachChecker from "@/components/BreachChecker";
 import DetectWorkspace from "@/components/DetectWorkspace";
 import ReportScamForm from "@/components/ReportScamForm";
+import WorkspaceScopeBar, { useWorkspaceScope } from "@/components/WorkspaceScopeBar";
 import { roleLabel } from "@/lib/roleNav";
 
 type DashboardTab = "overview" | "report" | "detect" | "breach";
@@ -48,6 +49,7 @@ type BadgeItem = {
 };
 
 export default function SubscriberDashboard() {
+  const { scope, institutions, selectedId, selectScope } = useWorkspaceScope();
   const [user, setUser] = useState<MeResponse | null>(null);
   const [myCases, setMyCases] = useState<MyCase[]>([]);
   const [allCases, setAllCases] = useState<MyCase[]>([]);
@@ -150,12 +152,29 @@ export default function SubscriberDashboard() {
     );
   }
 
-  const cases = canReviewAll && caseScope === "all" ? allCases : myCases;
+  const baseCases = canReviewAll && caseScope === "all" ? allCases : myCases;
+  const cases =
+    canReviewAll && scope.kind === "institution"
+      ? baseCases.filter((c) => {
+          const hay = `${c.summary ?? ""} ${c.category} ${c.reference_code}`.toLowerCase();
+          return (
+            hay.includes(scope.institution.name.toLowerCase()) ||
+            hay.includes(scope.institution.domain.toLowerCase())
+          );
+        })
+      : baseCases;
   const openCount = cases.filter((c) => !["resolved", "closed"].includes(c.status)).length;
   const resolvedCount = cases.length - openCount;
 
   return (
     <div className="space-y-6">
+      {canReviewAll && (
+        <WorkspaceScopeBar
+          institutions={institutions}
+          selectedId={selectedId}
+          onSelect={selectScope}
+        />
+      )}
       {/* Account Summary */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border border-slate-300/90 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.22),0_4px_12px_-4px_rgba(15,23,42,0.12)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)]">
         <div>

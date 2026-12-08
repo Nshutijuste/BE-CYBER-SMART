@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import WorkspaceScopeBar, { useWorkspaceScope } from "@/components/WorkspaceScopeBar";
 
 type AnalystCase = {
   reference_code: string;
@@ -55,6 +56,7 @@ async function requestQueue(statusFilter: (typeof STATUSES)[number]): Promise<{
 }
 
 export default function AnalystQueue() {
+  const { scope, institutions, selectedId, selectScope } = useWorkspaceScope();
   const [filter, setFilter] = useState<(typeof STATUSES)[number]>("all");
   const [cases, setCases] = useState<AnalystCase[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,8 +100,24 @@ export default function AnalystQueue() {
     }
   }
 
+  const visibleCases =
+    scope.kind === "institution"
+      ? cases.filter((c) => {
+          const hay = `${c.summary} ${c.suspect_identifier ?? ""} ${c.category}`.toLowerCase();
+          return (
+            hay.includes(scope.institution.name.toLowerCase()) ||
+            hay.includes(scope.institution.domain.toLowerCase())
+          );
+        })
+      : cases;
+
   return (
     <div className="space-y-6">
+      <WorkspaceScopeBar
+        institutions={institutions}
+        selectedId={selectedId}
+        onSelect={selectScope}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex flex-wrap gap-2 rounded-[8px] border border-slate-300/90 bg-white p-2 shadow-sm dark:border-sky-400/20 dark:bg-[#051a3f]">
           {STATUSES.map((st) => (
@@ -139,13 +157,15 @@ export default function AnalystQueue() {
         <div className="rounded-[8px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] dark:text-slate-300">
           Loading case queue...
         </div>
-      ) : cases.length === 0 ? (
+      ) : visibleCases.length === 0 ? (
         <div className="rounded-[8px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-[#051a3f] dark:text-slate-300">
-          No reports in &ldquo;{filter}&rdquo; status.
+          {scope.kind === "institution"
+            ? `No reports referencing ${scope.institution.name} (${scope.institution.domain}) in "${filter}" status.`
+            : `No reports in "${filter}" status.`}
         </div>
       ) : (
         <div className="space-y-5">
-          {cases.map((c) => (
+          {visibleCases.map((c) => (
             <div
               key={c.reference_code}
               className="rounded-[8px] border border-slate-300/90 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(0,41,102,0.22),0_4px_12px_-4px_rgba(15,23,42,0.12)] dark:border-sky-400/22 dark:bg-[#051a3f] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85),0_0_0_1px_rgba(56,189,248,0.12)] space-y-4"

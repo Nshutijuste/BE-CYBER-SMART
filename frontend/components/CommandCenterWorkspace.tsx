@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import CommandCenterIntelTabs from "@/components/CommandCenterIntelTabs";
+import InstitutionCommandView from "@/components/InstitutionCommandView";
 import KineticCard from "@/components/KineticCard";
+import WorkspaceScopeBar, { useWorkspaceScope } from "@/components/WorkspaceScopeBar";
 import { ApiRequestError, getJson, postJson } from "@/lib/api";
 
 type ControlCheck = {
@@ -137,6 +139,7 @@ const CLASS_STYLE: Record<string, string> = {
 };
 
 export default function CommandCenterWorkspace() {
+  const { scope, institutions, selectedId, selectScope } = useWorkspaceScope();
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [authState, setAuthState] = useState<"ok" | "unauth" | "mfa_required" | "forbidden">("ok");
@@ -288,6 +291,16 @@ export default function CommandCenterWorkspace() {
 
   return (
     <div className="space-y-8">
+      <WorkspaceScopeBar
+        institutions={institutions}
+        selectedId={selectedId}
+        onSelect={selectScope}
+      />
+
+      {scope.kind === "institution" ? (
+        <InstitutionCommandView institution={scope.institution} />
+      ) : (
+        <>
       {/* Executive KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KineticCard className="p-5">
@@ -689,6 +702,8 @@ export default function CommandCenterWorkspace() {
 
       {/* Loophole Detector, Global Threat Learner & CISA KEV / OSV SBOM Tabs (w13-1..4) */}
       <CommandCenterIntelTabs />
+        </>
+      )}
     </div>
   );
 }
