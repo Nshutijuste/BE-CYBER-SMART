@@ -46,7 +46,7 @@ def proof_env(monkeypatch):
         name="Verified Bank Rwanda",
         domain="verifiedbank.rw",
         contact_email="security@verifiedbank.rw",
-        verification_token="bcs-verify-123456",
+        verification_token="test-token-one",
         domain_verified=True,
         approval_status="approved",
     )
@@ -54,7 +54,7 @@ def proof_env(monkeypatch):
         name="Pending Bank",
         domain="pendingbank.rw",
         contact_email="sec@pendingbank.rw",
-        verification_token="bcs-verify-999999",
+        verification_token="test-token-two",
         domain_verified=False,
         approval_status="pending",
     )

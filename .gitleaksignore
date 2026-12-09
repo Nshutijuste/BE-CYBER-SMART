@@ -1,0 +1,4 @@
+# False-positive test fixtures in unit tests (never real credentials)
+8449f94e14efdd7ca072de4bf7715436465e7fb7:backend/tests/test_proof_of_impact.py:generic-api-key:49
+2c5332447909169cb912eb152a4297bd534b56e3:backend/tests/test_login_service.py:generic-api-key:109
+a27abef0d7a26cd95a5174040dcd6761fcf661b6:backend/tests/test_login_service.py:generic-api-key:109
