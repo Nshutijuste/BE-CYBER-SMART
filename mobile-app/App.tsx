@@ -2,18 +2,19 @@ import React, { useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { Lang, TRANSLATIONS } from "./src/i18n/translations";
+import { AlertsScreen } from "./src/screens/AlertsScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { ReportScreen } from "./src/screens/ReportScreen";
 
 export default function App() {
   const [lang, setLang] = useState<Lang>("en");
-  const [tab, setTab] = useState<"guard" | "emergency">("guard");
+  const [tab, setTab] = useState<"guard" | "report" | "alerts">("guard");
   const t = TRANSLATIONS[lang];
 
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.title}>{t.appTitle}</Text>
           <Text style={styles.sub}>{t.subtitle}</Text>
         </View>
@@ -40,15 +41,27 @@ export default function App() {
           <Text style={styles.tabTxt}>{t.tabGuard}</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.tabBtn, tab === "emergency" && styles.tabBtnActive]}
-          onPress={() => setTab("emergency")}
+          style={[styles.tabBtn, tab === "report" && styles.tabBtnActive]}
+          onPress={() => setTab("report")}
         >
-          <Text style={styles.tabTxt}>{t.tabEmergency}</Text>
+          <Text style={styles.tabTxt}>{t.tabReport}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tabBtn, tab === "alerts" && styles.tabBtnActive]}
+          onPress={() => setTab("alerts")}
+        >
+          <Text style={styles.tabTxt}>{t.tabAlerts}</Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
-        {tab === "guard" ? <HomeScreen lang={lang} /> : <ReportScreen lang={lang} />}
+        {tab === "guard" ? (
+          <HomeScreen lang={lang} />
+        ) : tab === "report" ? (
+          <ReportScreen lang={lang} />
+        ) : (
+          <AlertsScreen lang={lang} />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -59,12 +72,14 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: "#00357A",
     padding: 16,
+    paddingTop: 40,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 8,
   },
   title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
-  sub: { color: "#BFDBFE", fontSize: 12, marginTop: 2 },
+  sub: { color: "#BFDBFE", fontSize: 11, marginTop: 2 },
   langRow: { flexDirection: "row", gap: 6 },
   langBtn: {
     borderColor: "#60A5FA",
@@ -76,7 +91,7 @@ const styles = StyleSheet.create({
   langBtnActive: { backgroundColor: "#FFFFFF" },
   langTxt: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
   langTxtActive: { color: "#00357A" },
-  tabs: { flexDirection: "row", padding: 12, gap: 8 },
+  tabs: { flexDirection: "row", padding: 10, gap: 6 },
   tabBtn: {
     flex: 1,
     backgroundColor: "#081736",
@@ -87,6 +102,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   tabBtnActive: { backgroundColor: "#0066FF", borderColor: "#0066FF" },
-  tabTxt: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
-  body: { padding: 12 },
+  tabTxt: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
+  body: { padding: 12, paddingBottom: 32 },
 });

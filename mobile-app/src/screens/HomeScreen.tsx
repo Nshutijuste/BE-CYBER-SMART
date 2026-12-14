@@ -1,7 +1,15 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Lang, TRANSLATIONS } from "../i18n/translations";
+import { checkUrlOnline, lookupOfficialSender } from "../services/api";
 import {
   analyzeMobileMessageOffline,
   checkUssdSafetyOffline,
@@ -12,11 +20,84 @@ export function HomeScreen({ lang }: { lang: Lang }) {
   const t = TRANSLATIONS[lang];
   const [smsText, setSmsText] = useState("");
   const [smsVerdict, setSmsVerdict] = useState<OfflineVerdict | null>(null);
+
+  const [liveQuery, setLiveQuery] = useState("");
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveResult, setLiveResult] = useState<{
+    level: "low" | "medium" | "high";
+    title: string;
+    body: string;
+  } | null>(null);
+
   const [ussdCode, setUssdCode] = useState("");
   const [ussdVerdict, setUssdVerdict] = useState<OfflineVerdict | null>(null);
 
+  async function handleLiveCheck() {
+    const q = liveQuery.trim();
+    if (q.length < 2) return;
+    setLiveLoading(true);
+    setLiveResult(null);
+    try {
+      if (q.startsWith("http://") || q.startsWith("https://")) {
+        const data = await checkUrlOnline(q);
+        const level =
+          data.risk_level === "high" ? "high" : data.risk_level === "medium" ? "medium" : "low";
+        setLiveResult({
+          level,
+          title: `${String(data.verdict || "checked").toUpperCase()} (${data.risk_score ?? 0}/100)`,
+          body: (data.reasons || []).join(" "),
+        });
+      } else {
+        const data = await lookupOfficialSender(q);
+        setLiveResult({
+          level: data.verified ? "low" : "medium",
+          title: data.verified ? "VERIFIED OFFICIAL SENDER" : "UNVERIFIED SENDER",
+          body: data.message || "Check official institution channels before trusting.",
+        });
+      }
+    } catch {
+      setLiveResult({
+        level: "medium",
+        title: "OFFLINE / API UNREACHABLE",
+        body: "Could not reach BeCyberSmart API (127.0.0.1:8001). Ensure USB adb reverse & backend are running.",
+      });
+    } finally {
+      setLiveLoading(false);
+    }
+  }
+
   return (
     <View style={styles.container}>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>{t.linkTitle}</Text>
+        <TextInput
+          style={styles.input}
+          placeholder={t.linkPlaceholder}
+          placeholderTextColor="#64748B"
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={liveQuery}
+          onChangeText={setLiveQuery}
+        />
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          disabled={liveLoading}
+          onPress={handleLiveCheck}
+        >
+          {liveLoading ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.btnText}>{t.checkLinkBtn}</Text>
+          )}
+        </TouchableOpacity>
+        {liveResult && (
+          <View style={[styles.resultBox, styles[`level_${liveResult.level}`]]}>
+            <Text style={styles.resultTitle}>{liveResult.title}</Text>
+            <Text style={styles.resultBody}>{liveResult.body}</Text>
+          </View>
+        )}
+      </View>
+
       <View style={styles.card}>
         <Text style={styles.cardTitle}>{t.smsTitle}</Text>
         <TextInput
@@ -28,7 +109,7 @@ export function HomeScreen({ lang }: { lang: Lang }) {
           onChangeText={setSmsText}
         />
         <TouchableOpacity
-          style={styles.primaryBtn}
+          style={styles.secondaryBtn}
           onPress={() => setSmsVerdict(analyzeMobileMessageOffline(smsText))}
         >
           <Text style={styles.btnText}>{t.analyzeBtn}</Text>
@@ -49,6 +130,7 @@ export function HomeScreen({ lang }: { lang: Lang }) {
           style={styles.input}
           placeholder={t.ussdPlaceholder}
           placeholderTextColor="#64748B"
+          autoCapitalize="none"
           value={ussdCode}
           onChangeText={setUssdCode}
         />
@@ -72,7 +154,7 @@ export function HomeScreen({ lang }: { lang: Lang }) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 16 },
+  container: { gap: 14 },
   card: {
     backgroundColor: "#081736",
     borderColor: "#1E3A8A",
