@@ -1,8 +1,10 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
   StyleSheet,
   Text,
   TextInput,
@@ -13,6 +15,17 @@ import {
 import { Lang, TRANSLATIONS } from "../i18n/translations";
 import { queueOfflineReport, submitAnonymousScamReport } from "../services/api";
 import { AppTheme } from "../theme/theme";
+
+const LOCAL_VAULT_KEY = "bcs_mobile_report_vault_v1";
+
+interface LocalSavedReport {
+  ref: string;
+  category: string;
+  suspect: string;
+  summary: string;
+  synced: boolean;
+  createdAt: string;
+}
 
 const CATEGORIES: { id: string; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { id: "mobile_money_scam", label: "MoMo / Airtel", icon: "cash-outline" },
@@ -28,6 +41,25 @@ export function ReportScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
   const [narrative, setNarrative] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [savedReports, setSavedReports] = useState<LocalSavedReport[]>([]);
+
+  useEffect(() => {
+    void AsyncStorage.getItem(LOCAL_VAULT_KEY).then((raw) => {
+      if (raw) {
+        try {
+          setSavedReports(JSON.parse(raw));
+        } catch {
+          // ignore
+        }
+      }
+    });
+  }, []);
+
+  async function saveToVault(entry: LocalSavedReport) {
+    const next = [entry, ...savedReports].slice(0, 10);
+    setSavedReports(next);
+    await AsyncStorage.setItem(LOCAL_VAULT_KEY, JSON.stringify(next));
+  }
 
   async function handleSubmit() {
     if (narrative.trim().length < 10) {
@@ -36,31 +68,52 @@ export function ReportScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
     }
     setSubmitting(true);
     setFeedback(null);
+    const cleanSuspect = suspect.trim() || "unknown";
+    const cleanSummary = narrative.trim();
+    const localRef = `BCS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+
     try {
       const res = await submitAnonymousScamReport({
         category,
         channel: "sms",
-        suspect_identifier: suspect.trim() || "unknown",
-        summary: narrative.trim(),
+        suspect_identifier: cleanSuspect,
+        summary: cleanSummary,
+      });
+      const finalRef = res?.reference_code || localRef;
+      await saveToVault({
+        ref: finalRef,
+        category,
+        suspect: cleanSuspect,
+        summary: cleanSummary,
+        synced: true,
+        createdAt: new Date().toISOString(),
       });
       setSuspect("");
       setNarrative("");
       setFeedback({
         ok: true,
-        msg: `${t.reportSuccess}${res?.reference_code ? ` (Ref: ${res.reference_code})` : ""}`,
+        msg: `${t.reportSuccess} (Ref: ${finalRef})`,
       });
     } catch {
-      const count = await queueOfflineReport({
+      await queueOfflineReport({
         category,
         channel: "sms",
-        suspect_identifier: suspect.trim() || "unknown",
-        summary: narrative.trim(),
+        suspect_identifier: cleanSuspect,
+        summary: cleanSummary,
+      });
+      await saveToVault({
+        ref: localRef,
+        category,
+        suspect: cleanSuspect,
+        summary: cleanSummary,
+        synced: false,
+        createdAt: new Date().toISOString(),
       });
       setSuspect("");
       setNarrative("");
       setFeedback({
         ok: true,
-        msg: `Saved safely on-device (${count} queued). It will auto-submit to BeCyberSmart as soon as the server is reachable.`,
+        msg: `Saved in On-Device Evidence Vault (Ref: ${localRef}). Works 100% offline — will also auto-sync if a server connects, or tap Call RIB 166 below.`,
       });
     } finally {
       setSubmitting(false);
@@ -182,6 +235,52 @@ export function ReportScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
           </Text>
         </View>
       )}
+
+      <TouchableOpacity
+        activeOpacity={0.85}
+        style={[
+          styles.ribBtn,
+          { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
+        ]}
+        onPress={() => void Linking.openURL("tel:166")}
+      >
+        <Ionicons name="call-outline" size={16} color="#0066FF" />
+        <Text style={[styles.ribTxt, { color: theme.secondaryBtnText }]}>
+          Call RIB Cybercrime Hotline (166 · Free)
+        </Text>
+      </TouchableOpacity>
+
+      {savedReports.length > 0 && (
+        <View style={styles.vaultWrap}>
+          <Text style={[styles.label, { color: theme.textMuted }]}>
+            Saved on This Device ({savedReports.length})
+          </Text>
+          {savedReports.slice(0, 4).map((r) => (
+            <View
+              key={r.ref}
+              style={[
+                styles.vaultRow,
+                { backgroundColor: theme.surfaceAlt, borderColor: theme.divider },
+              ]}
+            >
+              <View style={styles.vaultTop}>
+                <Text style={[styles.vaultRef, { color: theme.text }]}>{r.ref}</Text>
+                <Text
+                  style={[
+                    styles.vaultBadge,
+                    { color: r.synced ? "#16A34A" : "#0066FF" },
+                  ]}
+                >
+                  {r.synced ? "SYNCED" : "SAVED ON PHONE"}
+                </Text>
+              </View>
+              <Text style={[styles.vaultBody, { color: theme.textMuted }]} numberOfLines={2}>
+                {r.suspect} · {r.summary}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -239,4 +338,20 @@ const styles = StyleSheet.create({
   btnTxt: { color: "#FFFFFF", fontWeight: "700", fontSize: 14.5 },
   banner: { borderRadius: 10, padding: 12, borderWidth: 1 },
   bannerTxt: { fontSize: 12, lineHeight: 18, fontWeight: "600" },
+  ribBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 11,
+  },
+  ribTxt: { fontSize: 12.5, fontWeight: "700" },
+  vaultWrap: { gap: 8, marginTop: 4 },
+  vaultRow: { borderWidth: 1, borderRadius: 10, padding: 10, gap: 4 },
+  vaultTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  vaultRef: { fontSize: 12, fontWeight: "800" },
+  vaultBadge: { fontSize: 10, fontWeight: "800" },
+  vaultBody: { fontSize: 11.5, lineHeight: 16 },
 });

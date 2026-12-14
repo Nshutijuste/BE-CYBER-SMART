@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useState } from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+import { getOfflineAlerts } from "../data/offlineBundle";
 import { Lang, TRANSLATIONS } from "../i18n/translations";
 import { fetchPublicAlerts } from "../services/api";
 import { AppTheme } from "../theme/theme";
@@ -23,17 +24,22 @@ interface AlertItem {
 
 export function AlertsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
   const t = TRANSLATIONS[lang];
-  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [alerts, setAlerts] = useState<AlertItem[]>(() => getOfflineAlerts(lang));
   const [loading, setLoading] = useState(false);
 
   async function loadAlerts() {
     setLoading(true);
+    const bundled = getOfflineAlerts(lang);
+    setAlerts(bundled);
     try {
       const data = await fetchPublicAlerts(lang);
-      const items = Array.isArray(data) ? data : data?.items || [];
-      setAlerts(items.slice(0, 6));
+      const items: AlertItem[] = Array.isArray(data) ? data : data?.items || [];
+      if (items.length > 0) {
+        setAlerts(items.slice(0, 8));
+      }
     } catch {
-      setAlerts([]);
+      // Keep bundled on-device Rwanda advisories — 100% standalone!
+      setAlerts(bundled);
     } finally {
       setLoading(false);
     }

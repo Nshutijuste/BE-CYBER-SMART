@@ -173,11 +173,11 @@ export default function App() {
   const wrongInternet = netProbe ? isDangerousNetwork(netProbe) : false;
   const apiBadgeLabel = apiInfo.online
     ? apiInfo.mode === "cloud"
-      ? "CLOUD LIVE"
+      ? "CLOUD + DEVICE"
       : apiInfo.mode === "wifi_lan"
-        ? "WI-FI LIVE"
-        : "USB LIVE"
-    : "OFFLINE GUARD";
+        ? "LAN + DEVICE"
+        : "USB + DEVICE"
+    : "ON-DEVICE ACTIVE";
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
@@ -306,7 +306,7 @@ export default function App() {
               <View
                 style={[
                   styles.connDot,
-                  { backgroundColor: apiInfo.online ? "#16A34A" : "#F5820D" },
+                  { backgroundColor: "#16A34A" },
                 ]}
               />
               <Text style={[styles.sub, { color: theme.textMuted }]}>{apiBadgeLabel} ▾</Text>

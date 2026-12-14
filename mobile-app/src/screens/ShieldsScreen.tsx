@@ -129,9 +129,9 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
     setScanning(true);
     setStatusBanner(null);
     setScanPct(5);
-    setScanStage("Erasing clipboard…");
+    setScanStage("Checking clipboard for threats & secrets…");
     try {
-      const { nextState, clipboardVerifiedEmpty } = await wipeClipboardAndRescan(
+      const { nextState, summary } = await wipeClipboardAndRescan(
         scanState,
         (stage, pct) => {
           setScanStage(stage);
@@ -139,13 +139,9 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
         },
       );
       setScanState(nextState);
-      setStatusBanner(
-        clipboardVerifiedEmpty
-          ? `✓ Clipboard verified empty (0 chars) & device re-verified · Score: ${nextState.lastScore}/100`
-          : `Clipboard erase requested & device re-verified · Score: ${nextState.lastScore}/100`,
-      );
+      setStatusBanner(`${summary} · Score: ${nextState.lastScore}/100`);
     } catch {
-      setStatusBanner("Clipboard wipe failed — ensure app is in foreground and try again.");
+      setStatusBanner("Clipboard check failed — ensure app is in foreground and try again.");
     } finally {
       setScanning(false);
     }
@@ -317,11 +313,10 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
     {
       id: "clip",
       label: t.surfClipboard,
-      badge: "WIPE NOW",
+      badge: "SMART CLEAN",
       icon: "trash-outline",
       onPress: async () => {
-        await Clipboard.setStringAsync("");
-        setStatusBanner("✓ Samsung clipboard erased immediately.");
+        await handleWipeClipboardAndRescan();
       },
     },
     {
@@ -418,9 +413,9 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
             },
           ]}
         >
-          <Ionicons name="trash-bin-outline" size={16} color={theme.secondaryBtnText} />
+          <Ionicons name="shield-checkmark-outline" size={16} color={theme.secondaryBtnText} />
           <Text style={[styles.settingsBtnTxt, { color: theme.secondaryBtnText }]}>
-            Wipe Clipboard &amp; Re-Verify Device
+            Smart Clean Clipboard &amp; Re-Verify
           </Text>
         </TouchableOpacity>
 

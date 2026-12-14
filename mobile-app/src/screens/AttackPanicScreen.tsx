@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 
+import { classifyAttackOffline, getOfflineGuidedFlow } from "../data/offlineBundle";
 import { Lang } from "../i18n/translations";
 import { classifyAttackEmergency, fetchGuidedFlow } from "../services/api";
 import { AppTheme } from "../theme/theme";
@@ -65,21 +66,28 @@ export function AttackPanicScreen({ lang, theme }: { lang: Lang; theme: AppTheme
   async function runGuidedResponse(category?: string, message?: string) {
     setLoading(true);
     setErrorMsg(null);
+    const localCat = category || (message ? classifyAttackOffline(message) : "mobile_money_scam");
+    // Show full bundled on-device guided flow immediately (zero cable/PC dependency!)
+    const localFlow = getOfflineGuidedFlow(localCat, lang);
+    setFlowTitle(localFlow.title);
+    setFlowUrgency(localFlow.urgency);
+    setSteps(localFlow.steps);
+
+    // Optional live server upgrade if reachable (silent fallback — never breaks offline)
     try {
-      let targetCat = category || "mobile_money_scam";
+      let targetCat = category || localCat;
       if (!category && message) {
         const cls = await classifyAttackEmergency(message, lang);
-        targetCat = cls.category || "mobile_money_scam";
+        if (cls?.category) targetCat = cls.category;
       }
       const flow = await fetchGuidedFlow(targetCat, lang);
-      setFlowTitle(flow.title);
-      setFlowUrgency(flow.urgency);
-      setSteps(flow.steps || []);
+      if (flow?.steps?.length) {
+        setFlowTitle(flow.title);
+        setFlowUrgency(flow.urgency);
+        setSteps(flow.steps);
+      }
     } catch {
-      setErrorMsg(
-        "Offline emergency lockdown: (1) Do NOT enter any PIN/OTP, (2) Turn on Airplane Mode if a malicious file was opened, (3) Call RIB 166 or MTN/Airtel 100 right now.",
-      );
-      setSteps([]);
+      // Already showing full bundled on-device guided flow — no error!
     } finally {
       setLoading(false);
     }
