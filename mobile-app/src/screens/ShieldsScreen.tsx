@@ -26,11 +26,12 @@ import {
   scanDownloadsFolderAndroid,
   ScanScheduleState,
 } from "../services/deviceScanner";
+import { AppTheme } from "../theme/theme";
 
 const DOUBLE_EXT_RE = /\.(pdf|doc|docx|xls|xlsx|jpg|png|txt)\.(exe|scr|bat|apk|js)$/i;
 const RISKY_EXT_RE = /\.(apk|exe|bat|cmd|scr|ps1|vbs|msi|jar)$/i;
 
-export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
+export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTheme }) {
   const [scanState, setScanState] = useState<ScanScheduleState>(DEFAULT_SCAN_STATE);
   const [scanning, setScanning] = useState(false);
   const [scanStage, setScanStage] = useState("Ready to protect");
@@ -215,14 +216,23 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
   const statusLabel =
     score >= 80 ? "Device Protected" : score >= 55 ? "Attention Needed" : "Threat Detected";
 
+  const heroColors: readonly [string, string, string] =
+    theme.mode === "dark" ? ["#071A42", "#040F29", "#030B1C"] : ["#FFFFFF", "#F4F8FF", "#E8F1FF"];
+
+  function verdictColors(level: "safe" | "warn" | "danger") {
+    if (level === "safe") return { bg: theme.safeBg, border: theme.safeBorder, txt: theme.safeText };
+    if (level === "warn") return { bg: theme.warnBg, border: theme.warnBorder, txt: theme.warnText };
+    return { bg: theme.dangerBg, border: theme.dangerBorder, txt: theme.dangerText };
+  }
+
   return (
     <View style={styles.container}>
       {/* LUMINOUS HERO ORB */}
       <LinearGradient
-        colors={["#071A42", "#040F29", "#030B1C"]}
+        colors={heroColors}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={styles.heroCard}
+        style={[styles.heroCard, { borderColor: theme.cardBorder }]}
       >
         <View style={styles.orbWrap}>
           <Animated.View
@@ -232,12 +242,12 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
             ]}
           />
           <LinearGradient
-            colors={score >= 80 ? ["#00357A", "#0066FF"] : ["#7C2D12", "#F5820D"]}
+            colors={score >= 80 ? ["#00357A", "#0066FF"] : ["#9A3412", "#F5820D"]}
             style={styles.orbCore}
           >
             <Ionicons
               name={score >= 80 ? "shield-checkmark" : "shield-half"}
-              size={34}
+              size={32}
               color="#FFFFFF"
             />
             <Text style={styles.orbScore}>{score}</Text>
@@ -245,12 +255,17 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
           </LinearGradient>
         </View>
 
-        <View style={[styles.statusPill, { backgroundColor: `${scoreColor}22`, borderColor: scoreColor }]}>
+        <View
+          style={[
+            styles.statusPill,
+            { backgroundColor: `${scoreColor}1F`, borderColor: scoreColor },
+          ]}
+        >
           <View style={[styles.dot, { backgroundColor: scoreColor }]} />
-          <Text style={[styles.statusTxt, { color: "#FFFFFF" }]}>{statusLabel}</Text>
+          <Text style={[styles.statusTxt, { color: theme.text }]}>{statusLabel}</Text>
         </View>
 
-        <Text style={styles.heroSub}>
+        <Text style={[styles.heroSub, { color: theme.textMuted }]}>
           {scanning
             ? `${scanStage} (${scanPct}%)`
             : scanState.lastScanAt
@@ -265,7 +280,7 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
           style={styles.scanBtnWrap}
         >
           <LinearGradient
-            colors={["#00357A", "#0066FF"]}
+            colors={theme.primaryGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.scanBtn}
@@ -275,7 +290,8 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
             ) : (
               <>
                 <Ionicons name="scan-outline" size={18} color="#FFFFFF" />
-                <Text style={styles.scanBtnTxt}>Run Full Phone Scan Now</Text>
+                <Text style={styles.scanBtnTxt}>Run Full Phone Scan</Text>
+                <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
               </>
             )}
           </LinearGradient>
@@ -283,10 +299,12 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
       </LinearGradient>
 
       {/* 3x/WEEK AUTO-SCAN & DOWNLOAD GUARD SCHEDULE */}
-      <View style={styles.glassCard}>
+      <View style={[styles.glassCard, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
         <View style={styles.cardHeader}>
-          <Ionicons name="calendar-outline" size={18} color="#60A5FA" />
-          <Text style={styles.cardTitle}>Auto-Scan Schedule (3× / Week)</Text>
+          <View style={styles.iconCircleBlue}>
+            <Ionicons name="calendar-outline" size={16} color="#0066FF" />
+          </View>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>Auto-Scan Schedule (3× / Week)</Text>
           <View style={styles.badgeBlue}>
             <Text style={styles.badgeBlueTxt}>MON · WED · FRI</Text>
           </View>
@@ -294,97 +312,135 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
 
         <View style={styles.toggleRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.toggleTitle}>Automatic 3×/Week Phone Scan</Text>
-            <Text style={styles.toggleSub}>
+            <Text style={[styles.toggleTitle, { color: theme.text }]}>Automatic 3×/Week Phone Scan</Text>
+            <Text style={[styles.toggleSub, { color: theme.textMuted }]}>
               Next scheduled: {scanState.autoScan3xWeek ? getNext3xWeekScanLabel() : "Paused"}
             </Text>
           </View>
           <Switch
             value={scanState.autoScan3xWeek}
             onValueChange={toggleAutoScan}
-            trackColor={{ false: "#1E293B", true: "#0066FF" }}
+            trackColor={{ false: "#CBD5E1", true: "#0066FF" }}
             thumbColor="#FFFFFF"
           />
         </View>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: theme.divider }]} />
 
         <View style={styles.toggleRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.toggleTitle}>Malicious APK &amp; Download Guard</Text>
-            <Text style={styles.toggleSub}>
+            <Text style={[styles.toggleTitle, { color: theme.text }]}>Malicious APK &amp; Download Guard</Text>
+            <Text style={[styles.toggleSub, { color: theme.textMuted }]}>
               Flags sideloaded .apk, .exe &amp; disguised .pdf.exe lures
             </Text>
           </View>
           <Switch
             value={scanState.downloadWatch}
             onValueChange={toggleDownloadWatch}
-            trackColor={{ false: "#1E293B", true: "#16A34A" }}
+            trackColor={{ false: "#CBD5E1", true: "#16A34A" }}
             thumbColor="#FFFFFF"
           />
         </View>
       </View>
 
       {/* WHOLE DOWNLOADS FOLDER & SINGLE FILE SHA-256 SCANNER */}
-      <View style={styles.glassCard}>
+      <View style={[styles.glassCard, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
         <View style={styles.cardHeader}>
-          <Ionicons name="folder-open-outline" size={18} color="#60A5FA" />
-          <Text style={styles.cardTitle}>Whole Phone Downloads &amp; APK Audit</Text>
+          <View style={styles.iconCircleGreen}>
+            <Ionicons name="folder-open-outline" size={16} color="#16A34A" />
+          </View>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>Whole Phone Downloads &amp; APK Audit</Text>
         </View>
-        <Text style={styles.muted}>
+        <Text style={[styles.muted, { color: theme.textMuted }]}>
           Scan your entire Android Downloads folder for malicious APKs/files, or inspect any single file with local SHA-256.
         </Text>
         <View style={styles.btnRow}>
           <TouchableOpacity
-            style={styles.actionTile}
+            style={[
+              styles.actionTile,
+              { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
+            ]}
             disabled={folderBusy}
             onPress={handleScanDownloadsFolder}
           >
             {folderBusy ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color="#0066FF" />
             ) : (
               <>
-                <Ionicons name="albums-outline" size={20} color="#60A5FA" />
-                <Text style={styles.actionTileTxt}>Scan Downloads Folder</Text>
+                <Ionicons name="albums-outline" size={22} color="#0066FF" />
+                <Text style={[styles.actionTileTxt, { color: theme.secondaryBtnText }]}>
+                  Scan Downloads Folder
+                </Text>
               </>
             )}
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.actionTile}
+            style={[
+              styles.actionTile,
+              { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
+            ]}
             disabled={fileBusy}
             onPress={handleScanSingleFile}
           >
             {fileBusy ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color="#16A34A" />
             ) : (
               <>
-                <Ionicons name="document-lock-outline" size={20} color="#34D399" />
-                <Text style={styles.actionTileTxt}>Inspect File / APK</Text>
+                <Ionicons name="document-lock-outline" size={22} color="#16A34A" />
+                <Text style={[styles.actionTileTxt, { color: theme.secondaryBtnText }]}>
+                  Inspect File / APK
+                </Text>
               </>
             )}
           </TouchableOpacity>
         </View>
 
         {folderReport && (
-          <View style={[styles.resultBox, styles[`res_${folderReport.level}`]]}>
-            <Text style={styles.resultTitle}>{folderReport.title}</Text>
-            <Text style={styles.resultBody}>{folderReport.body}</Text>
+          <View
+            style={[
+              styles.resultBox,
+              {
+                backgroundColor: verdictColors(folderReport.level).bg,
+                borderColor: verdictColors(folderReport.level).border,
+              },
+            ]}
+          >
+            <Text style={[styles.resultTitle, { color: verdictColors(folderReport.level).txt }]}>
+              {folderReport.title}
+            </Text>
+            <Text style={[styles.resultBody, { color: verdictColors(folderReport.level).txt }]}>
+              {folderReport.body}
+            </Text>
           </View>
         )}
         {fileReport && (
-          <View style={[styles.resultBox, styles[`res_${fileReport.level}`]]}>
-            <Text style={styles.resultTitle}>{fileReport.title}</Text>
-            <Text style={styles.resultBody}>{fileReport.body}</Text>
+          <View
+            style={[
+              styles.resultBox,
+              {
+                backgroundColor: verdictColors(fileReport.level).bg,
+                borderColor: verdictColors(fileReport.level).border,
+              },
+            ]}
+          >
+            <Text style={[styles.resultTitle, { color: verdictColors(fileReport.level).txt }]}>
+              {fileReport.title}
+            </Text>
+            <Text style={[styles.resultBody, { color: verdictColors(fileReport.level).txt }]}>
+              {fileReport.body}
+            </Text>
           </View>
         )}
       </View>
 
       {/* LIVE CHECKLIST BREAKDOWN */}
       {scanState.lastChecks.length > 0 && (
-        <View style={styles.glassCard}>
+        <View style={[styles.glassCard, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
           <View style={styles.cardHeader}>
-            <Ionicons name="pulse-outline" size={18} color="#34D399" />
-            <Text style={styles.cardTitle}>Live Security Posture Breakdown</Text>
+            <View style={styles.iconCircleGreen}>
+              <Ionicons name="pulse-outline" size={16} color="#16A34A" />
+            </View>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>Live Security Posture Breakdown</Text>
           </View>
           {scanState.lastChecks.map((item) => {
             const c =
@@ -396,11 +452,17 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
                   ? "alert-circle"
                   : "close-circle";
             return (
-              <View key={item.id} style={styles.checkRow}>
+              <View
+                key={item.id}
+                style={[
+                  styles.checkRow,
+                  { backgroundColor: theme.surfaceAlt, borderColor: theme.divider },
+                ]}
+              >
                 <Ionicons name={icon} size={20} color={c} style={{ marginTop: 1 }} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.checkTitle}>{item.title}</Text>
-                  <Text style={styles.checkDetail}>{item.detail}</Text>
+                  <Text style={[styles.checkTitle, { color: theme.text }]}>{item.title}</Text>
+                  <Text style={[styles.checkDetail, { color: theme.textMuted }]}>{item.detail}</Text>
                 </View>
               </View>
             );
@@ -416,17 +478,12 @@ const styles = StyleSheet.create({
   heroCard: {
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "rgba(56, 139, 253, 0.35)",
     padding: 20,
     alignItems: "center",
     gap: 12,
+    elevation: 3,
   },
-  orbWrap: {
-    width: 138,
-    height: 138,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  orbWrap: { width: 138, height: 138, alignItems: "center", justifyContent: "center" },
   orbPulse: {
     position: "absolute",
     width: 134,
@@ -441,7 +498,7 @@ const styles = StyleSheet.create({
     borderRadius: 56,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 10,
+    elevation: 8,
   },
   orbScore: { color: "#FFFFFF", fontSize: 26, fontWeight: "800", marginTop: 2 },
   orbUnit: { color: "#BFDBFE", fontSize: 10, fontWeight: "600", marginTop: -3 },
@@ -456,7 +513,7 @@ const styles = StyleSheet.create({
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
   statusTxt: { fontSize: 12, fontWeight: "700" },
-  heroSub: { color: "#94A3B8", fontSize: 12, textAlign: "center" },
+  heroSub: { fontSize: 12, textAlign: "center" },
   scanBtnWrap: { width: "100%", marginTop: 4 },
   scanBtn: {
     flexDirection: "row",
@@ -464,61 +521,71 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     borderRadius: 10,
-    paddingVertical: 13,
+    paddingVertical: 14,
+    elevation: 4,
   },
-  scanBtnTxt: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  scanBtnTxt: { color: "#FFFFFF", fontSize: 14.5, fontWeight: "700" },
   glassCard: {
-    backgroundColor: "#081736",
-    borderColor: "rgba(56, 139, 253, 0.28)",
     borderWidth: 1,
     borderRadius: 14,
     padding: 16,
     gap: 10,
+    elevation: 2,
   },
-  cardHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
-  cardTitle: { color: "#F8FAFC", fontSize: 14.5, fontWeight: "700", flex: 1 },
+  cardHeader: { flexDirection: "row", alignItems: "center", gap: 9 },
+  iconCircleBlue: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: "rgba(0, 102, 255, 0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconCircleGreen: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: "rgba(22, 163, 74, 0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardTitle: { fontSize: 14.5, fontWeight: "700", flex: 1 },
   badgeBlue: {
-    backgroundColor: "rgba(0, 102, 255, 0.22)",
+    backgroundColor: "rgba(0, 102, 255, 0.15)",
     borderColor: "#3B82F6",
     borderWidth: 1,
     borderRadius: 6,
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
-  badgeBlueTxt: { color: "#93C5FD", fontSize: 9.5, fontWeight: "800" },
+  badgeBlueTxt: { color: "#2563EB", fontSize: 9.5, fontWeight: "800" },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  toggleTitle: { color: "#F1F5F9", fontSize: 13.5, fontWeight: "600" },
-  toggleSub: { color: "#94A3B8", fontSize: 11.5, marginTop: 2 },
-  divider: { height: 1, backgroundColor: "rgba(148, 163, 184, 0.16)" },
-  muted: { color: "#94A3B8", fontSize: 12, lineHeight: 17 },
+  toggleTitle: { fontSize: 13.5, fontWeight: "600" },
+  toggleSub: { fontSize: 11.5, marginTop: 2 },
+  divider: { height: 1 },
+  muted: { fontSize: 12, lineHeight: 17 },
   btnRow: { flexDirection: "row", gap: 10 },
   actionTile: {
     flex: 1,
-    backgroundColor: "#030B1C",
-    borderColor: "rgba(56, 139, 253, 0.3)",
     borderWidth: 1,
     borderRadius: 10,
     paddingVertical: 14,
     paddingHorizontal: 10,
     alignItems: "center",
     gap: 6,
+    elevation: 2,
   },
-  actionTileTxt: { color: "#E2E8F0", fontSize: 12, fontWeight: "700", textAlign: "center" },
+  actionTileTxt: { fontSize: 12, fontWeight: "700", textAlign: "center" },
   resultBox: { borderRadius: 10, padding: 12, borderWidth: 1, gap: 4 },
-  res_safe: { backgroundColor: "#052E16", borderColor: "#16A34A" },
-  res_warn: { backgroundColor: "#431407", borderColor: "#F5820D" },
-  res_danger: { backgroundColor: "#450A0A", borderColor: "#E53935" },
-  resultTitle: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "700" },
-  resultBody: { color: "#E2E8F0", fontSize: 11.5, lineHeight: 17 },
+  resultTitle: { fontSize: 12.5, fontWeight: "700" },
+  resultBody: { fontSize: 11.5, lineHeight: 17 },
   checkRow: {
     flexDirection: "row",
     gap: 10,
-    backgroundColor: "#030B1C",
     borderRadius: 10,
     padding: 11,
     borderWidth: 1,
-    borderColor: "rgba(148, 163, 184, 0.14)",
   },
-  checkTitle: { color: "#F8FAFC", fontSize: 13, fontWeight: "700" },
-  checkDetail: { color: "#94A3B8", fontSize: 11.5, lineHeight: 16, marginTop: 2 },
+  checkTitle: { fontSize: 13, fontWeight: "700" },
+  checkDetail: { fontSize: 11.5, lineHeight: 16, marginTop: 2 },
 });

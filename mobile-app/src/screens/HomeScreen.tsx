@@ -1,3 +1,5 @@
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
@@ -15,49 +17,61 @@ import {
   checkUssdSafetyOffline,
   OfflineVerdict,
 } from "../services/offlineGuard";
+import { AppTheme } from "../theme/theme";
 
-export function HomeScreen({ lang }: { lang: Lang }) {
+type Mode = "link" | "sms" | "ussd";
+
+export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
   const t = TRANSLATIONS[lang];
-  const [smsText, setSmsText] = useState("");
-  const [smsVerdict, setSmsVerdict] = useState<OfflineVerdict | null>(null);
+  const [mode, setMode] = useState<Mode>("link");
 
   const [liveQuery, setLiveQuery] = useState("");
   const [liveLoading, setLiveLoading] = useState(false);
   const [liveResult, setLiveResult] = useState<{
-    level: "low" | "medium" | "high";
+    level: "safe" | "warn" | "danger";
     title: string;
     body: string;
   } | null>(null);
 
+  const [smsText, setSmsText] = useState("");
+  const [smsVerdict, setSmsVerdict] = useState<OfflineVerdict | null>(null);
+
   const [ussdCode, setUssdCode] = useState("");
   const [ussdVerdict, setUssdVerdict] = useState<OfflineVerdict | null>(null);
 
-  async function handleLiveCheck() {
-    const q = liveQuery.trim();
+  function verdictPalette(level: "safe" | "warn" | "danger") {
+    if (level === "safe") return { bg: theme.safeBg, border: theme.safeBorder, txt: theme.safeText };
+    if (level === "warn") return { bg: theme.warnBg, border: theme.warnBorder, txt: theme.warnText };
+    return { bg: theme.dangerBg, border: theme.dangerBorder, txt: theme.dangerText };
+  }
+
+  async function handleLiveCheck(override?: string) {
+    const q = (override ?? liveQuery).trim();
     if (q.length < 2) return;
+    if (override) setLiveQuery(override);
     setLiveLoading(true);
     setLiveResult(null);
     try {
       if (q.startsWith("http://") || q.startsWith("https://")) {
         const data = await checkUrlOnline(q);
         const level =
-          data.risk_level === "high" ? "high" : data.risk_level === "medium" ? "medium" : "low";
+          data.risk_level === "high" ? "danger" : data.risk_level === "medium" ? "warn" : "safe";
         setLiveResult({
           level,
-          title: `${String(data.verdict || "checked").toUpperCase()} (${data.risk_score ?? 0}/100)`,
+          title: `${String(data.verdict || "checked").toUpperCase()} · ${data.risk_score ?? 0}/100`,
           body: (data.reasons || []).join(" "),
         });
       } else {
         const data = await lookupOfficialSender(q);
         setLiveResult({
-          level: data.verified ? "low" : "medium",
+          level: data.verified ? "safe" : "warn",
           title: data.verified ? "VERIFIED OFFICIAL SENDER" : "UNVERIFIED SENDER",
           body: data.message || "Check official institution channels before trusting.",
         });
       }
     } catch {
       setLiveResult({
-        level: "medium",
+        level: "warn",
         title: "OFFLINE / API UNREACHABLE",
         body: "Could not reach BeCyberSmart API (127.0.0.1:8001). Ensure USB adb reverse & backend are running.",
       });
@@ -66,131 +80,373 @@ export function HomeScreen({ lang }: { lang: Lang }) {
     }
   }
 
+  const mapOfflineLevel = (l: OfflineVerdict["riskLevel"]) =>
+    l === "high" ? "danger" : l === "medium" ? "warn" : "safe";
+
   return (
     <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>{t.linkTitle}</Text>
-        <TextInput
-          style={styles.input}
-          placeholder={t.linkPlaceholder}
-          placeholderTextColor="#64748B"
-          autoCapitalize="none"
-          autoCorrect={false}
-          value={liveQuery}
-          onChangeText={setLiveQuery}
-        />
-        <TouchableOpacity
-          style={styles.primaryBtn}
-          disabled={liveLoading}
-          onPress={handleLiveCheck}
-        >
-          {liveLoading ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.btnText}>{t.checkLinkBtn}</Text>
+      {/* SLEEK 3-MODE SEGMENTED PILL SWITCHER */}
+      <View
+        style={[
+          styles.segmentWrap,
+          { backgroundColor: theme.surface, borderColor: theme.cardBorder },
+        ]}
+      >
+        {(
+          [
+            { id: "link", label: "Link / Sender", icon: "globe-outline" },
+            { id: "sms", label: "SMS / MoMo", icon: "chatbubble-ellipses-outline" },
+            { id: "ussd", label: "USSD Guard", icon: "keypad-outline" },
+          ] as { id: Mode; label: string; icon: keyof typeof Ionicons.glyphMap }[]
+        ).map((m) => {
+          const active = mode === m.id;
+          return (
+            <TouchableOpacity
+              key={m.id}
+              style={styles.segBtnWrap}
+              onPress={() => setMode(m.id)}
+              activeOpacity={0.85}
+            >
+              {active ? (
+                <LinearGradient
+                  colors={theme.primaryGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.segBtn}
+                >
+                  <Ionicons name={m.icon} size={15} color="#FFFFFF" />
+                  <Text style={styles.segTxtActive}>{m.label}</Text>
+                </LinearGradient>
+              ) : (
+                <View style={styles.segBtn}>
+                  <Ionicons name={m.icon} size={15} color={theme.textMuted} />
+                  <Text style={[styles.segTxt, { color: theme.textMuted }]}>{m.label}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      {mode === "link" && (
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
+          <View style={styles.cardHeader}>
+            <View style={styles.iconBadge}>
+              <Ionicons name="shield-checkmark-outline" size={18} color="#0066FF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.cardTitle, { color: theme.text }]}>{t.linkTitle}</Text>
+              <Text style={[styles.cardSub, { color: theme.textMuted }]}>
+                Checks VirusTotal + BeCyberSmart Official Sender Registry
+              </Text>
+            </View>
+          </View>
+
+          <TextInput
+            style={[
+              styles.input,
+              { backgroundColor: theme.inputBg, borderColor: theme.inputBorder, color: theme.text },
+            ]}
+            placeholder={t.linkPlaceholder}
+            placeholderTextColor={theme.placeholder}
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={liveQuery}
+            onChangeText={setLiveQuery}
+          />
+
+          {/* QUICK TEST CHIPS */}
+          <View style={styles.chipRow}>
+            {["https://mtn-momo-verify.xyz/login", "https://irembo.gov.rw", "bk.rw"].map((sample) => (
+              <TouchableOpacity
+                key={sample}
+                style={[
+                  styles.sampleChip,
+                  { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
+                ]}
+                onPress={() => handleLiveCheck(sample)}
+              >
+                <Text style={[styles.sampleTxt, { color: theme.secondaryBtnText }]} numberOfLines={1}>
+                  {sample.replace("https://", "")}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            disabled={liveLoading}
+            onPress={() => handleLiveCheck()}
+          >
+            <LinearGradient
+              colors={theme.primaryGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.primaryBtn}
+            >
+              {liveLoading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <>
+                  <Text style={styles.btnText}>{t.checkLinkBtn}</Text>
+                  <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+                </>
+              )}
+            </LinearGradient>
+          </TouchableOpacity>
+
+          {liveResult && (
+            <View
+              style={[
+                styles.resultBox,
+                {
+                  backgroundColor: verdictPalette(liveResult.level).bg,
+                  borderColor: verdictPalette(liveResult.level).border,
+                },
+              ]}
+            >
+              <Text style={[styles.resultTitle, { color: verdictPalette(liveResult.level).txt }]}>
+                {liveResult.title}
+              </Text>
+              <Text style={[styles.resultBody, { color: verdictPalette(liveResult.level).txt }]}>
+                {liveResult.body}
+              </Text>
+            </View>
           )}
-        </TouchableOpacity>
-        {liveResult && (
-          <View style={[styles.resultBox, styles[`level_${liveResult.level}`]]}>
-            <Text style={styles.resultTitle}>{liveResult.title}</Text>
-            <Text style={styles.resultBody}>{liveResult.body}</Text>
-          </View>
-        )}
-      </View>
+        </View>
+      )}
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>{t.smsTitle}</Text>
-        <TextInput
-          style={[styles.input, styles.multiline]}
-          placeholder={t.smsPlaceholder}
-          placeholderTextColor="#64748B"
-          multiline
-          value={smsText}
-          onChangeText={setSmsText}
-        />
-        <TouchableOpacity
-          style={styles.secondaryBtn}
-          onPress={() => setSmsVerdict(analyzeMobileMessageOffline(smsText))}
-        >
-          <Text style={styles.btnText}>{t.analyzeBtn}</Text>
-        </TouchableOpacity>
-        {smsVerdict && (
-          <View style={[styles.resultBox, styles[`level_${smsVerdict.riskLevel}`]]}>
-            <Text style={styles.resultTitle}>
-              {smsVerdict.riskLevel.toUpperCase()} ({smsVerdict.riskScore}/100)
-            </Text>
-            <Text style={styles.resultBody}>{smsVerdict.reasons.join(" ")}</Text>
+      {mode === "sms" && (
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
+          <View style={styles.cardHeader}>
+            <View style={styles.iconBadge}>
+              <Ionicons name="chatbox-ellipses-outline" size={18} color="#0066FF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.cardTitle, { color: theme.text }]}>{t.smsTitle}</Text>
+              <Text style={[styles.cardSub, { color: theme.textMuted }]}>
+                Runs 100% on-device (&lt;5ms) · Zero message text uploaded
+              </Text>
+            </View>
           </View>
-        )}
-      </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>{t.ussdTitle}</Text>
-        <TextInput
-          style={styles.input}
-          placeholder={t.ussdPlaceholder}
-          placeholderTextColor="#64748B"
-          autoCapitalize="none"
-          value={ussdCode}
-          onChangeText={setUssdCode}
-        />
-        <TouchableOpacity
-          style={styles.secondaryBtn}
-          onPress={() => setUssdVerdict(checkUssdSafetyOffline(ussdCode))}
-        >
-          <Text style={styles.btnText}>{t.checkUssdBtn}</Text>
-        </TouchableOpacity>
-        {ussdVerdict && (
-          <View style={[styles.resultBox, styles[`level_${ussdVerdict.riskLevel}`]]}>
-            <Text style={styles.resultTitle}>
-              {ussdVerdict.riskLevel.toUpperCase()} ({ussdVerdict.riskScore}/100)
-            </Text>
-            <Text style={styles.resultBody}>{ussdVerdict.reasons.join(" ")}</Text>
+          <TextInput
+            style={[
+              styles.input,
+              styles.multiline,
+              { backgroundColor: theme.inputBg, borderColor: theme.inputBorder, color: theme.text },
+            ]}
+            placeholder={t.smsPlaceholder}
+            placeholderTextColor={theme.placeholder}
+            multiline
+            value={smsText}
+            onChangeText={setSmsText}
+          />
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setSmsVerdict(analyzeMobileMessageOffline(smsText))}
+          >
+            <LinearGradient
+              colors={theme.primaryGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.primaryBtn}
+            >
+              <Text style={styles.btnText}>{t.analyzeBtn}</Text>
+              <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+            </LinearGradient>
+          </TouchableOpacity>
+
+          {smsVerdict && (
+            <View
+              style={[
+                styles.resultBox,
+                {
+                  backgroundColor: verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).bg,
+                  borderColor: verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).border,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.resultTitle,
+                  { color: verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).txt },
+                ]}
+              >
+                {smsVerdict.riskLevel.toUpperCase()} RISK · {smsVerdict.riskScore}/100
+              </Text>
+              <Text
+                style={[
+                  styles.resultBody,
+                  { color: verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).txt },
+                ]}
+              >
+                {smsVerdict.reasons.join(" ")}
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
+
+      {mode === "ussd" && (
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
+          <View style={styles.cardHeader}>
+            <View style={styles.iconBadge}>
+              <Ionicons name="keypad-outline" size={18} color="#0066FF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.cardTitle, { color: theme.text }]}>{t.ussdTitle}</Text>
+              <Text style={[styles.cardSub, { color: theme.textMuted }]}>
+                Blocks *21*/*61*/*62*/*67* call-forwarding OTP theft lures
+              </Text>
+            </View>
           </View>
-        )}
-      </View>
+
+          <TextInput
+            style={[
+              styles.input,
+              { backgroundColor: theme.inputBg, borderColor: theme.inputBorder, color: theme.text },
+            ]}
+            placeholder={t.ussdPlaceholder}
+            placeholderTextColor={theme.placeholder}
+            autoCapitalize="none"
+            value={ussdCode}
+            onChangeText={setUssdCode}
+          />
+
+          <View style={styles.chipRow}>
+            {["*182#", "*21*0788123456#"].map((sample) => (
+              <TouchableOpacity
+                key={sample}
+                style={[
+                  styles.sampleChip,
+                  { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
+                ]}
+                onPress={() => {
+                  setUssdCode(sample);
+                  setUssdVerdict(checkUssdSafetyOffline(sample));
+                }}
+              >
+                <Text style={[styles.sampleTxt, { color: theme.secondaryBtnText }]}>{sample}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setUssdVerdict(checkUssdSafetyOffline(ussdCode))}
+          >
+            <LinearGradient
+              colors={theme.primaryGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.primaryBtn}
+            >
+              <Text style={styles.btnText}>{t.checkUssdBtn}</Text>
+              <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+            </LinearGradient>
+          </TouchableOpacity>
+
+          {ussdVerdict && (
+            <View
+              style={[
+                styles.resultBox,
+                {
+                  backgroundColor: verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).bg,
+                  borderColor: verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).border,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.resultTitle,
+                  { color: verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).txt },
+                ]}
+              >
+                {ussdVerdict.riskLevel.toUpperCase()} RISK · {ussdVerdict.riskScore}/100
+              </Text>
+              <Text
+                style={[
+                  styles.resultBody,
+                  { color: verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).txt },
+                ]}
+              >
+                {ussdVerdict.reasons.join(" ")}
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: 14 },
-  card: {
-    backgroundColor: "#081736",
-    borderColor: "#1E3A8A",
+  segmentWrap: {
+    flexDirection: "row",
+    borderRadius: 12,
     borderWidth: 1,
-    borderRadius: 8,
-    padding: 16,
-    gap: 10,
+    padding: 4,
+    gap: 4,
+    elevation: 2,
   },
-  cardTitle: { color: "#F8FAFC", fontSize: 15, fontWeight: "700" },
-  input: {
-    backgroundColor: "#030B1C",
-    color: "#F8FAFC",
-    borderColor: "#1E3A8A",
+  segBtnWrap: { flex: 1 },
+  segBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    paddingVertical: 9,
+    borderRadius: 9,
+  },
+  segTxt: { fontSize: 11.5, fontWeight: "700" },
+  segTxtActive: { color: "#FFFFFF", fontSize: 11.5, fontWeight: "700" },
+  card: {
     borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
+    borderRadius: 14,
+    padding: 16,
+    gap: 12,
+    elevation: 2,
+  },
+  cardHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+  iconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: "rgba(0, 102, 255, 0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardTitle: { fontSize: 15, fontWeight: "700" },
+  cardSub: { fontSize: 11.5, marginTop: 1 },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 13,
     fontSize: 14,
   },
-  multiline: { minHeight: 84, textAlignVertical: "top" },
+  multiline: { minHeight: 96, textAlignVertical: "top" },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  sampleChip: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  sampleTxt: { fontSize: 11, fontWeight: "600" },
   primaryBtn: {
-    backgroundColor: "#0066FF",
-    borderRadius: 8,
-    paddingVertical: 12,
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 10,
+    paddingVertical: 14,
+    elevation: 4,
   },
-  secondaryBtn: {
-    backgroundColor: "#1D64EC",
-    borderRadius: 8,
-    paddingVertical: 12,
-    alignItems: "center",
-  },
-  btnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
-  resultBox: { borderRadius: 8, padding: 12, borderWidth: 1 },
-  level_low: { backgroundColor: "#052E16", borderColor: "#16A34A" },
-  level_medium: { backgroundColor: "#431407", borderColor: "#F5820D" },
-  level_high: { backgroundColor: "#450A0A", borderColor: "#E53935" },
-  resultTitle: { color: "#FFFFFF", fontWeight: "700", fontSize: 13, marginBottom: 4 },
-  resultBody: { color: "#E2E8F0", fontSize: 12, lineHeight: 18 },
+  btnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14.5 },
+  resultBox: { borderRadius: 10, padding: 12, borderWidth: 1, gap: 4 },
+  resultTitle: { fontWeight: "700", fontSize: 13 },
+  resultBody: { fontSize: 12, lineHeight: 18 },
 });

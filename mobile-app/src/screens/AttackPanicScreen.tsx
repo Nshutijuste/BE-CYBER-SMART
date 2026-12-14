@@ -1,3 +1,5 @@
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
@@ -11,27 +13,37 @@ import {
 
 import { Lang } from "../i18n/translations";
 import { classifyAttackEmergency, fetchGuidedFlow } from "../services/api";
+import { AppTheme } from "../theme/theme";
 
-const QUICK_ATTACKS = [
+const QUICK_ATTACKS: {
+  id: string;
+  label: string;
+  sub: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
   {
     id: "mobile_money_scam",
     label: "MoMo Wrong Transfer / PIN Trap",
-    prompt: "Someone sent a fake MoMo message asking me to refund or dial *182* with my PIN",
+    sub: "Fake reversal or *182* PIN prompt",
+    icon: "cash-outline",
   },
   {
     id: "account_hijack",
-    label: "SIM Swap / Sudden No Service / WhatsApp Hacked",
-    prompt: "My phone suddenly lost signal No Service and I got 6-digit OTP login codes",
+    label: "SIM Swap / WhatsApp Hacked",
+    sub: "Sudden 'No Service' or 6-digit OTPs",
+    icon: "phone-portrait-outline",
   },
   {
     id: "phishing_link",
-    label: "I Clicked a Fake Bank / Irembo Link",
-    prompt: "I clicked a suspicious link and entered my password on a fake website",
+    label: "Clicked a Fake Bank / Irembo Link",
+    sub: "Entered password or card on fake site",
+    icon: "link-outline",
   },
   {
     id: "extortion_or_impersonation",
     label: "Blackmail / Impersonation Scam",
-    prompt: "Someone is impersonating a relative or threatening me with edited photos",
+    sub: "Fake relative or threatening messages",
+    icon: "warning-outline",
   },
 ];
 
@@ -42,7 +54,7 @@ interface FlowStep {
   warning?: string | null;
 }
 
-export function AttackPanicScreen({ lang }: { lang: Lang }) {
+export function AttackPanicScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
   const [customMsg, setCustomMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [flowTitle, setFlowTitle] = useState<string | null>(null);
@@ -65,7 +77,7 @@ export function AttackPanicScreen({ lang }: { lang: Lang }) {
       setSteps(flow.steps || []);
     } catch {
       setErrorMsg(
-        "Offline emergency fallback: (1) Do NOT enter any PIN/OTP, (2) Disconnect Wi-Fi/Data if malware was opened, (3) Call RIB 166 or MTN/Airtel 100 immediately.",
+        "Offline emergency lockdown: (1) Do NOT enter any PIN/OTP, (2) Turn on Airplane Mode if a malicious file was opened, (3) Call RIB 166 or MTN/Airtel 100 right now.",
       );
       setSteps([]);
     } finally {
@@ -75,71 +87,136 @@ export function AttackPanicScreen({ lang }: { lang: Lang }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.panicCard}>
-        <Text style={styles.panicTitle}>UNDER ATTACK? GET INSTANT LOCKDOWN STEPS</Text>
-        <Text style={styles.panicSub}>
-          Tap what is happening right now for verified emergency steps (powered by BeCyberSmart Triage):
-        </Text>
+      <View
+        style={[
+          styles.panicCard,
+          { backgroundColor: theme.dangerBg, borderColor: theme.dangerBorder },
+        ]}
+      >
+        <View style={styles.panicHeader}>
+          <View style={styles.panicIcon}>
+            <Ionicons name="alert-circle" size={22} color="#FFFFFF" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.panicTitle, { color: theme.dangerText }]}>
+              UNDER ATTACK? INSTANT LOCKDOWN
+            </Text>
+            <Text style={[styles.panicSub, { color: theme.dangerText }]}>
+              Tap what is happening right now for verified emergency steps
+            </Text>
+          </View>
+        </View>
 
-        {QUICK_ATTACKS.map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            style={styles.scenarioBtn}
-            onPress={() => runGuidedResponse(item.id)}
-          >
-            <Text style={styles.scenarioTxt}>{item.label}</Text>
-          </TouchableOpacity>
-        ))}
+        <View style={styles.scenarioList}>
+          {QUICK_ATTACKS.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.85}
+              style={[
+                styles.scenarioBtn,
+                { backgroundColor: theme.surface, borderColor: theme.cardBorder },
+              ]}
+              onPress={() => runGuidedResponse(item.id)}
+            >
+              <View style={styles.scenarioIcon}>
+                <Ionicons name={item.icon} size={18} color="#E53935" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.scenarioTxt, { color: theme.text }]}>{item.label}</Text>
+                <Text style={[styles.scenarioSub, { color: theme.textMuted }]}>{item.sub}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
+            </TouchableOpacity>
+          ))}
+        </View>
 
         <TextInput
-          style={styles.input}
+          style={[
+            styles.input,
+            { backgroundColor: theme.surface, borderColor: theme.inputBorder, color: theme.text },
+          ]}
           placeholder="Or describe what is happening right now…"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={theme.placeholder}
           value={customMsg}
           onChangeText={setCustomMsg}
         />
+
         <TouchableOpacity
-          style={styles.redBtn}
+          activeOpacity={0.85}
           disabled={loading}
           onPress={() => {
             if (customMsg.trim().length >= 5) void runGuidedResponse(undefined, customMsg.trim());
           }}
         >
-          {loading ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.redBtnTxt}>Analyze Attack &amp; Get Lockdown Plan</Text>
-          )}
+          <LinearGradient
+            colors={["#B91C1C", "#EF4444"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.redBtn}
+          >
+            {loading ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <>
+                <Text style={styles.redBtnTxt}>Get Lockdown Plan</Text>
+                <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+              </>
+            )}
+          </LinearGradient>
         </TouchableOpacity>
 
         <View style={styles.callRow}>
           <TouchableOpacity style={styles.callBtn} onPress={() => Linking.openURL("tel:166")}>
+            <Ionicons name="call" size={15} color="#FFFFFF" />
             <Text style={styles.callTxt}>Call RIB 166</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.callBtn} onPress={() => Linking.openURL("tel:100")}>
+            <Ionicons name="call" size={15} color="#FFFFFF" />
             <Text style={styles.callTxt}>MTN / Airtel 100</Text>
           </TouchableOpacity>
         </View>
       </View>
 
       {errorMsg ? (
-        <View style={styles.errBox}>
-          <Text style={styles.errTxt}>{errorMsg}</Text>
+        <View
+          style={[
+            styles.errBox,
+            { backgroundColor: theme.warnBg, borderColor: theme.warnBorder },
+          ]}
+        >
+          <Text style={[styles.errTxt, { color: theme.warnText }]}>{errorMsg}</Text>
         </View>
       ) : null}
 
       {steps.length > 0 ? (
-        <View style={styles.stepsCard}>
-          <Text style={styles.stepsHeader}>
-            {flowTitle} {flowUrgency ? `(${flowUrgency.toUpperCase()})` : ""}
-          </Text>
+        <View
+          style={[
+            styles.stepsCard,
+            { backgroundColor: theme.surface, borderColor: theme.cardBorder },
+          ]}
+        >
+          <View style={styles.stepsHeaderRow}>
+            <Ionicons name="shield-checkmark" size={20} color="#16A34A" />
+            <Text style={[styles.stepsHeader, { color: theme.text }]}>
+              {flowTitle} {flowUrgency ? `(${flowUrgency.toUpperCase()})` : ""}
+            </Text>
+          </View>
           {steps.map((s, idx) => (
-            <View key={s.id || String(idx)} style={styles.stepItem}>
-              <Text style={styles.stepTitle}>
-                {idx + 1}. {s.title}
-              </Text>
-              <Text style={styles.stepBody}>{s.instruction}</Text>
-              {s.warning ? <Text style={styles.stepWarn}>⚠ {s.warning}</Text> : null}
+            <View
+              key={s.id || String(idx)}
+              style={[
+                styles.stepItem,
+                { backgroundColor: theme.surfaceAlt, borderColor: theme.divider },
+              ]}
+            >
+              <View style={styles.stepNum}>
+                <Text style={styles.stepNumTxt}>{idx + 1}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.stepTitle, { color: theme.text }]}>{s.title}</Text>
+                <Text style={[styles.stepBody, { color: theme.textMuted }]}>{s.instruction}</Text>
+                {s.warning ? <Text style={styles.stepWarn}>⚠ {s.warning}</Text> : null}
+              </View>
             </View>
           ))}
         </View>
@@ -151,74 +228,95 @@ export function AttackPanicScreen({ lang }: { lang: Lang }) {
 const styles = StyleSheet.create({
   container: { gap: 14 },
   panicCard: {
-    backgroundColor: "#2A0A0A",
-    borderColor: "#E53935",
     borderWidth: 1.5,
-    borderRadius: 8,
+    borderRadius: 16,
     padding: 16,
-    gap: 10,
+    gap: 12,
+    elevation: 3,
   },
-  panicTitle: { color: "#FCA5A5", fontSize: 14, fontWeight: "800", letterSpacing: 0.4 },
-  panicSub: { color: "#FECACA", fontSize: 12, lineHeight: 17 },
+  panicHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+  panicIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: "#E53935",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  panicTitle: { fontSize: 13.5, fontWeight: "800", letterSpacing: 0.3 },
+  panicSub: { fontSize: 11.5, opacity: 0.9, marginTop: 2 },
+  scenarioList: { gap: 8 },
   scenarioBtn: {
-    backgroundColor: "#450A0A",
-    borderColor: "#EF4444",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 12,
     padding: 12,
+    elevation: 1,
   },
-  scenarioTxt: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  scenarioIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    backgroundColor: "rgba(229, 57, 53, 0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  scenarioTxt: { fontSize: 13, fontWeight: "700" },
+  scenarioSub: { fontSize: 11, marginTop: 1 },
   input: {
-    backgroundColor: "#030B1C",
-    color: "#FFFFFF",
-    borderColor: "#7F1D1D",
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 10,
     padding: 12,
-    fontSize: 13,
+    fontSize: 13.5,
   },
   redBtn: {
-    backgroundColor: "#E53935",
-    borderRadius: 8,
-    paddingVertical: 12,
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 10,
+    paddingVertical: 13,
+    elevation: 3,
   },
   redBtnTxt: { color: "#FFFFFF", fontWeight: "800", fontSize: 14 },
-  callRow: { flexDirection: "row", gap: 8, marginTop: 4 },
+  callRow: { flexDirection: "row", gap: 10 },
   callBtn: {
     flex: 1,
+    flexDirection: "row",
+    gap: 6,
     backgroundColor: "#16A34A",
-    borderRadius: 8,
-    paddingVertical: 10,
+    borderRadius: 10,
+    paddingVertical: 11,
     alignItems: "center",
+    justifyContent: "center",
+    elevation: 2,
   },
   callTxt: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
-  errBox: {
-    backgroundColor: "#431407",
-    borderColor: "#F5820D",
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
-  },
-  errTxt: { color: "#FED7AA", fontSize: 12, lineHeight: 18 },
-  stepsCard: {
-    backgroundColor: "#081736",
-    borderColor: "#1E3A8A",
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 16,
-    gap: 10,
-  },
-  stepsHeader: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  errBox: { borderWidth: 1, borderRadius: 12, padding: 12 },
+  errTxt: { fontSize: 12, lineHeight: 18 },
+  stepsCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10, elevation: 2 },
+  stepsHeaderRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  stepsHeader: { fontSize: 15, fontWeight: "800", flex: 1 },
   stepItem: {
-    backgroundColor: "#030B1C",
-    borderColor: "#1E293B",
+    flexDirection: "row",
+    gap: 10,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 10,
     padding: 12,
-    gap: 4,
   },
-  stepTitle: { color: "#93C5FD", fontSize: 13, fontWeight: "700" },
-  stepBody: { color: "#E2E8F0", fontSize: 12, lineHeight: 18 },
-  stepWarn: { color: "#FDBA74", fontSize: 11.5, marginTop: 2 },
+  stepNum: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "#0066FF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 1,
+  },
+  stepNumTxt: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  stepTitle: { fontSize: 13, fontWeight: "700" },
+  stepBody: { fontSize: 12, lineHeight: 18, marginTop: 2 },
+  stepWarn: { color: "#F5820D", fontSize: 11.5, fontWeight: "600", marginTop: 4 },
 });

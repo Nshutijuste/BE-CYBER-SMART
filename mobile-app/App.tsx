@@ -1,17 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { Lang, TRANSLATIONS } from "./src/i18n/translations";
+import { Lang } from "./src/i18n/translations";
 import { AlertsScreen } from "./src/screens/AlertsScreen";
 import { AttackPanicScreen } from "./src/screens/AttackPanicScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { ReportScreen } from "./src/screens/ReportScreen";
 import { ShieldsScreen } from "./src/screens/ShieldsScreen";
+import { DARK_THEME, LIGHT_THEME, ThemeMode } from "./src/theme/theme";
 
 type TabId = "shields" | "guard" | "panic" | "report" | "alerts";
+
+const THEME_KEY = "bcs_mobile_theme_v1";
 
 const NAV_ITEMS: { id: TabId; label: string; icon: keyof typeof Ionicons.glyphMap; danger?: boolean }[] = [
   { id: "shields", label: "Shields", icon: "shield-checkmark" },
@@ -24,35 +28,83 @@ const NAV_ITEMS: { id: TabId; label: string; icon: keyof typeof Ionicons.glyphMa
 export default function App() {
   const [lang, setLang] = useState<Lang>("en");
   const [tab, setTab] = useState<TabId>("shields");
-  const t = TRANSLATIONS[lang];
+  const [mode, setMode] = useState<ThemeMode>("dark");
+
+  const theme = mode === "dark" ? DARK_THEME : LIGHT_THEME;
+
+  useEffect(() => {
+    void AsyncStorage.getItem(THEME_KEY).then((saved) => {
+      if (saved === "light" || saved === "dark") setMode(saved);
+    });
+  }, []);
+
+  async function toggleTheme() {
+    const next: ThemeMode = mode === "dark" ? "light" : "dark";
+    setMode(next);
+    await AsyncStorage.setItem(THEME_KEY, next);
+  }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar style="light" />
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
+      <StatusBar style={mode === "dark" ? "light" : "dark"} />
 
-      {/* PREMIUM GRADIENT TOP BAR */}
+      {/* SIGNATURE BE CYBER SMART HEADER WITH LIGHT/DARK TOGGLE */}
       <LinearGradient
-        colors={["#030B1C", "#071B44", "#00357A"]}
+        colors={theme.headerGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={styles.header}
+        style={[styles.header, { borderBottomColor: theme.headerBorder }]}
       >
         <View style={styles.brandRow}>
-          <LinearGradient colors={["#0066FF", "#16A34A"]} style={styles.logoCircle}>
-            <Ionicons name="shield" size={18} color="#FFFFFF" />
-          </LinearGradient>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.title}>{t.appTitle}</Text>
-            <Text style={styles.sub}>{t.subtitle}</Text>
+          <View style={styles.logoTile}>
+            <Ionicons name="shield-checkmark" size={20} color="#00357A" />
           </View>
-          <View style={styles.langPill}>
+
+          <View style={{ flex: 1 }}>
+            <Text style={styles.wordmark}>
+              <Text style={{ color: theme.brandBe, fontStyle: "italic", fontSize: 13 }}>Be </Text>
+              <Text style={{ color: theme.brandCyber }}>Cyber</Text>
+              <Text style={{ color: theme.brandSmart }}>Smart</Text>
+            </Text>
+            <Text style={[styles.sub, { color: theme.textMuted }]}>Mobile Safeguard</Text>
+          </View>
+
+          {/* THEME TOGGLE (SUN / MOON) */}
+          <TouchableOpacity
+            style={[
+              styles.themeBtn,
+              { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
+            ]}
+            onPress={toggleTheme}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name={mode === "dark" ? "sunny" : "moon"}
+              size={16}
+              color={mode === "dark" ? "#FBBF24" : "#00357A"}
+            />
+          </TouchableOpacity>
+
+          {/* LANGUAGE PILL */}
+          <View
+            style={[
+              styles.langPill,
+              { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
+            ]}
+          >
             {(["en", "rw", "fr"] as Lang[]).map((code) => (
               <TouchableOpacity
                 key={code}
                 style={[styles.langBtn, lang === code && styles.langBtnActive]}
                 onPress={() => setLang(code)}
               >
-                <Text style={[styles.langTxt, lang === code && styles.langTxtActive]}>
+                <Text
+                  style={[
+                    styles.langTxt,
+                    { color: theme.textMuted },
+                    lang === code && styles.langTxtActive,
+                  ]}
+                >
                   {code.toUpperCase()}
                 </Text>
               </TouchableOpacity>
@@ -68,20 +120,25 @@ export default function App() {
         showsVerticalScrollIndicator={false}
       >
         {tab === "shields" ? (
-          <ShieldsScreen lang={lang} />
+          <ShieldsScreen lang={lang} theme={theme} />
         ) : tab === "guard" ? (
-          <HomeScreen lang={lang} />
+          <HomeScreen lang={lang} theme={theme} />
         ) : tab === "panic" ? (
-          <AttackPanicScreen lang={lang} />
+          <AttackPanicScreen lang={lang} theme={theme} />
         ) : tab === "report" ? (
-          <ReportScreen lang={lang} />
+          <ReportScreen lang={lang} theme={theme} />
         ) : (
-          <AlertsScreen lang={lang} />
+          <AlertsScreen lang={lang} theme={theme} />
         )}
       </ScrollView>
 
       {/* NATIVE-STYLE FLOATING BOTTOM NAVIGATION BAR */}
-      <View style={styles.bottomBar}>
+      <View
+        style={[
+          styles.bottomBar,
+          { backgroundColor: theme.bottomBarBg, borderTopColor: theme.bottomBarBorder },
+        ]}
+      >
         {NAV_ITEMS.map((item) => {
           const active = tab === item.id;
           if (item.danger) {
@@ -105,9 +162,15 @@ export default function App() {
               <Ionicons
                 name={item.icon}
                 size={21}
-                color={active ? "#60A5FA" : "#64748B"}
+                color={active ? theme.navActive : theme.navInactive}
               />
-              <Text style={[styles.navTxt, active && styles.navTxtActive]}>
+              <Text
+                style={[
+                  styles.navTxt,
+                  { color: active ? theme.navActive : theme.navInactive },
+                  active && styles.navTxtActive,
+                ]}
+              >
                 {item.label}
               </Text>
             </TouchableOpacity>
@@ -119,35 +182,44 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#020817" },
+  safe: { flex: 1 },
   header: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingTop: 42,
-    paddingBottom: 14,
+    paddingBottom: 13,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(56, 139, 253, 0.22)",
   },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  logoCircle: {
-    width: 34,
-    height: 34,
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 9 },
+  logoTile: {
+    width: 36,
+    height: 36,
     borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: "#DBEAFE",
+  },
+  wordmark: { fontSize: 17, fontWeight: "800", letterSpacing: -0.2 },
+  sub: { fontSize: 10.5, marginTop: 1, fontWeight: "600" },
+  themeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-  title: { color: "#FFFFFF", fontSize: 16.5, fontWeight: "800", letterSpacing: 0.2 },
-  sub: { color: "#93C5FD", fontSize: 10.5, marginTop: 1 },
   langPill: {
     flexDirection: "row",
-    backgroundColor: "rgba(3, 11, 28, 0.7)",
-    borderRadius: 8,
+    borderRadius: 9,
     padding: 2,
     borderWidth: 1,
-    borderColor: "rgba(96, 165, 250, 0.3)",
   },
-  langBtn: { paddingHorizontal: 7, paddingVertical: 4, borderRadius: 6 },
+  langBtn: { paddingHorizontal: 6, paddingVertical: 4, borderRadius: 6 },
   langBtnActive: { backgroundColor: "#0066FF" },
-  langTxt: { color: "#94A3B8", fontSize: 10.5, fontWeight: "700" },
+  langTxt: { fontSize: 10, fontWeight: "700" },
   langTxtActive: { color: "#FFFFFF" },
   scroll: { flex: 1 },
   body: { padding: 14, paddingBottom: 28 },
@@ -155,17 +227,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    backgroundColor: "#061129",
     borderTopWidth: 1,
-    borderTopColor: "rgba(56, 139, 253, 0.25)",
     paddingVertical: 8,
     paddingBottom: 14,
+    elevation: 8,
   },
   navItem: { alignItems: "center", justifyContent: "center", gap: 3, minWidth: 56 },
-  navTxt: { color: "#64748B", fontSize: 10.5, fontWeight: "600" },
-  navTxtActive: { color: "#60A5FA", fontWeight: "700" },
+  navTxt: { fontSize: 10.5, fontWeight: "600" },
+  navTxtActive: { fontWeight: "800" },
   sosBtn: {
-    backgroundColor: "#991B1B",
+    backgroundColor: "#B91C1C",
     borderColor: "#EF4444",
     borderWidth: 1.5,
     borderRadius: 14,
