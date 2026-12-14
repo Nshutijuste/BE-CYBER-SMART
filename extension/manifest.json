@@ -47,6 +47,7 @@
         "src/guards/eskimmingGuard.js",
         "src/guards/clipboardKeyloggerGuard.js",
         "src/guards/devAdvisor.js",
+        "src/content/statusPill.js",
         "src/content/holdOverlay.js",
         "src/content/content.js"
       ],

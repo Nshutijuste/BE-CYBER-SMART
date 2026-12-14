@@ -32,6 +32,9 @@ async function getSettings() {
 function setBadge(tabId, text, level) {
   const color = BADGE_COLORS[level] || BADGE_COLORS.safe;
   chrome.action.setBadgeBackgroundColor({ tabId, color }).catch(() => {});
+  if (chrome.action.setBadgeTextColor) {
+    chrome.action.setBadgeTextColor({ tabId, color: "#FFFFFF" }).catch(() => {});
+  }
   chrome.action.setBadgeText({ tabId, text }).catch(() => {});
 }
 
@@ -58,12 +61,12 @@ async function inspectTab(tabId, rawUrl, telemetry = {}) {
 
   if (pre.level === "malicious" || net.severity === "danger" || hasRuntimeDanger) {
     level = "danger";
-    setBadge(tabId, "!", "danger");
+    setBadge(tabId, "RISK", "danger");
   } else if (pre.level === "suspicious" || net.severity === "warn" || hasRuntimeWarn) {
     level = "warn";
-    setBadge(tabId, net.protocol === "http:" ? "HTTP" : "?", "warn");
+    setBadge(tabId, net.protocol === "http:" ? "HTTP" : "WARN", "warn");
   } else {
-    setBadge(tabId, "OK", "safe");
+    setBadge(tabId, "SAFE", "safe");
   }
 
   if (telemetry.devAdvisory) {
@@ -103,6 +106,17 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status !== "complete" || !tab.url) return;
   await inspectTab(tabId, tab.url);
+});
+
+chrome.tabs.onActivated.addListener(async ({ tabId }) => {
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab?.url && (tab.url.startsWith("http://") || tab.url.startsWith("https://"))) {
+      await inspectTab(tabId, tab.url);
+    }
+  } catch {
+    // ignore closed/internal tabs
+  }
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {

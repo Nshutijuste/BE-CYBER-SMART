@@ -31,6 +31,15 @@
     });
   }
 
+  function renderPill(level, reasons) {
+    if (typeof guards.showSiteStatusPill !== "function") return;
+    safeSend({ type: "BCS_GET_SETTINGS" }, (res) => {
+      if (res?.settings?.protectionEnabled === false) return;
+      const lang = res?.settings?.language || "en";
+      guards.showSiteStatusPill(level, reasons, lang);
+    });
+  }
+
   const handleRuntimeAlert = (finding) => {
     safeSend({
       type: "BCS_RUNTIME_ALERT",
@@ -41,7 +50,10 @@
       },
     });
     if (finding.severity === "danger") {
+      renderPill("danger", [finding.detail]);
       triggerHold([finding.detail]);
+    } else if (finding.severity === "warn") {
+      renderPill("warn", [finding.detail]);
     }
   };
 
@@ -79,9 +91,15 @@
       const report = resp?.report;
       if (report && report.level === "danger") {
         const allReasons = [...new Set([...(report.reasons || []), ...dangerReasons])];
+        renderPill("danger", allReasons);
         triggerHold(allReasons);
       } else if (dangerReasons.length > 0) {
+        renderPill("danger", dangerReasons);
         triggerHold(dangerReasons);
+      } else if (report && report.level === "warn") {
+        renderPill("warn", report.reasons || []);
+      } else {
+        renderPill("safe", report?.reasons || []);
       }
     },
   );
