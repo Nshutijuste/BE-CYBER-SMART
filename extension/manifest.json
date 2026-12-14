@@ -65,6 +65,12 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self';"
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon-128.png"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "safeguard@becybersmart.rw",

@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { Lang } from "./src/i18n/translations";
 import { AlertsScreen } from "./src/screens/AlertsScreen";
@@ -57,7 +57,11 @@ export default function App() {
       >
         <View style={styles.brandRow}>
           <View style={styles.logoTile}>
-            <Ionicons name="shield-checkmark" size={20} color="#00357A" />
+            <Image
+              source={require("./assets/logo-brain.png")}
+              style={styles.logoImg}
+              resizeMode="contain"
+            />
           </View>
 
           <View style={{ flex: 1 }}>
@@ -191,8 +195,8 @@ const styles = StyleSheet.create({
   },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 9 },
   logoTile: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: 10,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
@@ -200,7 +204,9 @@ const styles = StyleSheet.create({
     elevation: 3,
     borderWidth: 1,
     borderColor: "#DBEAFE",
+    padding: 4,
   },
+  logoImg: { width: 28, height: 28 },
   wordmark: { fontSize: 17, fontWeight: "800", letterSpacing: -0.2 },
   sub: { fontSize: 10.5, marginTop: 1, fontWeight: "600" },
   themeBtn: {

@@ -107,7 +107,15 @@
         background: linear-gradient(90deg, #030b1c, #071b44);
         border-bottom: 1px solid rgba(56, 139, 253, 0.22);
       }
-      .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.02em; color: #f8fafc; }
+      .brand-wrap { display: flex; align-items: center; gap: 10px; }
+      .brand-logo {
+        width: 30px; height: 30px; border-radius: 8px;
+        background: #ffffff; padding: 3px; object-fit: contain;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+      .brand { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; color: #f8fafc; }
+      .brand-be { color: #22c55e; font-style: italic; font-size: 12px; margin-right: 1px; }
+      .brand-smart { color: #22c55e; }
       .badge {
         background: rgba(229, 57, 53, 0.18);
         border: 1px solid #ef4444;
@@ -183,15 +191,37 @@
     const topbar = document.createElement("div");
     topbar.className = "topbar";
 
+    const brandWrap = document.createElement("div");
+    brandWrap.className = "brand-wrap";
+
+    try {
+      const logoImg = document.createElement("img");
+      logoImg.className = "brand-logo";
+      logoImg.src = chrome.runtime.getURL("icons/icon-128.png");
+      logoImg.alt = "BeCyberSmart";
+      brandWrap.appendChild(logoImg);
+    } catch {
+      // ignore if extension context unavailable
+    }
+
     const brand = document.createElement("div");
     brand.className = "brand";
-    brand.textContent = t.brand;
+    const sBe = document.createElement("span");
+    sBe.className = "brand-be";
+    sBe.textContent = "Be";
+    const sCyber = document.createElement("span");
+    sCyber.textContent = "Cyber";
+    const sSmart = document.createElement("span");
+    sSmart.className = "brand-smart";
+    sSmart.textContent = "Smart";
+    brand.append(sBe, sCyber, sSmart);
+    brandWrap.appendChild(brand);
 
     const badge = document.createElement("div");
     badge.className = "badge";
     badge.textContent = t.badge;
 
-    topbar.append(brand, badge);
+    topbar.append(brandWrap, badge);
 
     const body = document.createElement("div");
     body.className = "body";

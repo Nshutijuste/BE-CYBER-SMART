@@ -15,7 +15,7 @@
     "android": {
       "package": "rw.becybersmart.safeguard",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#030B1C"
       }
     }
