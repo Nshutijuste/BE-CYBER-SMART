@@ -3,6 +3,7 @@
     "name": "BeCyberSmart Safeguard",
     "slug": "becybersmart-safeguard",
     "version": "1.0.0",
+    "newArchEnabled": true,
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#030B1C",

@@ -3,12 +3,16 @@ import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } fr
 
 import { Lang, TRANSLATIONS } from "./src/i18n/translations";
 import { AlertsScreen } from "./src/screens/AlertsScreen";
+import { AttackPanicScreen } from "./src/screens/AttackPanicScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { ReportScreen } from "./src/screens/ReportScreen";
+import { ShieldsScreen } from "./src/screens/ShieldsScreen";
+
+type TabId = "shields" | "guard" | "panic" | "report" | "alerts";
 
 export default function App() {
   const [lang, setLang] = useState<Lang>("en");
-  const [tab, setTab] = useState<"guard" | "report" | "alerts">("guard");
+  const [tab, setTab] = useState<TabId>("shields");
   const t = TRANSLATIONS[lang];
 
   return (
@@ -33,12 +37,29 @@ export default function App() {
         </View>
       </View>
 
-      <View style={styles.tabs}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.tabStrip}
+        contentContainerStyle={styles.tabs}
+      >
+        <TouchableOpacity
+          style={[styles.tabBtn, tab === "shields" && styles.tabBtnActive]}
+          onPress={() => setTab("shields")}
+        >
+          <Text style={styles.tabTxt}>Shields</Text>
+        </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tabBtn, tab === "guard" && styles.tabBtnActive]}
           onPress={() => setTab("guard")}
         >
           <Text style={styles.tabTxt}>{t.tabGuard}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tabBtn, styles.panicTab, tab === "panic" && styles.panicTabActive]}
+          onPress={() => setTab("panic")}
+        >
+          <Text style={styles.tabTxt}>SOS Attack</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.tabBtn, tab === "report" && styles.tabBtnActive]}
@@ -52,11 +73,15 @@ export default function App() {
         >
           <Text style={styles.tabTxt}>{t.tabAlerts}</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
 
       <ScrollView contentContainerStyle={styles.body}>
-        {tab === "guard" ? (
+        {tab === "shields" ? (
+          <ShieldsScreen lang={lang} />
+        ) : tab === "guard" ? (
           <HomeScreen lang={lang} />
+        ) : tab === "panic" ? (
+          <AttackPanicScreen lang={lang} />
         ) : tab === "report" ? (
           <ReportScreen lang={lang} />
         ) : (
@@ -91,17 +116,21 @@ const styles = StyleSheet.create({
   langBtnActive: { backgroundColor: "#FFFFFF" },
   langTxt: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
   langTxtActive: { color: "#00357A" },
-  tabs: { flexDirection: "row", padding: 10, gap: 6 },
+  tabStrip: { maxHeight: 54 },
+  tabs: { flexDirection: "row", paddingHorizontal: 10, paddingVertical: 8, gap: 6 },
   tabBtn: {
-    flex: 1,
     backgroundColor: "#081736",
-    paddingVertical: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 13,
     borderRadius: 8,
     alignItems: "center",
+    justifyContent: "center",
     borderColor: "#1E3A8A",
     borderWidth: 1,
   },
   tabBtnActive: { backgroundColor: "#0066FF", borderColor: "#0066FF" },
+  panicTab: { borderColor: "#E53935", backgroundColor: "#2A0A0A" },
+  panicTabActive: { backgroundColor: "#E53935", borderColor: "#E53935" },
   tabTxt: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
-  body: { padding: 12, paddingBottom: 32 },
+  body: { padding: 12, paddingBottom: 36 },
 });
