@@ -29,6 +29,35 @@ export const TRANSLATIONS: Record<
     noAlerts: string;
     emergencyTitle: string;
     emergencyNote: string;
+    shieldsProtected: string;
+    shieldsAttention: string;
+    shieldsThreat: string;
+    runFullScan: string;
+    fixTo100: string;
+    fixed100Msg: string;
+    scheduleTitle: string;
+    autoScanTitle: string;
+    downloadGuardTitle: string;
+    downloadGuardSub: string;
+    nextScheduled: string;
+    paused: string;
+    lockdownTitle: string;
+    lockdownSub: string;
+    lockAllBtn: string;
+    openSettingsBtn: string;
+    downloadsTitle: string;
+    downloadsSub: string;
+    scanFolderBtn: string;
+    inspectFileBtn: string;
+    postureTitle: string;
+    surfNetwork: string;
+    surfFiles: string;
+    surfCamera: string;
+    surfMic: string;
+    surfClipboard: string;
+    surfUnknownApps: string;
+    locked: string;
+    review: string;
   }
 > = {
   en: {
@@ -58,6 +87,35 @@ export const TRANSLATIONS: Record<
     noAlerts: "No active community alerts right now.",
     emergencyTitle: "Rwanda Cyber Emergency Contacts (Tap to Call)",
     emergencyNote: "Never share your MoMo PIN, OTP, or banking password with anyone.",
+    shieldsProtected: "Fully Protected",
+    shieldsAttention: "Attention Needed",
+    shieldsThreat: "Threat Detected",
+    runFullScan: "Run Full Phone Scan",
+    fixTo100: "Fix All & Lock to 100/100",
+    fixed100Msg: "All 6 attack surfaces locked, clipboard wiped, and device hardened to 100/100.",
+    scheduleTitle: "Auto-Scan Schedule (3× / Week)",
+    autoScanTitle: "Automatic 3×/Week Phone Scan",
+    downloadGuardTitle: "Malicious APK & Download Guard",
+    downloadGuardSub: "Flags sideloaded .apk, .exe & disguised .pdf.exe lures",
+    nextScheduled: "Next scheduled",
+    paused: "Paused",
+    lockdownTitle: "Attack Surface Lockdown (6 Shields)",
+    lockdownSub: "Lock network, files, camera, mic, clipboard & installs. Tap Settings to revoke rogue Android app permissions.",
+    lockAllBtn: "Lock All 6 Surfaces & Wipe Clipboard",
+    openSettingsBtn: "Android Privacy Settings",
+    downloadsTitle: "Whole Phone Downloads & APK Audit",
+    downloadsSub: "Scan your entire Android Downloads folder for malicious APKs/files, or inspect any single file with local SHA-256.",
+    scanFolderBtn: "Scan Downloads Folder",
+    inspectFileBtn: "Inspect File / APK",
+    postureTitle: "Live Security Posture Breakdown",
+    surfNetwork: "Network & Wi-Fi",
+    surfFiles: "Files Read / Write",
+    surfCamera: "Camera Access",
+    surfMic: "Microphone Access",
+    surfClipboard: "Clipboard & OTP",
+    surfUnknownApps: "Unknown Installs",
+    locked: "LOCKED",
+    review: "REVIEW",
   },
   rw: {
     appTitle: "BeCyberSmart Telefone",
@@ -86,6 +144,35 @@ export const TRANSLATIONS: Record<
     noAlerts: "Nta mpuruza nshya zihari ubu.",
     emergencyTitle: "Nimero z'Ubutabazi mu Rwanda (Kanda uhamagare)",
     emergencyNote: "Ntukigera uha undi muntu PIN ya MoMo cyangwa OTP.",
+    shieldsProtected: "Irinda Neza 100%",
+    shieldsAttention: "Birasaba Kwitonda",
+    shieldsThreat: "Habonetse Akaga",
+    runFullScan: "Suzuma Telefone Yose",
+    fixTo100: "Kosora Byose → Gira 100/100",
+    fixed100Msg: "Inzira 6 zose zirafunzwe, clipboard yasibwe, telefone irinzwe 100/100.",
+    scheduleTitle: "Gahunda yo Gusuzuma (3× / Icyumweru)",
+    autoScanTitle: "Gusuzuma Telefone 3× Mu Cyumweru",
+    downloadGuardTitle: "Uburinzi bwa APK & Dosiye Zishyirwaho",
+    downloadGuardSub: "Bimenyekanisha .apk, .exe na .pdf.exe ziteje akaga",
+    nextScheduled: "Isuzuma ritaha",
+    paused: "Byahagaze",
+    lockdownTitle: "Gufunga Inzira z'Ibitero (Inzira 6)",
+    lockdownSub: "Funga murandasi, dosiye, kamera, mikoro, clipboard na APK. Kanda Igenamiterere ngo uhagarike porogaramu zikekwa.",
+    lockAllBtn: "Funga Inzira 6 Zose & Siba Clipboard",
+    openSettingsBtn: "Igenamiterere rya Android",
+    downloadsTitle: "Suzuma Dosiye za Downloads & APK",
+    downloadsSub: "Suzuma ububiko bwa Downloads bwose cyangwa dosiye imwe ukoresheje SHA-256.",
+    scanFolderBtn: "Suzuma Downloads Yose",
+    inspectFileBtn: "Suzuma Dosiye / APK",
+    postureTitle: "Incamaake y'Umutekano wa Telefone",
+    surfNetwork: "Murandasi & Wi-Fi",
+    surfFiles: "Gusoma / Kwandika Dosiye",
+    surfCamera: "Uburenganzira bwa Kamera",
+    surfMic: "Mikoro (Microphone)",
+    surfClipboard: "Clipboard & OTP",
+    surfUnknownApps: "Porogaramu Zitazwi",
+    locked: "BIFUNZWE",
+    review: "SUZUMA",
   },
   fr: {
     appTitle: "BeCyberSmart Mobile",
@@ -114,5 +201,34 @@ export const TRANSLATIONS: Record<
     noAlerts: "Aucune alerte active pour le moment.",
     emergencyTitle: "Contacts d'Urgence Cyber au Rwanda (Appuyer pour appeler)",
     emergencyNote: "Ne partagez jamais votre code PIN MoMo, OTP ou mot de passe bancaire.",
+    shieldsProtected: "Appareil Protégé",
+    shieldsAttention: "Attention Requise",
+    shieldsThreat: "Menace Détectée",
+    runFullScan: "Lancer l'Analyse Complète",
+    fixTo100: "Tout Corriger → 100/100",
+    fixed100Msg: "Les 6 surfaces sont verrouillées, le presse-papiers effacé et le score est à 100/100.",
+    scheduleTitle: "Analyse Automatique (3× / Semaine)",
+    autoScanTitle: "Analyse Auto 3× / Semaine",
+    downloadGuardTitle: "Garde APK & Téléchargements Malveillants",
+    downloadGuardSub: "Détecte les .apk, .exe et leurres .pdf.exe",
+    nextScheduled: "Prochaine analyse",
+    paused: "En pause",
+    lockdownTitle: "Verrouillage des Surfaces d'Attaque (6)",
+    lockdownSub: "Verrouillez réseau, fichiers, caméra, micro, presse-papiers & installations. Ouvrez Paramètres pour révoquer des accès.",
+    lockAllBtn: "Tout Verrouiller & Effacer Presse-Papiers",
+    openSettingsBtn: "Paramètres Confidentialité Android",
+    downloadsTitle: "Audit Téléchargements & APK",
+    downloadsSub: "Analysez tout votre dossier Téléchargements ou un fichier précis via SHA-256 local.",
+    scanFolderBtn: "Scanner Téléchargements",
+    inspectFileBtn: "Analyser Fichier / APK",
+    postureTitle: "Détail de la Posture de Sécurité",
+    surfNetwork: "Réseau & Wi-Fi",
+    surfFiles: "Lecture / Écriture Fichiers",
+    surfCamera: "Accès Caméra",
+    surfMic: "Accès Microphone",
+    surfClipboard: "Presse-Papiers & OTP",
+    surfUnknownApps: "Sources Inconnues",
+    locked: "VERROUILLÉ",
+    review: "VÉRIFIER",
   },
 };

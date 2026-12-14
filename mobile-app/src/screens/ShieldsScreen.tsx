@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
+  Linking,
   StyleSheet,
   Switch,
   Text,
@@ -14,10 +15,12 @@ import {
   View,
 } from "react-native";
 
-import { Lang } from "../i18n/translations";
+import { Lang, TRANSLATIONS } from "../i18n/translations";
 import { checkFileHashOnline } from "../services/api";
 import {
+  AttackSurfaceLockdown,
   DEFAULT_SCAN_STATE,
+  fixAndHardenTo100,
   getNext3xWeekScanLabel,
   isScheduledScanDue,
   loadScanState,
@@ -31,10 +34,13 @@ import { AppTheme } from "../theme/theme";
 const DOUBLE_EXT_RE = /\.(pdf|doc|docx|xls|xlsx|jpg|png|txt)\.(exe|scr|bat|apk|js)$/i;
 const RISKY_EXT_RE = /\.(apk|exe|bat|cmd|scr|ps1|vbs|msi|jar)$/i;
 
-export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTheme }) {
+export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
+  const t = TRANSLATIONS[lang];
   const [scanState, setScanState] = useState<ScanScheduleState>(DEFAULT_SCAN_STATE);
   const [scanning, setScanning] = useState(false);
-  const [scanStage, setScanStage] = useState("Ready to protect");
+  const [fixing, setFixing] = useState(false);
+  const [fixBanner, setFixBanner] = useState<string | null>(null);
+  const [scanStage, setScanStage] = useState("Ready");
   const [scanPct, setScanPct] = useState(0);
 
   const [folderBusy, setFolderBusy] = useState(false);
@@ -66,6 +72,7 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
 
   async function executeFullScan(currentState?: ScanScheduleState) {
     setScanning(true);
+    setFixBanner(null);
     setScanPct(10);
     setScanStage("Initializing full phone scan…");
     try {
@@ -74,10 +81,12 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
         setScanPct(pct);
       });
       const base = currentState || scanState;
+      const unlockedCount = Object.values(base.lockdown).filter((v) => !v).length;
+      const finalScore = Math.max(10, result.score - unlockedCount * 5);
       const updated: ScanScheduleState = {
         ...base,
         lastScanAt: new Date().toISOString(),
-        lastScore: result.score,
+        lastScore: finalScore,
         lastChecks: result.checks,
       };
       setScanState(updated);
@@ -97,6 +106,30 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  async function handleFixAllTo100() {
+    setFixing(true);
+    try {
+      const hardened = await fixAndHardenTo100(scanState);
+      setScanState(hardened);
+      setFixBanner(t.fixed100Msg);
+    } finally {
+      setFixing(false);
+    }
+  }
+
+  async function toggleSurface(key: keyof AttackSurfaceLockdown) {
+    const nextLockdown = { ...scanState.lockdown, [key]: !scanState.lockdown[key] };
+    const unlockedCount = Object.values(nextLockdown).filter((v) => !v).length;
+    const nextScore = Math.max(10, Math.min(100, 100 - unlockedCount * 6));
+    const updated: ScanScheduleState = {
+      ...scanState,
+      lockdown: nextLockdown,
+      lastScore: nextScore,
+    };
+    setScanState(updated);
+    await saveScanState(updated);
+  }
 
   async function toggleAutoScan(val: boolean) {
     const updated = { ...scanState, autoScan3xWeek: val };
@@ -212,9 +245,9 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
   }
 
   const score = scanState.lastScore;
-  const scoreColor = score >= 80 ? "#16A34A" : score >= 55 ? "#F5820D" : "#E53935";
+  const scoreColor = score >= 85 ? "#16A34A" : score >= 55 ? "#F5820D" : "#E53935";
   const statusLabel =
-    score >= 80 ? "Device Protected" : score >= 55 ? "Attention Needed" : "Threat Detected";
+    score >= 85 ? t.shieldsProtected : score >= 55 ? t.shieldsAttention : t.shieldsThreat;
 
   const heroColors: readonly [string, string, string] =
     theme.mode === "dark" ? ["#071A42", "#040F29", "#030B1C"] : ["#FFFFFF", "#F4F8FF", "#E8F1FF"];
@@ -224,6 +257,19 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
     if (level === "warn") return { bg: theme.warnBg, border: theme.warnBorder, txt: theme.warnText };
     return { bg: theme.dangerBg, border: theme.dangerBorder, txt: theme.dangerText };
   }
+
+  const surfaces: {
+    key: keyof AttackSurfaceLockdown;
+    label: string;
+    icon: keyof typeof Ionicons.glyphMap;
+  }[] = [
+    { key: "network", label: t.surfNetwork, icon: "wifi-outline" },
+    { key: "files", label: t.surfFiles, icon: "folder-outline" },
+    { key: "camera", label: t.surfCamera, icon: "camera-outline" },
+    { key: "mic", label: t.surfMic, icon: "mic-outline" },
+    { key: "clipboard", label: t.surfClipboard, icon: "clipboard-outline" },
+    { key: "unknownApps", label: t.surfUnknownApps, icon: "apps-outline" },
+  ];
 
   return (
     <View style={styles.container}>
@@ -242,11 +288,11 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
             ]}
           />
           <LinearGradient
-            colors={score >= 80 ? ["#00357A", "#0066FF"] : ["#9A3412", "#F5820D"]}
+            colors={score >= 85 ? ["#00357A", "#0066FF"] : ["#9A3412", "#F5820D"]}
             style={styles.orbCore}
           >
             <Ionicons
-              name={score >= 80 ? "shield-checkmark" : "shield-half"}
+              name={score >= 85 ? "shield-checkmark" : "shield-half"}
               size={32}
               color="#FFFFFF"
             />
@@ -269,8 +315,8 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
           {scanning
             ? `${scanStage} (${scanPct}%)`
             : scanState.lastScanAt
-              ? `Last full scan: ${new Date(scanState.lastScanAt).toLocaleString()}`
-              : "Tap below to run your full phone security scan."}
+              ? `${new Date(scanState.lastScanAt).toLocaleString()}`
+              : t.runFullScan}
         </Text>
 
         <TouchableOpacity
@@ -290,13 +336,135 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
             ) : (
               <>
                 <Ionicons name="scan-outline" size={18} color="#FFFFFF" />
-                <Text style={styles.scanBtnTxt}>Run Full Phone Scan</Text>
+                <Text style={styles.scanBtnTxt}>{t.runFullScan}</Text>
                 <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
               </>
             )}
           </LinearGradient>
         </TouchableOpacity>
+
+        {score < 100 && (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            disabled={fixing}
+            onPress={handleFixAllTo100}
+            style={styles.scanBtnWrap}
+          >
+            <LinearGradient
+              colors={["#15803D", "#16A34A"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.scanBtn}
+            >
+              {fixing ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <>
+                  <Ionicons name="lock-closed" size={17} color="#FFFFFF" />
+                  <Text style={styles.scanBtnTxt}>{t.fixTo100}</Text>
+                  <Ionicons name="checkmark-circle" size={17} color="#FFFFFF" />
+                </>
+              )}
+            </LinearGradient>
+          </TouchableOpacity>
+        )}
+
+        {fixBanner && (
+          <View
+            style={[
+              styles.resultBox,
+              { width: "100%", backgroundColor: theme.safeBg, borderColor: theme.safeBorder },
+            ]}
+          >
+            <Text style={[styles.resultBody, { color: theme.safeText, fontWeight: "700" }]}>
+              ✓ {fixBanner}
+            </Text>
+          </View>
+        )}
       </LinearGradient>
+
+      {/* 6-SURFACE ATTACK LOCKDOWN MATRIX */}
+      <View style={[styles.glassCard, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
+        <View style={styles.cardHeader}>
+          <View style={styles.iconCircleBlue}>
+            <Ionicons name="lock-closed-outline" size={16} color="#0066FF" />
+          </View>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>{t.lockdownTitle}</Text>
+        </View>
+        <Text style={[styles.muted, { color: theme.textMuted }]}>{t.lockdownSub}</Text>
+
+        <View style={styles.surfaceGrid}>
+          {surfaces.map((s) => {
+            const isLocked = scanState.lockdown[s.key];
+            return (
+              <TouchableOpacity
+                key={s.key}
+                activeOpacity={0.85}
+                onPress={() => toggleSurface(s.key)}
+                style={[
+                  styles.surfaceTile,
+                  {
+                    backgroundColor: theme.surfaceAlt,
+                    borderColor: isLocked ? "#16A34A" : "#F5820D",
+                  },
+                ]}
+              >
+                <View style={styles.surfaceTop}>
+                  <Ionicons
+                    name={s.icon}
+                    size={18}
+                    color={isLocked ? "#16A34A" : "#F5820D"}
+                  />
+                  <Text
+                    style={[
+                      styles.surfaceBadge,
+                      { color: isLocked ? "#16A34A" : "#F5820D" },
+                    ]}
+                  >
+                    {isLocked ? t.locked : t.review}
+                  </Text>
+                </View>
+                <Text style={[styles.surfaceLabel, { color: theme.text }]}>{s.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <View style={styles.btnRow}>
+          <TouchableOpacity
+            style={styles.halfBtnWrap}
+            activeOpacity={0.85}
+            onPress={handleFixAllTo100}
+          >
+            <LinearGradient
+              colors={theme.primaryGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.smallGradBtn}
+            >
+              <Ionicons name="shield-checkmark" size={15} color="#FFFFFF" />
+              <Text style={styles.smallGradTxt} numberOfLines={1}>
+                {t.lockAllBtn}
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+
+        <TouchableOpacity
+          activeOpacity={0.85}
+          style={[
+            styles.settingsBtn,
+            { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
+          ]}
+          onPress={() => Linking.openSettings()}
+        >
+          <Ionicons name="settings-outline" size={16} color={theme.secondaryBtnText} />
+          <Text style={[styles.settingsBtnTxt, { color: theme.secondaryBtnText }]}>
+            {t.openSettingsBtn}
+          </Text>
+          <Ionicons name="open-outline" size={14} color={theme.secondaryBtnText} />
+        </TouchableOpacity>
+      </View>
 
       {/* 3x/WEEK AUTO-SCAN & DOWNLOAD GUARD SCHEDULE */}
       <View style={[styles.glassCard, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
@@ -304,7 +472,7 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
           <View style={styles.iconCircleBlue}>
             <Ionicons name="calendar-outline" size={16} color="#0066FF" />
           </View>
-          <Text style={[styles.cardTitle, { color: theme.text }]}>Auto-Scan Schedule (3× / Week)</Text>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>{t.scheduleTitle}</Text>
           <View style={styles.badgeBlue}>
             <Text style={styles.badgeBlueTxt}>MON · WED · FRI</Text>
           </View>
@@ -312,9 +480,9 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
 
         <View style={styles.toggleRow}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.toggleTitle, { color: theme.text }]}>Automatic 3×/Week Phone Scan</Text>
+            <Text style={[styles.toggleTitle, { color: theme.text }]}>{t.autoScanTitle}</Text>
             <Text style={[styles.toggleSub, { color: theme.textMuted }]}>
-              Next scheduled: {scanState.autoScan3xWeek ? getNext3xWeekScanLabel() : "Paused"}
+              {t.nextScheduled}: {scanState.autoScan3xWeek ? getNext3xWeekScanLabel() : t.paused}
             </Text>
           </View>
           <Switch
@@ -329,10 +497,8 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
 
         <View style={styles.toggleRow}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.toggleTitle, { color: theme.text }]}>Malicious APK &amp; Download Guard</Text>
-            <Text style={[styles.toggleSub, { color: theme.textMuted }]}>
-              Flags sideloaded .apk, .exe &amp; disguised .pdf.exe lures
-            </Text>
+            <Text style={[styles.toggleTitle, { color: theme.text }]}>{t.downloadGuardTitle}</Text>
+            <Text style={[styles.toggleSub, { color: theme.textMuted }]}>{t.downloadGuardSub}</Text>
           </View>
           <Switch
             value={scanState.downloadWatch}
@@ -349,11 +515,9 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
           <View style={styles.iconCircleGreen}>
             <Ionicons name="folder-open-outline" size={16} color="#16A34A" />
           </View>
-          <Text style={[styles.cardTitle, { color: theme.text }]}>Whole Phone Downloads &amp; APK Audit</Text>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>{t.downloadsTitle}</Text>
         </View>
-        <Text style={[styles.muted, { color: theme.textMuted }]}>
-          Scan your entire Android Downloads folder for malicious APKs/files, or inspect any single file with local SHA-256.
-        </Text>
+        <Text style={[styles.muted, { color: theme.textMuted }]}>{t.downloadsSub}</Text>
         <View style={styles.btnRow}>
           <TouchableOpacity
             style={[
@@ -369,7 +533,7 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
               <>
                 <Ionicons name="albums-outline" size={22} color="#0066FF" />
                 <Text style={[styles.actionTileTxt, { color: theme.secondaryBtnText }]}>
-                  Scan Downloads Folder
+                  {t.scanFolderBtn}
                 </Text>
               </>
             )}
@@ -388,7 +552,7 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
               <>
                 <Ionicons name="document-lock-outline" size={22} color="#16A34A" />
                 <Text style={[styles.actionTileTxt, { color: theme.secondaryBtnText }]}>
-                  Inspect File / APK
+                  {t.inspectFileBtn}
                 </Text>
               </>
             )}
@@ -440,7 +604,7 @@ export function ShieldsScreen({ lang: _lang, theme }: { lang: Lang; theme: AppTh
             <View style={styles.iconCircleGreen}>
               <Ionicons name="pulse-outline" size={16} color="#16A34A" />
             </View>
-            <Text style={[styles.cardTitle, { color: theme.text }]}>Live Security Posture Breakdown</Text>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>{t.postureTitle}</Text>
           </View>
           {scanState.lastChecks.map((item) => {
             const c =
@@ -480,7 +644,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 20,
     alignItems: "center",
-    gap: 12,
+    gap: 11,
     elevation: 3,
   },
   orbWrap: { width: 138, height: 138, alignItems: "center", justifyContent: "center" },
@@ -514,17 +678,17 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   statusTxt: { fontSize: 12, fontWeight: "700" },
   heroSub: { fontSize: 12, textAlign: "center" },
-  scanBtnWrap: { width: "100%", marginTop: 4 },
+  scanBtnWrap: { width: "100%" },
   scanBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     borderRadius: 10,
-    paddingVertical: 14,
+    paddingVertical: 13,
     elevation: 4,
   },
-  scanBtnTxt: { color: "#FFFFFF", fontSize: 14.5, fontWeight: "700" },
+  scanBtnTxt: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   glassCard: {
     borderWidth: 1,
     borderRadius: 14,
@@ -559,6 +723,38 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   badgeBlueTxt: { color: "#2563EB", fontSize: 9.5, fontWeight: "800" },
+  surfaceGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  surfaceTile: {
+    width: "48%",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 11,
+    gap: 6,
+  },
+  surfaceTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  surfaceBadge: { fontSize: 9.5, fontWeight: "800" },
+  surfaceLabel: { fontSize: 12.5, fontWeight: "700" },
+  halfBtnWrap: { flex: 1 },
+  smallGradBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+  },
+  smallGradTxt: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "700" },
+  settingsBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 11,
+  },
+  settingsBtnTxt: { fontSize: 13, fontWeight: "700" },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   toggleTitle: { fontSize: 13.5, fontWeight: "600" },
   toggleSub: { fontSize: 11.5, marginTop: 2 },
