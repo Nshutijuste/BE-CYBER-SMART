@@ -1,71 +1,117 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BeCyberSmart Safeguard</title>
+    <title>CyberSmart SafeGuard</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
+    <div class="accent-strip"></div>
+
     <header class="header">
       <div class="brand">
-        <img src="../icons/icon-48.png" alt="BeCyberSmart" width="28" height="28" />
+        <div class="logo-tile">
+          <img src="../icons/icon-128.png" alt="BeCyberSmart" width="24" height="24" />
+        </div>
         <div>
-          <h1>BeCyberSmart</h1>
-          <span class="subtitle">Browser Safeguard · MV3</span>
+          <div class="wordmark">
+            <span class="w-be">Be</span><span class="w-cyber">Cyber</span><span class="w-smart">Smart</span>
+          </div>
+          <span class="subtitle">Browser SafeGuard · MV3</span>
         </div>
       </div>
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" class="lang-btn active" data-lang="en">EN</button>
-        <button type="button" class="lang-btn" data-lang="rw">RW</button>
-        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+
+      <div class="header-controls">
+        <button id="theme-toggle" type="button" class="icon-btn" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+          ☀
+        </button>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="rw">RW</button>
+          <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        </div>
       </div>
     </header>
 
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="shield" id="tab-shield">Site Shield</button>
+      <button type="button" class="tab-btn" data-tab="check" id="tab-check">Quick Check</button>
+      <button type="button" class="tab-btn" data-tab="dev" id="tab-dev">Dev &amp; Audit</button>
+    </nav>
+
     <main class="content">
-      <section class="card">
-        <div class="row-between">
-          <span id="lbl-site" class="label">Current Site</span>
-          <span id="status-pill" class="pill pill-safe">Protected</span>
+      <!-- TAB 1: SITE SHIELD -->
+      <section class="panel" id="panel-shield">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div id="hero-orb" class="orb orb-safe">
+              <span id="orb-glyph" class="orb-glyph">✓</span>
+            </div>
+            <div class="hero-info">
+              <div class="row-between">
+                <span id="lbl-site" class="label">Current Site</span>
+                <span id="status-pill" class="pill pill-safe">Protected</span>
+              </div>
+              <div id="current-host" class="host">Inspecting tab…</div>
+            </div>
+          </div>
+          <div id="site-note" class="note">Encrypted HTTPS &amp; signed blocklist guard active.</div>
+          <button id="deep-scan-btn" type="button" class="btn-primary full-width">
+            Deep Threat-Intel Scan →
+          </button>
         </div>
-        <div id="current-host" class="host">Inspecting tab…</div>
-        <div id="site-note" class="note">HTTPS &amp; signed blocklist guard active.</div>
-        <button id="deep-scan-btn" type="button" class="btn-primary full-width mt-8">
-          Deep Threat-Intel Scan
-        </button>
+
+        <div class="card compact-card">
+          <div class="row-between">
+            <div>
+              <div class="mini-title" id="lbl-prot-title">Real-Time Browser Shield</div>
+              <div class="mini-sub" id="lbl-prot-sub">Phishing, e-skimming, downloads &amp; HTTP guard</div>
+            </div>
+            <button id="toggle-protection" type="button" class="toggle-pill on">ON</button>
+          </div>
+        </div>
       </section>
 
-      <section class="card">
-        <div id="lbl-quick" class="label">Quick Link &amp; Official Sender Check</div>
-        <div class="input-row">
-          <input id="quick-input" type="text" placeholder="URL or sender (e.g. bk.rw, MTN MoMo)" />
-          <button id="quick-check-btn" type="button" class="btn-secondary compact">Check</button>
+      <!-- TAB 2: QUICK CHECK -->
+      <section class="panel hidden" id="panel-check">
+        <div class="card">
+          <div id="lbl-quick" class="label">Quick Link &amp; Official Sender Check</div>
+          <div class="mini-sub">Powered by VirusTotal + BeCyberSmart Official Sender Registry</div>
+          <div class="input-row">
+            <input id="quick-input" type="text" placeholder="URL or sender (e.g. bk.rw, MTN MoMo)" />
+            <button id="quick-check-btn" type="button" class="btn-primary compact">Check →</button>
+          </div>
+          <div class="sample-row">
+            <button type="button" class="sample-chip" data-sample="https://mtn-momo-verify.xyz/login">mtn-momo-verify.xyz</button>
+            <button type="button" class="sample-chip" data-sample="https://irembo.gov.rw">irembo.gov.rw</button>
+            <button type="button" class="sample-chip" data-sample="bk.rw">bk.rw</button>
+          </div>
+          <div id="quick-result" class="result hidden"></div>
         </div>
-        <div id="quick-result" class="result hidden"></div>
       </section>
 
-      <section class="card">
-        <div class="row-between">
-          <span id="lbl-dev" class="label">Dev Advisor &amp; Extension Audit</span>
-          <span id="dev-score" class="pill pill-safe">--/100</span>
+      <!-- TAB 3: DEV & AUDIT -->
+      <section class="panel hidden" id="panel-dev">
+        <div class="card">
+          <div class="row-between">
+            <span id="lbl-dev" class="label">Dev Advisor &amp; Extension Audit</span>
+            <span id="dev-score" class="pill pill-safe">--/100</span>
+          </div>
+          <div id="dev-summary" class="note">Passive CSP, SRI, HSTS &amp; storage audit ready.</div>
+          <div class="actions">
+            <button id="export-dev-btn" type="button" class="btn-secondary">Export JSON</button>
+            <button id="audit-ext-btn" type="button" class="btn-secondary">Audit Extensions</button>
+          </div>
+          <div id="audit-result" class="result hidden"></div>
         </div>
-        <div id="dev-summary" class="note">Passive CSP, SRI, HSTS &amp; storage audit ready.</div>
-        <div class="actions mt-8">
-          <button id="export-dev-btn" type="button" class="btn-secondary">Export JSON</button>
-          <button id="audit-ext-btn" type="button" class="btn-secondary">Audit Extensions</button>
-        </div>
-        <div id="audit-result" class="result hidden"></div>
       </section>
-
-      <div class="actions">
-        <button id="toggle-protection" type="button" class="btn-secondary">
-          Protection: ON
-        </button>
-        <button id="open-options" type="button" class="btn-secondary">
-          Settings
-        </button>
-      </div>
     </main>
+
+    <footer class="footer">
+      <span class="footer-note">Zero-PII · Local + Threat Proxy</span>
+      <button id="open-options" type="button" class="link-btn">Settings ⚙</button>
+    </footer>
 
     <script type="module" src="popup.js"></script>
   </body>
