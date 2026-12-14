@@ -104,6 +104,7 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
     <View style={styles.container}>
       <ThreatAlertModal
         data={threatModal}
+        theme={theme}
         onClose={() => setThreatModal((prev) => ({ ...prev, visible: false }))}
       />
       {/* SLEEK 3-MODE SEGMENTED PILL SWITCHER */}
