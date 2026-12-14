@@ -16,7 +16,7 @@
       "package": "rw.becybersmart.safeguard",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#030B1C"
+        "backgroundColor": "#FFFFFF"
       }
     }
   }
