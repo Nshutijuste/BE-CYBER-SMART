@@ -61,7 +61,7 @@ export const TRANSLATIONS: Record<
   }
 > = {
   en: {
-    appTitle: "BeCyberSmart Mobile",
+    appTitle: "CyberSmart SafeGuard",
     subtitle: "MoMo Scam, VirusTotal Link & USSD Shield",
     tabGuard: "Safeguard",
     tabReport: "Report Scam",
@@ -118,7 +118,7 @@ export const TRANSLATIONS: Record<
     review: "REVIEW",
   },
   rw: {
-    appTitle: "BeCyberSmart Telefone",
+    appTitle: "CyberSmart SafeGuard",
     subtitle: "Uburinzi bwa MoMo, Imirongo na USSD",
     tabGuard: "Uburinzi",
     tabReport: "Tanga Raporo",
@@ -175,7 +175,7 @@ export const TRANSLATIONS: Record<
     review: "SUZUMA",
   },
   fr: {
-    appTitle: "BeCyberSmart Mobile",
+    appTitle: "CyberSmart SafeGuard",
     subtitle: "Protection MoMo, Liens VirusTotal & USSD",
     tabGuard: "Protection",
     tabReport: "Signaler",

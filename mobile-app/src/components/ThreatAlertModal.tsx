@@ -26,7 +26,7 @@ export function ThreatAlertModal({
           style={styles.card}
         >
           <View style={styles.topbar}>
-            <Text style={styles.brand}>BeCyberSmart Safeguard</Text>
+            <Text style={styles.brand}>CyberSmart SafeGuard</Text>
             <View style={styles.badge}>
               <Text style={styles.badgeTxt}>HIGH RISK · {data.score}/100</Text>
             </View>

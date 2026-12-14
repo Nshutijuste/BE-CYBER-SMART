@@ -70,7 +70,7 @@ export default function App() {
               <Text style={{ color: theme.brandCyber }}>Cyber</Text>
               <Text style={{ color: theme.brandSmart }}>Smart</Text>
             </Text>
-            <Text style={[styles.sub, { color: theme.textMuted }]}>Mobile Safeguard</Text>
+            <Text style={[styles.sub, { color: theme.textMuted }]}>SafeGuard</Text>
           </View>
 
           {/* THEME TOGGLE (SUN / MOON) */}
