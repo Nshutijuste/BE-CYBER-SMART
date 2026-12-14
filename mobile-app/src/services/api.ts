@@ -93,7 +93,7 @@ export async function submitAnonymousScamReport(
     category: string;
     channel: string;
     suspect_identifier: string;
-    narrative: string;
+    summary: string;
   },
   apiBase = DEFAULT_API_BASE,
 ) {
@@ -104,8 +104,8 @@ export async function submitAnonymousScamReport(
       category: payload.category,
       channel: payload.channel,
       suspect_identifier: payload.suspect_identifier,
-      narrative: payload.narrative,
-      anonymous: true,
+      summary: payload.summary,
+      is_anonymous: true,
     }),
   });
   if (!res.ok) {
@@ -115,8 +115,8 @@ export async function submitAnonymousScamReport(
   return res.json();
 }
 
-export async function fetchPublicAlerts(apiBase = DEFAULT_API_BASE) {
-  const res = await fetchWithTimeout(`${apiBase}/alerts/public`);
+export async function fetchPublicAlerts(lang = "en", apiBase = DEFAULT_API_BASE) {
+  const res = await fetchWithTimeout(`${apiBase}/alerts?lang=${encodeURIComponent(lang)}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

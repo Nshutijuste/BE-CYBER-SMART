@@ -29,7 +29,7 @@ export function AlertsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
   async function loadAlerts() {
     setLoading(true);
     try {
-      const data = await fetchPublicAlerts();
+      const data = await fetchPublicAlerts(lang);
       const items = Array.isArray(data) ? data : data?.items || [];
       setAlerts(items.slice(0, 6));
     } catch {
@@ -41,7 +41,8 @@ export function AlertsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
 
   useEffect(() => {
     void loadAlerts();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   return (
     <View style={styles.wrap}>

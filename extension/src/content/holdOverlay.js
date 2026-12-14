@@ -1,8 +1,8 @@
 /**
- * BeCyberSmart Safeguard — "Are You Aware?" Preventive Hold Overlay & Force-Logout (w15-4)
+ * BeCyberSmart Safeguard — Signature Preventive Hold Overlay & Force-Logout (w15-4)
  *
- * Uses closed/isolated Shadow DOM + pure DOM APIs (zero innerHTML) so hostile page
- * scripts/CSS cannot spoof or hide the warning. Supports EN / RW / FR.
+ * Uses isolated Shadow DOM + pure DOM APIs (zero innerHTML) so hostile page scripts/CSS
+ * cannot spoof, hide, or style-inject into the warning. Supports EN / RW / FR.
  */
 
 (() => {
@@ -11,27 +11,33 @@
 
   const COPY = {
     en: {
-      badge: "BeCyberSmart Preventive Hold",
-      title: "Are you aware? This page shows high-risk security signals.",
-      leave: "Leave Safely (Recommended)",
-      logout: "Force-Logout & Wipe Session",
-      proceed: "I Understand — Proceed Anyway",
+      brand: "BeCyberSmart Safeguard",
+      badge: "CRITICAL THREAT INTERCEPTED",
+      title: "Are you aware? This page shows high-risk attack signals.",
+      sub: "Entering your MoMo PIN, OTP, card details, or password here could compromise your account.",
+      leave: "Leave Safely (Recommended) →",
+      logout: "Force-Logout & Wipe Local Session",
+      proceed: "I understand the risk — continue anyway",
       cleared: "Local session storage & cookies wiped. Redirecting to safety…",
     },
     rw: {
-      badge: "Uburinzi bwa BeCyberSmart",
-      title: "Wari ubizi? Uru rubuga rufite ibimenyetso by'akaga gakomeye.",
-      leave: "Sohoka Mu Mutekano (Birasabwa)",
-      logout: "Funga Konti & Siba Amakuru",
-      proceed: "Ndabyumva — Komeza",
-      cleared: "Amakuru y'uru rubuga yasibwe. Uri kujyanwa aho ufite umutekano…",
+      brand: "BeCyberSmart Safeguard",
+      badge: "AKAGA GAKOMEYE KAHAGARITSWE",
+      title: "Wari ubizi? Uru rubuga rufite ibimenyetso by'igitero.",
+      sub: "Gushyiramo PIN ya MoMo, OTP, cyangwa ijambobanga hano bishobora gutuma wibwa konti yawe.",
+      leave: "Sohoka Mu Mutekano (Birasabwa) →",
+      logout: "Funga Konti & Siba Amakuru Yose",
+      proceed: "Ndabyumva — komeza nubwo hari akaga",
+      cleared: "Amakuru y'uru rubuga yasibwe. Uri kujyanwa mu mutekano…",
     },
     fr: {
-      badge: "Protection Préventive BeCyberSmart",
-      title: "Le saviez-vous ? Cette page présente des signaux de risque élevé.",
-      leave: "Quitter en Sécurité (Recommandé)",
+      brand: "BeCyberSmart Safeguard",
+      badge: "MENACE CRITIQUE INTERCEPTÉE",
+      title: "Le saviez-vous ? Cette page présente des signaux d'attaque.",
+      sub: "Saisir votre code PIN MoMo, OTP ou mot de passe ici risque de compromettre votre compte.",
+      leave: "Quitter en Sécurité (Recommandé) →",
       logout: "Déconnexion Forcée & Effacement",
-      proceed: "Je Comprends — Continuer",
+      proceed: "Je comprends le risque — continuer quand même",
       cleared: "Stockage local et cookies effacés. Redirection sécurisée…",
     },
   };
@@ -73,37 +79,99 @@
 
     const style = document.createElement("style");
     style.textContent = `
+      @keyframes bcsPulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.55); }
+        50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(229, 57, 53, 0); }
+      }
+      * { box-sizing: border-box; }
       .backdrop {
         position: fixed; inset: 0;
-        background: rgba(3, 11, 28, 0.92);
+        background: radial-gradient(circle at top center, rgba(127, 29, 29, 0.45), rgba(2, 8, 23, 0.96) 65%);
+        backdrop-filter: blur(10px);
         display: flex; align-items: center; justify-content: center;
-        padding: 20px; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        padding: 20px;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
         color: #f8fafc;
       }
       .card {
-        width: 100%; max-width: 520px;
-        background: #081736; border: 1px solid #1e3a8a;
-        border-radius: 8px; padding: 24px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        width: 100%; max-width: 540px;
+        background: linear-gradient(160deg, #081736 0%, #030b1c 100%);
+        border: 1px solid rgba(239, 68, 68, 0.5);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(56, 139, 253, 0.2);
       }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 20px;
+        background: linear-gradient(90deg, #030b1c, #071b44);
+        border-bottom: 1px solid rgba(56, 139, 253, 0.22);
+      }
+      .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.02em; color: #f8fafc; }
       .badge {
-        display: inline-block; background: #e53935; color: #fff;
-        font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
-        text-transform: uppercase; padding: 4px 10px; border-radius: 6px;
-        margin-bottom: 12px;
+        background: rgba(229, 57, 53, 0.18);
+        border: 1px solid #ef4444;
+        color: #fca5a5;
+        font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+        padding: 4px 10px; border-radius: 99px;
       }
-      h2 { margin: 0 0 10px 0; font-size: 18px; line-height: 1.35; }
-      .host { font-family: ui-monospace, monospace; font-size: 12px; color: #93c5fd; margin-bottom: 14px; }
-      ul { margin: 0 0 18px 0; padding-left: 18px; color: #e2e8f0; font-size: 13px; line-height: 1.5; }
-      li { margin-bottom: 6px; }
-      .actions { display: flex; flex-direction: column; gap: 8px; }
+      .body { padding: 22px 22px 20px 22px; }
+      .hero { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+      .orb {
+        flex: none; width: 52px; height: 52px; border-radius: 14px;
+        background: linear-gradient(135deg, #b91c1c, #ef4444);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px; font-weight: 900; color: #fff;
+        animation: bcsPulse 2s infinite;
+      }
+      h2 { margin: 0 0 4px 0; font-size: 17px; line-height: 1.3; color: #ffffff; }
+      .sub { margin: 0; font-size: 12.5px; color: #94a3b8; line-height: 1.45; }
+      .url-pill {
+        background: #020817;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 11.5px;
+        color: #fca5a5;
+        word-break: break-all;
+        margin-bottom: 14px;
+      }
+      .evidence-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+      .evidence-item {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-left: 3px solid #ef4444;
+        border-radius: 8px;
+        padding: 9px 12px;
+        font-size: 12.5px;
+        color: #e2e8f0;
+        line-height: 1.4;
+      }
+      .actions { display: flex; flex-direction: column; gap: 9px; }
       button {
-        border: 0; border-radius: 8px; padding: 11px 14px;
-        font-size: 13px; font-weight: 600; cursor: pointer;
+        border: 0; border-radius: 10px; padding: 12px 16px;
+        font-size: 13.5px; font-weight: 700; cursor: pointer;
+        transition: opacity 0.15s ease, transform 0.1s ease;
       }
-      .btn-safe { background: linear-gradient(90deg, #00357a, #0066ff); color: #fff; }
-      .btn-logout { background: #e53935; color: #fff; }
-      .btn-proceed { background: transparent; color: #94a3b8; border: 1px solid #334155; }
+      button:hover { opacity: 0.94; }
+      .btn-safe {
+        background: linear-gradient(90deg, #00357a, #0066ff);
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(0, 102, 255, 0.35);
+      }
+      .btn-logout {
+        background: linear-gradient(90deg, #991b1b, #e53935);
+        color: #ffffff;
+      }
+      .btn-proceed {
+        background: transparent;
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        padding: 9px 12px;
+      }
     `;
 
     const backdrop = document.createElement("div");
@@ -112,23 +180,51 @@
     const card = document.createElement("div");
     card.className = "card";
 
+    const topbar = document.createElement("div");
+    topbar.className = "topbar";
+
+    const brand = document.createElement("div");
+    brand.className = "brand";
+    brand.textContent = t.brand;
+
     const badge = document.createElement("div");
     badge.className = "badge";
     badge.textContent = t.badge;
 
+    topbar.append(brand, badge);
+
+    const body = document.createElement("div");
+    body.className = "body";
+
+    const hero = document.createElement("div");
+    hero.className = "hero";
+
+    const orb = document.createElement("div");
+    orb.className = "orb";
+    orb.textContent = "!";
+
+    const heroTxt = document.createElement("div");
     const title = document.createElement("h2");
     title.textContent = t.title;
+    const sub = document.createElement("p");
+    sub.className = "sub";
+    sub.textContent = t.sub;
+    heroTxt.append(title, sub);
+    hero.append(orb, heroTxt);
 
-    const hostLine = document.createElement("div");
-    hostLine.className = "host";
-    hostLine.textContent = window.location.href;
+    const urlPill = document.createElement("div");
+    urlPill.className = "url-pill";
+    urlPill.textContent = window.location.href;
 
-    const list = document.createElement("ul");
-    const items = reasons.length > 0 ? reasons : ["High-risk phishing or client-side tampering detected."];
-    for (const reason of items.slice(0, 6)) {
-      const li = document.createElement("li");
-      li.textContent = String(reason);
-      list.appendChild(li);
+    const evidenceList = document.createElement("div");
+    evidenceList.className = "evidence-list";
+    const items =
+      reasons.length > 0 ? reasons : ["High-risk phishing or client-side tampering detected."];
+    for (const reason of items.slice(0, 5)) {
+      const row = document.createElement("div");
+      row.className = "evidence-item";
+      row.textContent = String(reason);
+      evidenceList.appendChild(row);
     }
 
     const actions = document.createElement("div");
@@ -176,7 +272,8 @@
     });
 
     actions.append(leaveBtn, logoutBtn, proceedBtn);
-    card.append(badge, title, hostLine, list, actions);
+    body.append(hero, urlPill, evidenceList, actions);
+    card.append(topbar, body);
     backdrop.appendChild(card);
     shadow.append(style, backdrop);
     document.documentElement.appendChild(host);

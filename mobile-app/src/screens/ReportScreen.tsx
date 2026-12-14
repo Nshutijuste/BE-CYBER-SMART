@@ -41,13 +41,13 @@ export function ReportScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
         category,
         channel: "sms",
         suspect_identifier: suspect.trim() || "unknown",
-        narrative: narrative.trim(),
+        summary: narrative.trim(),
       });
       setSuspect("");
       setNarrative("");
       setFeedback({
         ok: true,
-        msg: `${t.reportSuccess}${res?.id ? ` (Ref: ${String(res.id).slice(0, 8)})` : ""}`,
+        msg: `${t.reportSuccess}${res?.reference_code ? ` (Ref: ${res.reference_code})` : ""}`,
       });
     } catch {
       setFeedback({

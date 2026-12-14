@@ -11,6 +11,7 @@ import {
 } from "react-native";
 
 import { Lang, TRANSLATIONS } from "../i18n/translations";
+import { ThreatAlertData, ThreatAlertModal } from "../components/ThreatAlertModal";
 import { checkUrlOnline, lookupOfficialSender } from "../services/api";
 import {
   analyzeMobileMessageOffline,
@@ -38,6 +39,13 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
 
   const [ussdCode, setUssdCode] = useState("");
   const [ussdVerdict, setUssdVerdict] = useState<OfflineVerdict | null>(null);
+  const [threatModal, setThreatModal] = useState<ThreatAlertData>({
+    visible: false,
+    title: "",
+    target: "",
+    score: 0,
+    reasons: [],
+  });
 
   function verdictPalette(level: "safe" | "warn" | "danger") {
     if (level === "safe") return { bg: theme.safeBg, border: theme.safeBorder, txt: theme.safeText };
@@ -61,6 +69,15 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
           title: `${String(data.verdict || "checked").toUpperCase()} · ${data.risk_score ?? 0}/100`,
           body: (data.reasons || []).join(" "),
         });
+        if (level === "danger") {
+          setThreatModal({
+            visible: true,
+            title: "Malicious Website Intercepted",
+            target: q,
+            score: Number(data.risk_score ?? 90),
+            reasons: data.reasons || ["Flagged as high-risk phishing or malware."],
+          });
+        }
       } else {
         const data = await lookupOfficialSender(q);
         setLiveResult({
@@ -85,6 +102,10 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
 
   return (
     <View style={styles.container}>
+      <ThreatAlertModal
+        data={threatModal}
+        onClose={() => setThreatModal((prev) => ({ ...prev, visible: false }))}
+      />
       {/* SLEEK 3-MODE SEGMENTED PILL SWITCHER */}
       <View
         style={[
@@ -335,7 +356,19 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
 
           <TouchableOpacity
             activeOpacity={0.85}
-            onPress={() => setUssdVerdict(checkUssdSafetyOffline(ussdCode))}
+            onPress={() => {
+              const v = checkUssdSafetyOffline(ussdCode);
+              setUssdVerdict(v);
+              if (v.riskLevel === "high") {
+                setThreatModal({
+                  visible: true,
+                  title: "Dangerous USSD Forwarding Code",
+                  target: ussdCode,
+                  score: v.riskScore,
+                  reasons: v.reasons,
+                });
+              }
+            }}
           >
             <LinearGradient
               colors={theme.primaryGradient}
