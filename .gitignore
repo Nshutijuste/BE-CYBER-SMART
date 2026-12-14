@@ -29,4 +29,5 @@ htmlcov/
 # Desktop Guard (Rust/Tauri) & Mobile (Expo)
 desktop-guard/src-tauri/target/
 mobile-app/.expo/
+mobile-app/android/
 extension/_metadata/

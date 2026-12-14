@@ -3,6 +3,7 @@
     "name": "BeCyberSmart Safeguard",
     "slug": "becybersmart-safeguard",
     "version": "1.0.0",
+    "icon": "./assets/icon.png",
     "newArchEnabled": true,
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -14,6 +15,7 @@
     "android": {
       "package": "rw.becybersmart.safeguard",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#030B1C"
       }
     }
