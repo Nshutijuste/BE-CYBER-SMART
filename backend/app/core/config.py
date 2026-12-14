@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:1.5b"
     ollama_timeout_seconds: float = 20.0
+    triage_rate_limit_requests: int = 15
+    triage_rate_limit_window_seconds: int = 600
+    triage_max_concurrent_streams: int = 2
     virustotal_api_key: SecretStr | None = None
     virustotal_timeout_seconds: float = 8.0
     safe_browsing_api_key: SecretStr | None = None

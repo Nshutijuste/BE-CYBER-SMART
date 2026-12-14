@@ -1,13 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
 import * as Crypto from "expo-crypto";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
+import * as IntentLauncher from "expo-intent-launcher";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
   Linking,
+  Platform,
   StyleSheet,
   Switch,
   Text,
@@ -18,9 +21,7 @@ import {
 import { Lang, TRANSLATIONS } from "../i18n/translations";
 import { checkFileHashOnline } from "../services/api";
 import {
-  AttackSurfaceLockdown,
   DEFAULT_SCAN_STATE,
-  fixAndHardenTo100,
   getNext3xWeekScanLabel,
   isScheduledScanDue,
   loadScanState,
@@ -28,18 +29,30 @@ import {
   saveScanState,
   scanDownloadsFolderAndroid,
   ScanScheduleState,
+  wipeClipboardAndRescan,
 } from "../services/deviceScanner";
 import { AppTheme } from "../theme/theme";
 
 const DOUBLE_EXT_RE = /\.(pdf|doc|docx|xls|xlsx|jpg|png|txt)\.(exe|scr|bat|apk|js)$/i;
 const RISKY_EXT_RE = /\.(apk|exe|bat|cmd|scr|ps1|vbs|msi|jar)$/i;
 
+async function openAndroidControl(action: string) {
+  if (Platform.OS === "android") {
+    try {
+      await IntentLauncher.startActivityAsync(action);
+      return;
+    } catch {
+      // fallback to app settings
+    }
+  }
+  await Linking.openSettings();
+}
+
 export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
   const t = TRANSLATIONS[lang];
   const [scanState, setScanState] = useState<ScanScheduleState>(DEFAULT_SCAN_STATE);
   const [scanning, setScanning] = useState(false);
-  const [fixing, setFixing] = useState(false);
-  const [fixBanner, setFixBanner] = useState<string | null>(null);
+  const [statusBanner, setStatusBanner] = useState<string | null>(null);
   const [scanStage, setScanStage] = useState("Ready");
   const [scanPct, setScanPct] = useState(0);
 
@@ -72,21 +85,19 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
 
   async function executeFullScan(currentState?: ScanScheduleState) {
     setScanning(true);
-    setFixBanner(null);
+    setStatusBanner(null);
     setScanPct(10);
-    setScanStage("Initializing full phone scan…");
+    setScanStage("Checking real device telemetry…");
     try {
       const result = await runFullPhoneScan((stage, pct) => {
         setScanStage(stage);
         setScanPct(pct);
       });
       const base = currentState || scanState;
-      const unlockedCount = Object.values(base.lockdown).filter((v) => !v).length;
-      const finalScore = Math.max(10, result.score - unlockedCount * 5);
       const updated: ScanScheduleState = {
         ...base,
         lastScanAt: new Date().toISOString(),
-        lastScore: finalScore,
+        lastScore: result.score,
         lastChecks: result.checks,
       };
       setScanState(updated);
@@ -107,28 +118,18 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function handleFixAllTo100() {
-    setFixing(true);
+  async function handleWipeClipboardAndRescan() {
+    setScanning(true);
     try {
-      const hardened = await fixAndHardenTo100(scanState);
-      setScanState(hardened);
-      setFixBanner(t.fixed100Msg);
+      const fresh = await wipeClipboardAndRescan(scanState, (stage, pct) => {
+        setScanStage(stage);
+        setScanPct(pct);
+      });
+      setScanState(fresh);
+      setStatusBanner("Clipboard erased & real device security score re-measured.");
     } finally {
-      setFixing(false);
+      setScanning(false);
     }
-  }
-
-  async function toggleSurface(key: keyof AttackSurfaceLockdown) {
-    const nextLockdown = { ...scanState.lockdown, [key]: !scanState.lockdown[key] };
-    const unlockedCount = Object.values(nextLockdown).filter((v) => !v).length;
-    const nextScore = Math.max(10, Math.min(100, 100 - unlockedCount * 6));
-    const updated: ScanScheduleState = {
-      ...scanState,
-      lockdown: nextLockdown,
-      lastScore: nextScore,
-    };
-    setScanState(updated);
-    await saveScanState(updated);
   }
 
   async function toggleAutoScan(val: boolean) {
@@ -258,22 +259,64 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
     return { bg: theme.dangerBg, border: theme.dangerBorder, txt: theme.dangerText };
   }
 
-  const surfaces: {
-    key: keyof AttackSurfaceLockdown;
+  // 100% REAL Android OS Controls — zero fake toggles!
+  const realAndroidControls: {
+    id: string;
     label: string;
+    badge: string;
     icon: keyof typeof Ionicons.glyphMap;
+    onPress: () => Promise<void>;
   }[] = [
-    { key: "network", label: t.surfNetwork, icon: "wifi-outline" },
-    { key: "files", label: t.surfFiles, icon: "folder-outline" },
-    { key: "camera", label: t.surfCamera, icon: "camera-outline" },
-    { key: "mic", label: t.surfMic, icon: "mic-outline" },
-    { key: "clipboard", label: t.surfClipboard, icon: "clipboard-outline" },
-    { key: "unknownApps", label: t.surfUnknownApps, icon: "apps-outline" },
+    {
+      id: "wifi",
+      label: t.surfNetwork,
+      badge: "ANDROID WI-FI",
+      icon: "wifi-outline",
+      onPress: () => openAndroidControl(IntentLauncher.ActivityAction.WIFI_SETTINGS),
+    },
+    {
+      id: "files",
+      label: t.surfFiles,
+      badge: "OS STORAGE",
+      icon: "folder-outline",
+      onPress: () => openAndroidControl(IntentLauncher.ActivityAction.INTERNAL_STORAGE_SETTINGS),
+    },
+    {
+      id: "privacy",
+      label: `${t.surfCamera} / Mic`,
+      badge: "OS PRIVACY",
+      icon: "camera-outline",
+      onPress: () => openAndroidControl(IntentLauncher.ActivityAction.PRIVACY_SETTINGS),
+    },
+    {
+      id: "apps",
+      label: "Installed Apps",
+      badge: "APP MANAGER",
+      icon: "apps-outline",
+      onPress: () => openAndroidControl(IntentLauncher.ActivityAction.APPLICATION_SETTINGS),
+    },
+    {
+      id: "clip",
+      label: t.surfClipboard,
+      badge: "WIPE NOW",
+      icon: "trash-outline",
+      onPress: async () => {
+        await Clipboard.setStringAsync("");
+        setStatusBanner("✓ Samsung clipboard erased immediately.");
+      },
+    },
+    {
+      id: "security",
+      label: t.surfUnknownApps,
+      badge: "OS SECURITY",
+      icon: "shield-outline",
+      onPress: () => openAndroidControl(IntentLauncher.ActivityAction.SECURITY_SETTINGS),
+    },
   ];
 
   return (
     <View style={styles.container}>
-      {/* LUMINOUS HERO ORB */}
+      {/* LUMINOUS HERO ORB (100% HONEST MEASURED SCORE) */}
       <LinearGradient
         colors={heroColors}
         start={{ x: 0, y: 0 }}
@@ -343,33 +386,26 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
           </LinearGradient>
         </TouchableOpacity>
 
-        {score < 100 && (
-          <TouchableOpacity
-            activeOpacity={0.85}
-            disabled={fixing}
-            onPress={handleFixAllTo100}
-            style={styles.scanBtnWrap}
-          >
-            <LinearGradient
-              colors={["#15803D", "#16A34A"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.scanBtn}
-            >
-              {fixing ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <>
-                  <Ionicons name="lock-closed" size={17} color="#FFFFFF" />
-                  <Text style={styles.scanBtnTxt}>{t.fixTo100}</Text>
-                  <Ionicons name="checkmark-circle" size={17} color="#FFFFFF" />
-                </>
-              )}
-            </LinearGradient>
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          disabled={scanning}
+          onPress={handleWipeClipboardAndRescan}
+          style={[
+            styles.settingsBtn,
+            {
+              width: "100%",
+              backgroundColor: theme.secondaryBtnBg,
+              borderColor: theme.secondaryBtnBorder,
+            },
+          ]}
+        >
+          <Ionicons name="trash-bin-outline" size={16} color={theme.secondaryBtnText} />
+          <Text style={[styles.settingsBtnTxt, { color: theme.secondaryBtnText }]}>
+            Wipe Clipboard &amp; Re-Verify Device
+          </Text>
+        </TouchableOpacity>
 
-        {fixBanner && (
+        {statusBanner && (
           <View
             style={[
               styles.resultBox,
@@ -377,13 +413,13 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
             ]}
           >
             <Text style={[styles.resultBody, { color: theme.safeText, fontWeight: "700" }]}>
-              ✓ {fixBanner}
+              {statusBanner}
             </Text>
           </View>
         )}
       </LinearGradient>
 
-      {/* 6-SURFACE ATTACK LOCKDOWN MATRIX */}
+      {/* REAL ANDROID SYSTEM SECURITY CONTROLS (ZERO FAKE TOGGLES) */}
       <View style={[styles.glassCard, { backgroundColor: theme.surface, borderColor: theme.cardBorder }]}>
         <View style={styles.cardHeader}>
           <View style={styles.iconCircleBlue}>
@@ -394,76 +430,24 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
         <Text style={[styles.muted, { color: theme.textMuted }]}>{t.lockdownSub}</Text>
 
         <View style={styles.surfaceGrid}>
-          {surfaces.map((s) => {
-            const isLocked = scanState.lockdown[s.key];
-            return (
-              <TouchableOpacity
-                key={s.key}
-                activeOpacity={0.85}
-                onPress={() => toggleSurface(s.key)}
-                style={[
-                  styles.surfaceTile,
-                  {
-                    backgroundColor: theme.surfaceAlt,
-                    borderColor: isLocked ? "#16A34A" : "#F5820D",
-                  },
-                ]}
-              >
-                <View style={styles.surfaceTop}>
-                  <Ionicons
-                    name={s.icon}
-                    size={18}
-                    color={isLocked ? "#16A34A" : "#F5820D"}
-                  />
-                  <Text
-                    style={[
-                      styles.surfaceBadge,
-                      { color: isLocked ? "#16A34A" : "#F5820D" },
-                    ]}
-                  >
-                    {isLocked ? t.locked : t.review}
-                  </Text>
-                </View>
-                <Text style={[styles.surfaceLabel, { color: theme.text }]}>{s.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        <View style={styles.btnRow}>
-          <TouchableOpacity
-            style={styles.halfBtnWrap}
-            activeOpacity={0.85}
-            onPress={handleFixAllTo100}
-          >
-            <LinearGradient
-              colors={theme.primaryGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.smallGradBtn}
+          {realAndroidControls.map((ctrl) => (
+            <TouchableOpacity
+              key={ctrl.id}
+              activeOpacity={0.85}
+              onPress={() => void ctrl.onPress()}
+              style={[
+                styles.surfaceTile,
+                { backgroundColor: theme.surfaceAlt, borderColor: theme.cardBorder },
+              ]}
             >
-              <Ionicons name="shield-checkmark" size={15} color="#FFFFFF" />
-              <Text style={styles.smallGradTxt} numberOfLines={1}>
-                {t.lockAllBtn}
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
+              <View style={styles.surfaceTop}>
+                <Ionicons name={ctrl.icon} size={18} color="#0066FF" />
+                <Text style={styles.surfaceBadge}>{ctrl.badge}</Text>
+              </View>
+              <Text style={[styles.surfaceLabel, { color: theme.text }]}>{ctrl.label}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
-
-        <TouchableOpacity
-          activeOpacity={0.85}
-          style={[
-            styles.settingsBtn,
-            { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
-          ]}
-          onPress={() => Linking.openSettings()}
-        >
-          <Ionicons name="settings-outline" size={16} color={theme.secondaryBtnText} />
-          <Text style={[styles.settingsBtnTxt, { color: theme.secondaryBtnText }]}>
-            {t.openSettingsBtn}
-          </Text>
-          <Ionicons name="open-outline" size={14} color={theme.secondaryBtnText} />
-        </TouchableOpacity>
       </View>
 
       {/* 3x/WEEK AUTO-SCAN & DOWNLOAD GUARD SCHEDULE */}
@@ -732,19 +716,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   surfaceTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  surfaceBadge: { fontSize: 9.5, fontWeight: "800" },
+  surfaceBadge: { fontSize: 9, fontWeight: "800", color: "#0066FF" },
   surfaceLabel: { fontSize: 12.5, fontWeight: "700" },
-  halfBtnWrap: { flex: 1 },
-  smallGradBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-  },
-  smallGradTxt: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "700" },
   settingsBtn: {
     flexDirection: "row",
     alignItems: "center",

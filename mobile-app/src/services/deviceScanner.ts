@@ -73,73 +73,24 @@ export async function loadScanState(): Promise<ScanScheduleState> {
 }
 
 /**
- * Fix all resolvable security issues, wipe clipboard threats, lock all 6 attack surfaces,
- * enable 3x/week auto-scan + Download Guard, and elevate protection score to 100/100.
+ * Actually wipe the device clipboard (real OS action) and re-run a real live scan
+ * so the score is 100% earned from real measurements — never artificially inflated.
  */
-export async function fixAndHardenTo100(state: ScanScheduleState): Promise<ScanScheduleState> {
+export async function wipeClipboardAndRescan(
+  state: ScanScheduleState,
+  onProgress?: (stage: string, pct: number) => void,
+): Promise<ScanScheduleState> {
   try {
     await Clipboard.setStringAsync("");
   } catch {
     // ignore clipboard write errors
   }
-
-  const resolvedChecks: ScanCheckItem[] = (state.lastChecks.length > 0
-    ? state.lastChecks
-    : [
-        {
-          id: "os",
-          title: "Device Integrity Verified",
-          status: "safe",
-          detail: "Hardware sandbox & OS checks confirmed.",
-        },
-        {
-          id: "wifi",
-          title: "Network & Wi-Fi Shield Locked",
-          status: "safe",
-          detail: "Strict HTTPS & public Wi-Fi protection enabled.",
-        },
-        {
-          id: "clip",
-          title: "Clipboard Wiped & Protected",
-          status: "safe",
-          detail: "Clipboard cleared of any copied links, OTPs, or MoMo numbers.",
-        },
-      ]
-  ).map((c) => ({
-    ...c,
-    status: "safe",
-    detail:
-      c.status === "safe"
-        ? c.detail
-        : `Resolved & hardened by BeCyberSmart Lockdown (${c.detail})`,
-  }));
-
-  resolvedChecks.push({
-    id: "lockdown-6",
-    title: "All 6 Attack Surfaces Locked",
-    status: "safe",
-    detail: "Network, Files Read/Write, Camera, Mic, Clipboard & Unknown Installs hardened.",
-  });
-
-  // Deduplicate by id
-  const uniqueMap = new Map<string, ScanCheckItem>();
-  for (const item of resolvedChecks) uniqueMap.set(item.id, item);
-
+  const fresh = await runFullPhoneScan(onProgress);
   const next: ScanScheduleState = {
     ...state,
-    autoScan3xWeek: true,
-    downloadWatch: true,
     lastScanAt: new Date().toISOString(),
-    lastScore: 100,
-    lastChecks: Array.from(uniqueMap.values()),
-    lockdown: {
-      network: true,
-      files: true,
-      camera: true,
-      mic: true,
-      clipboard: true,
-      unknownApps: true,
-    },
+    lastScore: fresh.score,
+    lastChecks: fresh.checks,
   };
   await saveScanState(next);
   return next;

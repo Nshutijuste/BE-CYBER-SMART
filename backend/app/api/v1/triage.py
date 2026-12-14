@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
 from app.api.deps import DbSession
@@ -25,6 +25,7 @@ from app.services.input_guard import (
 from app.services.retrieval import KbRetriever
 from app.services.triage_chat import stream_triage_chat
 from app.services.triage_classifier import build_triage_classifier, detect_language
+from app.services.triage_rate_limit import triage_rate_limiter
 
 router = APIRouter(prefix="/triage", tags=["triage"])
 _retriever = KbRetriever()
@@ -46,8 +47,9 @@ def _to_flow_out(flow: GuidedFlow) -> GuidedFlowOut:
 
 
 @router.post("/classify", response_model=TriageClassifyResponse)
-def classify_incident(body: TriageClassifyRequest) -> TriageClassifyResponse:
+def classify_incident(body: TriageClassifyRequest, request: Request) -> TriageClassifyResponse:
     """Classify a user's incident description into one of 5 triage categories."""
+    triage_rate_limiter.enforce_request_limit(triage_rate_limiter.client_key(request))
     lang = detect_language(body.message, body.language)
     guard = sanitize_user_input(body.message, language=lang)
     if detect_prompt_injection(guard.sanitized_text):
@@ -143,12 +145,16 @@ def search_kb(
 def chat_stream(
     body: TriageChatRequest,
     db: DbSession,
+    request: Request,
 ) -> StreamingResponse:
     """Stream incident triage metadata, grounded guidance tokens, and completion via SSE."""
+    client_key = triage_rate_limiter.client_key(request)
+    triage_rate_limiter.enforce_request_limit(client_key)
+    triage_rate_limiter.acquire_stream_slot(client_key)
     classifier = build_triage_classifier()
     history = [{"role": m.role, "content": m.content} for m in body.history]
-    return StreamingResponse(
-        stream_triage_chat(
+    try:
+        raw_stream = stream_triage_chat(
             db,
             message=body.message,
             language=body.language,
@@ -156,7 +162,12 @@ def chat_stream(
             classifier=classifier,
             retriever=_retriever,
             ollama_client=classifier.client,
-        ),
+        )
+    except Exception:
+        triage_rate_limiter.release_stream_slot(client_key)
+        raise
+    return StreamingResponse(
+        triage_rate_limiter.wrap_stream(client_key, raw_stream),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
