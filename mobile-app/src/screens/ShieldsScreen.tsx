@@ -84,10 +84,11 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
   }, [pulseAnim]);
 
   async function executeFullScan(currentState?: ScanScheduleState) {
+    if (scanning) return;
     setScanning(true);
     setStatusBanner(null);
     setScanPct(10);
-    setScanStage("Checking real device telemetry…");
+    setScanStage("Starting live device audit…");
     try {
       const result = await runFullPhoneScan((stage, pct) => {
         setScanStage(stage);
@@ -102,6 +103,11 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
       };
       setScanState(updated);
       await saveScanState(updated);
+      setStatusBanner(
+        `✓ Live 4-stage scan completed at ${new Date().toLocaleTimeString()} · Score: ${result.score}/100`,
+      );
+    } catch {
+      setStatusBanner("Scan encountered an error — tap Run Full Phone Scan to retry.");
     } finally {
       setScanning(false);
     }
@@ -111,7 +117,7 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
     void (async () => {
       const loaded = await loadScanState();
       setScanState(loaded);
-      if (isScheduledScanDue(loaded)) {
+      if (isScheduledScanDue(loaded) || loaded.lastChecks.length === 0) {
         await executeFullScan(loaded);
       }
     })();
@@ -119,14 +125,27 @@ export function ShieldsScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) 
   }, []);
 
   async function handleWipeClipboardAndRescan() {
+    if (scanning) return;
     setScanning(true);
+    setStatusBanner(null);
+    setScanPct(5);
+    setScanStage("Erasing clipboard…");
     try {
-      const fresh = await wipeClipboardAndRescan(scanState, (stage, pct) => {
-        setScanStage(stage);
-        setScanPct(pct);
-      });
-      setScanState(fresh);
-      setStatusBanner("Clipboard erased & real device security score re-measured.");
+      const { nextState, clipboardVerifiedEmpty } = await wipeClipboardAndRescan(
+        scanState,
+        (stage, pct) => {
+          setScanStage(stage);
+          setScanPct(pct);
+        },
+      );
+      setScanState(nextState);
+      setStatusBanner(
+        clipboardVerifiedEmpty
+          ? `✓ Clipboard verified empty (0 chars) & device re-verified · Score: ${nextState.lastScore}/100`
+          : `Clipboard erase requested & device re-verified · Score: ${nextState.lastScore}/100`,
+      );
+    } catch {
+      setStatusBanner("Clipboard wipe failed — ensure app is in foreground and try again.");
     } finally {
       setScanning(false);
     }

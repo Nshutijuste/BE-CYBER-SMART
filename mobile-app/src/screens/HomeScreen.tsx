@@ -15,7 +15,10 @@ import { ThreatAlertData, ThreatAlertModal } from "../components/ThreatAlertModa
 import { checkUrlOnline, lookupOfficialSender } from "../services/api";
 import {
   analyzeMobileMessageOffline,
+  analyzeUrlOffline,
   checkUssdSafetyOffline,
+  looksLikeUrl,
+  lookupOfficialSenderOffline,
   OfflineVerdict,
 } from "../services/offlineGuard";
 import { AppTheme } from "../theme/theme";
@@ -59,21 +62,25 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
     if (override) setLiveQuery(override);
     setLiveLoading(true);
     setLiveResult(null);
+
+    const isUrl = looksLikeUrl(q);
+    const fullUrl = /^https?:\/\//i.test(q) ? q : `https://${q}`;
+
     try {
-      if (q.startsWith("http://") || q.startsWith("https://")) {
-        const data = await checkUrlOnline(q);
+      if (isUrl) {
+        const data = await checkUrlOnline(fullUrl);
         const level =
           data.risk_level === "high" ? "danger" : data.risk_level === "medium" ? "warn" : "safe";
         setLiveResult({
           level,
-          title: `${String(data.verdict || "checked").toUpperCase()} · ${data.risk_score ?? 0}/100`,
+          title: `LIVE API · ${String(data.verdict || "checked").toUpperCase()} (${data.risk_score ?? 0}/100)`,
           body: (data.reasons || []).join(" "),
         });
         if (level === "danger") {
           setThreatModal({
             visible: true,
             title: "Malicious Website Intercepted",
-            target: q,
+            target: fullUrl,
             score: Number(data.risk_score ?? 90),
             reasons: data.reasons || ["Flagged as high-risk phishing or malware."],
           });
@@ -82,16 +89,40 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
         const data = await lookupOfficialSender(q);
         setLiveResult({
           level: data.verified ? "safe" : "warn",
-          title: data.verified ? "VERIFIED OFFICIAL SENDER" : "UNVERIFIED SENDER",
+          title: data.verified ? "LIVE API · VERIFIED OFFICIAL SENDER" : "LIVE API · UNVERIFIED SENDER",
           body: data.message || "Check official institution channels before trusting.",
         });
       }
     } catch {
-      setLiveResult({
-        level: "warn",
-        title: "OFFLINE / API UNREACHABLE",
-        body: "Could not reach BeCyberSmart API (127.0.0.1:8001). Ensure USB adb reverse & backend are running.",
-      });
+      // Automatic On-Device Offline Engine Fallback (works 100% without PC/API!)
+      if (isUrl) {
+        const off = analyzeUrlOffline(q);
+        const level =
+          off.riskLevel === "high" ? "danger" : off.riskLevel === "medium" ? "warn" : "safe";
+        setLiveResult({
+          level,
+          title: `OFFLINE ENGINE · ${off.riskLevel.toUpperCase()} RISK (${off.riskScore}/100)`,
+          body: off.reasons.join(" "),
+        });
+        if (level === "danger") {
+          setThreatModal({
+            visible: true,
+            title: "High-Risk Phishing Link (Offline Shield)",
+            target: q,
+            score: off.riskScore,
+            reasons: off.reasons,
+          });
+        }
+      } else {
+        const offSender = lookupOfficialSenderOffline(q);
+        setLiveResult({
+          level: offSender.verified ? "safe" : "warn",
+          title: offSender.verified
+            ? "OFFLINE REGISTRY · VERIFIED OFFICIAL"
+            : "OFFLINE REGISTRY · UNVERIFIED SENDER",
+          body: offSender.message,
+        });
+      }
     } finally {
       setLiveLoading(false);
     }

@@ -11,7 +11,7 @@ import {
 } from "react-native";
 
 import { Lang, TRANSLATIONS } from "../i18n/translations";
-import { submitAnonymousScamReport } from "../services/api";
+import { queueOfflineReport, submitAnonymousScamReport } from "../services/api";
 import { AppTheme } from "../theme/theme";
 
 const CATEGORIES: { id: string; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -50,9 +50,17 @@ export function ReportScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
         msg: `${t.reportSuccess}${res?.reference_code ? ` (Ref: ${res.reference_code})` : ""}`,
       });
     } catch {
+      const count = await queueOfflineReport({
+        category,
+        channel: "sms",
+        suspect_identifier: suspect.trim() || "unknown",
+        summary: narrative.trim(),
+      });
+      setSuspect("");
+      setNarrative("");
       setFeedback({
-        ok: false,
-        msg: "Could not reach BeCyberSmart API. Check USB adb reverse & backend status.",
+        ok: true,
+        msg: `Saved safely on-device (${count} queued). It will auto-submit to BeCyberSmart as soon as the server is reachable.`,
       });
     } finally {
       setSubmitting(false);
