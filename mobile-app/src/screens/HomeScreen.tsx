@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   StyleSheet,
   Text,
   TextInput,
@@ -10,8 +11,8 @@ import {
   View,
 } from "react-native";
 
-import { Lang, TRANSLATIONS } from "../i18n/translations";
 import { ThreatAlertData, ThreatAlertModal } from "../components/ThreatAlertModal";
+import { Lang, TRANSLATIONS } from "../i18n/translations";
 import { checkUrlOnline, lookupOfficialSender } from "../services/api";
 import {
   analyzeMobileMessageOffline,
@@ -33,15 +34,19 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
   const [liveLoading, setLiveLoading] = useState(false);
   const [liveResult, setLiveResult] = useState<{
     level: "safe" | "warn" | "danger";
+    checkedTarget: string;
     title: string;
     body: string;
   } | null>(null);
 
   const [smsText, setSmsText] = useState("");
+  const [smsCheckedPreview, setSmsCheckedPreview] = useState<string | null>(null);
   const [smsVerdict, setSmsVerdict] = useState<OfflineVerdict | null>(null);
 
   const [ussdCode, setUssdCode] = useState("");
+  const [ussdCheckedTarget, setUssdCheckedTarget] = useState<string | null>(null);
   const [ussdVerdict, setUssdVerdict] = useState<OfflineVerdict | null>(null);
+
   const [threatModal, setThreatModal] = useState<ThreatAlertData>({
     visible: false,
     title: "",
@@ -56,80 +61,210 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
     return { bg: theme.dangerBg, border: theme.dangerBorder, txt: theme.dangerText };
   }
 
+  const mapOfflineLevel = (l: OfflineVerdict["riskLevel"]): "safe" | "warn" | "danger" =>
+    l === "high" ? "danger" : l === "medium" || l === "unverified" ? "warn" : "safe";
+
+  function switchMode(next: Mode) {
+    Keyboard.dismiss();
+    setMode(next);
+    setLiveResult(null);
+    setSmsVerdict(null);
+    setSmsCheckedPreview(null);
+    setUssdVerdict(null);
+    setUssdCheckedTarget(null);
+  }
+
   async function handleLiveCheck(override?: string) {
     const q = (override ?? liveQuery).trim();
-    if (q.length < 2) return;
-    if (override) setLiveQuery(override);
+    if (q.length < 2) {
+      setLiveResult({
+        level: "warn",
+        checkedTarget: "",
+        title: "ENTER A LINK OR SENDER",
+        body: "Paste a website URL (e.g. https://...) or official sender name (e.g. bk.rw, MTN MoMo) first.",
+      });
+      return;
+    }
+
+    Keyboard.dismiss();
     setLiveLoading(true);
     setLiveResult(null);
 
     const isUrl = looksLikeUrl(q);
     const fullUrl = /^https?:\/\//i.test(q) ? q : `https://${q}`;
 
+    // Always run honest on-device check first so we NEVER lie or miss obvious threats
+    const offUrl = isUrl ? analyzeUrlOffline(q) : null;
+    const offSender = lookupOfficialSenderOffline(q);
+
     try {
       if (isUrl) {
         const data = await checkUrlOnline(fullUrl);
-        const level =
-          data.risk_level === "high" ? "danger" : data.risk_level === "medium" ? "warn" : "safe";
+        const onlineScore = Number(data.risk_score ?? 0);
+        const offScore = offUrl?.riskScore ?? 0;
+        const vtActive = data?.sources?.virustotal === "ok" || data?.sources?.virustotal === "checked";
+
+        // Take the stricter (honest) verdict between Live API and On-Device Engine
+        const finalScore = Math.max(onlineScore, offScore);
+        let level: "safe" | "warn" | "danger";
+        let label: string;
+        let reasons: string[];
+
+        if (data.risk_level === "high" || offUrl?.riskLevel === "high" || finalScore >= 60) {
+          level = "danger";
+          label = `HIGH RISK · ${finalScore}/100`;
+          reasons =
+            offUrl?.riskLevel === "high"
+              ? offUrl.reasons
+              : data.reasons || ["Flagged as high-risk phishing or malware."];
+        } else if (data.risk_level === "medium" || offUrl?.riskLevel === "medium" || finalScore >= 25) {
+          level = "warn";
+          label = `CAUTION · ${finalScore}/100`;
+          reasons =
+            offUrl?.riskLevel === "medium"
+              ? offUrl.reasons
+              : data.reasons || ["Suspicious link indicators detected."];
+        } else if (offUrl?.verifiedSafe || vtActive) {
+          level = "safe";
+          label = vtActive ? `VERIFIED SAFE (VIRUSTOTAL) · 0/100` : `VERIFIED OFFICIAL · 0/100`;
+          reasons = offUrl?.verifiedSafe ? offUrl.reasons : data.reasons || ["Verified clean."];
+        } else {
+          // Honest: API reached, VirusTotal unavailable, domain not in official registry -> UNVERIFIED (AMBER)
+          level = "warn";
+          label = `UNVERIFIED DOMAIN · ${finalScore}/100`;
+          reasons = offUrl?.reasons || [
+            "No local malware flags, but domain is not in the verified official registry.",
+          ];
+        }
+
         setLiveResult({
           level,
-          title: `LIVE API · ${String(data.verdict || "checked").toUpperCase()} (${data.risk_score ?? 0}/100)`,
-          body: (data.reasons || []).join(" "),
+          checkedTarget: q,
+          title: label,
+          body: reasons.join(" "),
         });
         if (level === "danger") {
           setThreatModal({
             visible: true,
             title: "Malicious Website Intercepted",
             target: fullUrl,
-            score: Number(data.risk_score ?? 90),
-            reasons: data.reasons || ["Flagged as high-risk phishing or malware."],
+            score: finalScore,
+            reasons,
           });
         }
       } else {
         const data = await lookupOfficialSender(q);
+        const verified = Boolean(data.verified || offSender.verified);
         setLiveResult({
-          level: data.verified ? "safe" : "warn",
-          title: data.verified ? "LIVE API · VERIFIED OFFICIAL SENDER" : "LIVE API · UNVERIFIED SENDER",
-          body: data.message || "Check official institution channels before trusting.",
+          level: verified ? "safe" : "warn",
+          checkedTarget: q,
+          title: verified ? "VERIFIED OFFICIAL SENDER" : "UNVERIFIED SENDER",
+          body: data.verified
+            ? data.message
+            : offSender.verified
+              ? offSender.message
+              : data.message || offSender.message,
         });
       }
     } catch {
-      // Automatic On-Device Offline Engine Fallback (works 100% without PC/API!)
-      if (isUrl) {
-        const off = analyzeUrlOffline(q);
-        const level =
-          off.riskLevel === "high" ? "danger" : off.riskLevel === "medium" ? "warn" : "safe";
+      // 100% Standalone On-Device Fallback
+      if (isUrl && offUrl) {
+        const level = mapOfflineLevel(offUrl.riskLevel);
+        const label =
+          offUrl.verifiedSafe
+            ? `VERIFIED OFFICIAL · 0/100`
+            : offUrl.riskLevel === "high"
+              ? `HIGH RISK (ON-DEVICE) · ${offUrl.riskScore}/100`
+              : offUrl.riskLevel === "medium"
+                ? `SUSPICIOUS (ON-DEVICE) · ${offUrl.riskScore}/100`
+                : `UNVERIFIED DOMAIN (ON-DEVICE)`;
         setLiveResult({
           level,
-          title: `OFFLINE ENGINE · ${off.riskLevel.toUpperCase()} RISK (${off.riskScore}/100)`,
-          body: off.reasons.join(" "),
+          checkedTarget: q,
+          title: label,
+          body: offUrl.reasons.join(" "),
         });
         if (level === "danger") {
           setThreatModal({
             visible: true,
-            title: "High-Risk Phishing Link (Offline Shield)",
+            title: "High-Risk Phishing Link (On-Device Shield)",
             target: q,
-            score: off.riskScore,
-            reasons: off.reasons,
+            score: offUrl.riskScore,
+            reasons: offUrl.reasons,
           });
         }
       } else {
-        const offSender = lookupOfficialSenderOffline(q);
         setLiveResult({
           level: offSender.verified ? "safe" : "warn",
+          checkedTarget: q,
           title: offSender.verified
-            ? "OFFLINE REGISTRY · VERIFIED OFFICIAL"
-            : "OFFLINE REGISTRY · UNVERIFIED SENDER",
+            ? "VERIFIED OFFICIAL (ON-DEVICE)"
+            : "UNVERIFIED SENDER (ON-DEVICE)",
           body: offSender.message,
         });
       }
     } finally {
+      // Refresh input box automatically so it's clean and ready for the next scan!
+      setLiveQuery("");
       setLiveLoading(false);
     }
   }
 
-  const mapOfflineLevel = (l: OfflineVerdict["riskLevel"]) =>
-    l === "high" ? "danger" : l === "medium" ? "warn" : "safe";
+  function handleAnalyzeSms() {
+    const clean = smsText.trim();
+    Keyboard.dismiss();
+    if (!clean) {
+      setSmsCheckedPreview(null);
+      setSmsVerdict({
+        riskLevel: "unverified",
+        riskScore: 0,
+        reasons: ["Paste an SMS or WhatsApp message first to analyze it."],
+        engine: "offline",
+      });
+      return;
+    }
+    const v = analyzeMobileMessageOffline(clean);
+    setSmsCheckedPreview(clean.length > 72 ? `${clean.slice(0, 72)}…` : clean);
+    setSmsVerdict(v);
+    setSmsText(""); // Refresh input box cleanly for next check
+    if (v.riskLevel === "high") {
+      setThreatModal({
+        visible: true,
+        title: "Scam Message Detected",
+        target: clean.slice(0, 60),
+        score: v.riskScore,
+        reasons: v.reasons,
+      });
+    }
+  }
+
+  function handleCheckUssd(override?: string) {
+    const clean = (override ?? ussdCode).trim();
+    Keyboard.dismiss();
+    if (!clean) {
+      setUssdCheckedTarget(null);
+      setUssdVerdict({
+        riskLevel: "unverified",
+        riskScore: 0,
+        reasons: ["Enter a USSD code (e.g. *182# or *21*...) first."],
+        engine: "offline",
+      });
+      return;
+    }
+    const v = checkUssdSafetyOffline(clean);
+    setUssdCheckedTarget(clean);
+    setUssdVerdict(v);
+    setUssdCode(""); // Refresh input box cleanly for next check
+    if (v.riskLevel === "high") {
+      setThreatModal({
+        visible: true,
+        title: "Dangerous USSD Forwarding Code",
+        target: clean,
+        score: v.riskScore,
+        reasons: v.reasons,
+      });
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -138,6 +273,7 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
         theme={theme}
         onClose={() => setThreatModal((prev) => ({ ...prev, visible: false }))}
       />
+
       {/* SLEEK 3-MODE SEGMENTED PILL SWITCHER */}
       <View
         style={[
@@ -157,7 +293,7 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
             <TouchableOpacity
               key={m.id}
               style={styles.segBtnWrap}
-              onPress={() => setMode(m.id)}
+              onPress={() => switchMode(m.id)}
               activeOpacity={0.85}
             >
               {active ? (
@@ -190,7 +326,7 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
             <View style={{ flex: 1 }}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>{t.linkTitle}</Text>
               <Text style={[styles.cardSub, { color: theme.textMuted }]}>
-                Checks VirusTotal + BeCyberSmart Official Sender Registry
+                On-Device Phishing Engine + Official Rwanda Registry (+ VirusTotal when online)
               </Text>
             </View>
           </View>
@@ -205,7 +341,10 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
             autoCapitalize="none"
             autoCorrect={false}
             value={liveQuery}
-            onChangeText={setLiveQuery}
+            onChangeText={(txt) => {
+              setLiveQuery(txt);
+              if (liveResult) setLiveResult(null);
+            }}
           />
 
           {/* QUICK TEST CHIPS */}
@@ -217,7 +356,7 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
                   styles.sampleChip,
                   { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
                 ]}
-                onPress={() => handleLiveCheck(sample)}
+                onPress={() => void handleLiveCheck(sample)}
               >
                 <Text style={[styles.sampleTxt, { color: theme.secondaryBtnText }]} numberOfLines={1}>
                   {sample.replace("https://", "")}
@@ -229,7 +368,7 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
           <TouchableOpacity
             activeOpacity={0.85}
             disabled={liveLoading}
-            onPress={() => handleLiveCheck()}
+            onPress={() => void handleLiveCheck()}
           >
             <LinearGradient
               colors={theme.primaryGradient}
@@ -258,9 +397,25 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
                 },
               ]}
             >
-              <Text style={[styles.resultTitle, { color: verdictPalette(liveResult.level).txt }]}>
-                {liveResult.title}
-              </Text>
+              <View style={styles.resultTopRow}>
+                <Text style={[styles.resultTitle, { color: verdictPalette(liveResult.level).txt, flex: 1 }]}>
+                  {liveResult.title}
+                </Text>
+                <TouchableOpacity onPress={() => setLiveResult(null)} style={styles.clearBtn}>
+                  <Ionicons name="refresh-outline" size={14} color={verdictPalette(liveResult.level).txt} />
+                  <Text style={[styles.clearTxt, { color: verdictPalette(liveResult.level).txt }]}>
+                    Clear
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              {liveResult.checkedTarget ? (
+                <Text
+                  style={[styles.checkedTargetTxt, { color: verdictPalette(liveResult.level).txt }]}
+                  numberOfLines={1}
+                >
+                  Checked: {liveResult.checkedTarget}
+                </Text>
+              ) : null}
               <Text style={[styles.resultBody, { color: verdictPalette(liveResult.level).txt }]}>
                 {liveResult.body}
               </Text>
@@ -293,13 +448,13 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
             placeholderTextColor={theme.placeholder}
             multiline
             value={smsText}
-            onChangeText={setSmsText}
+            onChangeText={(txt) => {
+              setSmsText(txt);
+              if (smsVerdict) setSmsVerdict(null);
+            }}
           />
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => setSmsVerdict(analyzeMobileMessageOffline(smsText))}
-          >
+          <TouchableOpacity activeOpacity={0.85} onPress={handleAnalyzeSms}>
             <LinearGradient
               colors={theme.primaryGradient}
               start={{ x: 0, y: 0 }}
@@ -321,14 +476,48 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
                 },
               ]}
             >
-              <Text
-                style={[
-                  styles.resultTitle,
-                  { color: verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).txt },
-                ]}
-              >
-                {smsVerdict.riskLevel.toUpperCase()} RISK · {smsVerdict.riskScore}/100
-              </Text>
+              <View style={styles.resultTopRow}>
+                <Text
+                  style={[
+                    styles.resultTitle,
+                    { color: verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).txt, flex: 1 },
+                  ]}
+                >
+                  {smsVerdict.riskLevel.toUpperCase()} RISK · {smsVerdict.riskScore}/100
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSmsVerdict(null);
+                    setSmsCheckedPreview(null);
+                  }}
+                  style={styles.clearBtn}
+                >
+                  <Ionicons
+                    name="refresh-outline"
+                    size={14}
+                    color={verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).txt}
+                  />
+                  <Text
+                    style={[
+                      styles.clearTxt,
+                      { color: verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).txt },
+                    ]}
+                  >
+                    Clear
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              {smsCheckedPreview ? (
+                <Text
+                  style={[
+                    styles.checkedTargetTxt,
+                    { color: verdictPalette(mapOfflineLevel(smsVerdict.riskLevel)).txt },
+                  ]}
+                  numberOfLines={2}
+                >
+                  Checked: &ldquo;{smsCheckedPreview}&rdquo;
+                </Text>
+              ) : null}
               <Text
                 style={[
                   styles.resultBody,
@@ -365,43 +554,28 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
             placeholderTextColor={theme.placeholder}
             autoCapitalize="none"
             value={ussdCode}
-            onChangeText={setUssdCode}
+            onChangeText={(txt) => {
+              setUssdCode(txt);
+              if (ussdVerdict) setUssdVerdict(null);
+            }}
           />
 
           <View style={styles.chipRow}>
-            {["*182#", "*21*0788123456#"].map((sample) => (
+            {["*182#", "*21*0788123456#", "##002#"].map((sample) => (
               <TouchableOpacity
                 key={sample}
                 style={[
                   styles.sampleChip,
                   { backgroundColor: theme.secondaryBtnBg, borderColor: theme.secondaryBtnBorder },
                 ]}
-                onPress={() => {
-                  setUssdCode(sample);
-                  setUssdVerdict(checkUssdSafetyOffline(sample));
-                }}
+                onPress={() => handleCheckUssd(sample)}
               >
                 <Text style={[styles.sampleTxt, { color: theme.secondaryBtnText }]}>{sample}</Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => {
-              const v = checkUssdSafetyOffline(ussdCode);
-              setUssdVerdict(v);
-              if (v.riskLevel === "high") {
-                setThreatModal({
-                  visible: true,
-                  title: "Dangerous USSD Forwarding Code",
-                  target: ussdCode,
-                  score: v.riskScore,
-                  reasons: v.reasons,
-                });
-              }
-            }}
-          >
+          <TouchableOpacity activeOpacity={0.85} onPress={() => handleCheckUssd()}>
             <LinearGradient
               colors={theme.primaryGradient}
               start={{ x: 0, y: 0 }}
@@ -423,14 +597,47 @@ export function HomeScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
                 },
               ]}
             >
-              <Text
-                style={[
-                  styles.resultTitle,
-                  { color: verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).txt },
-                ]}
-              >
-                {ussdVerdict.riskLevel.toUpperCase()} RISK · {ussdVerdict.riskScore}/100
-              </Text>
+              <View style={styles.resultTopRow}>
+                <Text
+                  style={[
+                    styles.resultTitle,
+                    { color: verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).txt, flex: 1 },
+                  ]}
+                >
+                  {ussdVerdict.riskLevel.toUpperCase()} · {ussdVerdict.riskScore}/100
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setUssdVerdict(null);
+                    setUssdCheckedTarget(null);
+                  }}
+                  style={styles.clearBtn}
+                >
+                  <Ionicons
+                    name="refresh-outline"
+                    size={14}
+                    color={verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).txt}
+                  />
+                  <Text
+                    style={[
+                      styles.clearTxt,
+                      { color: verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).txt },
+                    ]}
+                  >
+                    Clear
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              {ussdCheckedTarget ? (
+                <Text
+                  style={[
+                    styles.checkedTargetTxt,
+                    { color: verdictPalette(mapOfflineLevel(ussdVerdict.riskLevel)).txt },
+                  ]}
+                >
+                  Checked: {ussdCheckedTarget}
+                </Text>
+              ) : null}
               <Text
                 style={[
                   styles.resultBody,
@@ -492,26 +699,31 @@ const styles = StyleSheet.create({
     padding: 13,
     fontSize: 14,
   },
-  multiline: { minHeight: 96, textAlignVertical: "top" },
+  multiline: { minHeight: 94, textAlignVertical: "top" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   sampleChip: {
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 99,
     paddingHorizontal: 10,
     paddingVertical: 5,
+    maxWidth: "100%",
   },
-  sampleTxt: { fontSize: 11, fontWeight: "600" },
+  sampleTxt: { fontSize: 11, fontWeight: "700" },
   primaryBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     borderRadius: 10,
-    paddingVertical: 14,
+    paddingVertical: 13,
     elevation: 4,
   },
-  btnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14.5 },
-  resultBox: { borderRadius: 10, padding: 12, borderWidth: 1, gap: 4 },
-  resultTitle: { fontWeight: "700", fontSize: 13 },
+  btnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
+  resultBox: { borderRadius: 10, padding: 12, borderWidth: 1, gap: 5 },
+  resultTopRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  resultTitle: { fontSize: 12.5, fontWeight: "800" },
+  clearBtn: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 6, paddingVertical: 2 },
+  clearTxt: { fontSize: 11, fontWeight: "700" },
+  checkedTargetTxt: { fontSize: 11, fontWeight: "700", opacity: 0.9 },
   resultBody: { fontSize: 12, lineHeight: 18 },
 });

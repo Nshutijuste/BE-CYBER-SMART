@@ -175,8 +175,32 @@ export async function wipeClipboardAndRescan(
           ? `✓ Scrubbed ${cls.kind} item from active clipboard (${cls.reason}). Note: Samsung Keyboard history drawer can only be cleared in Keyboard settings.`
           : `Requested erase of ${cls.kind} item (${cls.reason}).`;
     } else {
-      action = "kept_safe";
-      summary = `✓ Kept your normal safe text (${current.trim().length} chars) — only harmful links & sensitive data (PIN/OTP/card/password) are cleared.`;
+      // Double-check if clipboard contains a URL against live Threat-Intel if online
+      const urls = looksLikeUrl(current.trim()) ? [current.trim()] : extractUrlsFromText(current);
+      let onlineMaliciousReason: string | null = null;
+      if (urls.length > 0) {
+        const apiInfo = await probeApiConnection(false);
+        if (apiInfo.online) {
+          try {
+            const fullUrl = /^https?:\/\//i.test(urls[0]) ? urls[0] : `https://${urls[0]}`;
+            const vt = await checkUrlOnline(fullUrl);
+            if (vt.risk_level === "high" || vt.risk_level === "medium") {
+              onlineMaliciousReason = (vt.reasons || ["Flagged by BeCyberSmart Threat-Intel."]).join(" ");
+            }
+          } catch {
+            // offline fallback already ran
+          }
+        }
+      }
+
+      if (onlineMaliciousReason) {
+        await Clipboard.setStringAsync("");
+        action = "scrubbed";
+        summary = `✓ Scrubbed malicious link (${urls[0]}) from active clipboard (${onlineMaliciousReason}).`;
+      } else {
+        action = "kept_safe";
+        summary = `✓ Kept your normal safe text (${current.trim().length} chars) — only malicious links, scams & sensitive data (PIN/OTP/card/password) are cleared.`;
+      }
     }
   } catch {
     action = "blocked";

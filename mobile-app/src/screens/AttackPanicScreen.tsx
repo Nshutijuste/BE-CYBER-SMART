@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   Linking,
   StyleSheet,
   Text,
@@ -64,14 +65,15 @@ export function AttackPanicScreen({ lang, theme }: { lang: Lang; theme: AppTheme
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function runGuidedResponse(category?: string, message?: string) {
+    Keyboard.dismiss();
     setLoading(true);
     setErrorMsg(null);
     const localCat = category || (message ? classifyAttackOffline(message) : "mobile_money_scam");
-    // Show full bundled on-device guided flow immediately (zero cable/PC dependency!)
     const localFlow = getOfflineGuidedFlow(localCat, lang);
     setFlowTitle(localFlow.title);
     setFlowUrgency(localFlow.urgency);
     setSteps(localFlow.steps);
+    if (!category && message) setCustomMsg("");
 
     // Optional live server upgrade if reachable (silent fallback — never breaks offline)
     try {

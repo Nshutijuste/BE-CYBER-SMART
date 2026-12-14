@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   Linking,
   StyleSheet,
   Text,
@@ -62,6 +63,7 @@ export function ReportScreen({ lang, theme }: { lang: Lang; theme: AppTheme }) {
   }
 
   async function handleSubmit() {
+    Keyboard.dismiss();
     if (narrative.trim().length < 10) {
       setFeedback({ ok: false, msg: "Please describe the incident in at least 10 characters." });
       return;

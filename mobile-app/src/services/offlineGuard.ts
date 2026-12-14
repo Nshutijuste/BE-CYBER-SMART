@@ -1,11 +1,17 @@
 /**
  * On-Device Offline Phishing, URL, Official Rwanda Sender, MoMo Scam & USSD Guard.
  * Runs 100% locally in <5ms with zero network dependency and zero PII transmission.
+ *
+ * HONESTY RULE:
+ * - Only verified official/trusted domains return verifiedSafe = true (GREEN).
+ * - Unknown domains with no red flags return riskLevel = "unverified" (AMBER) — NEVER fake green "SAFE"!
+ * - Suspicious/malicious links return "medium" or "high" (AMBER / RED).
  */
 
 export interface OfflineVerdict {
-  riskLevel: "low" | "medium" | "high";
+  riskLevel: "low" | "unverified" | "medium" | "high";
   riskScore: number;
+  verifiedSafe?: boolean;
   reasons: string[];
   engine: "offline";
 }
@@ -32,18 +38,36 @@ export const OFFICIAL_RWANDA_DIRECTORY: OfficialEntry[] = [
   { name: "RSSB", domains: ["rssb.rw"], shortcodes: ["4044"], category: "Government" },
 ];
 
-const PIN_REQUEST_RE = /\b(pin|otp|password|passcode|cvv|momo\s*pin|code\s*y'ibanga|umubare\s*w'ibanga|secret\s*code)\b/i;
+const TRUSTED_GLOBAL_ROOTS = [
+  "google.com",
+  "youtube.com",
+  "github.com",
+  "wikipedia.org",
+  "whatsapp.com",
+  "microsoft.com",
+  "apple.com",
+  "cloudflare.com",
+  "gov.rw",
+];
+
+const PIN_REQUEST_RE =
+  /\b(pin|otp|password|passcode|cvv|momo\s*pin|code\s*y'ibanga|umubare\s*w'ibanga|secret\s*code)\b/i;
 const URGENCY_RE =
   /\b(urgent|blocked|suspended|verify\s*now|won\s*prize|reversal|refund|claim\s*now|account\s*locked|byihutirwa|konti\s*yawe\s*yafunzwe|watsindiye)\b/i;
 const CALL_FORWARD_USSD_RE = /^\*(21|61|62|67)\*/;
-const URL_IN_TEXT_RE = /(?:https?:\/\/)?(?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,})(?:\/[^\s]*)?/gi;
+const URL_IN_TEXT_RE =
+  /(?:https?:\/\/)?(?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/[^\s]*)?/gi;
+
 const HIGH_RISK_TLDS = new Set([
   "xyz", "top", "click", "online", "site", "gq", "tk", "ml", "cf", "ga",
   "buzz", "icu", "vip", "club", "win", "loan", "work", "stream", "cc", "pw",
+  "ru", "su", "zip", "mov", "quest", "cfd", "sbs",
 ]);
+
 const URL_SHORTENERS = new Set([
   "bit.ly", "tinyurl.com", "t.co", "cutt.ly", "rb.gy", "is.gd", "rebrand.ly", "ow.ly", "shorturl.at",
 ]);
+
 const IMPERSONATED_BRANDS: { keyword: string; officialRoots: string[]; label: string }[] = [
   { keyword: "momo", officialRoots: ["mtn.co.rw", "mtn.com"], label: "MTN MoMo" },
   { keyword: "mtn", officialRoots: ["mtn.co.rw", "mtn.com"], label: "MTN" },
@@ -57,9 +81,12 @@ const IMPERSONATED_BRANDS: { keyword: string; officialRoots: string[]; label: st
   { keyword: "paypal", officialRoots: ["paypal.com"], label: "PayPal" },
   { keyword: "whatsapp", officialRoots: ["whatsapp.com", "wa.me"], label: "WhatsApp" },
   { keyword: "netflix", officialRoots: ["netflix.com"], label: "Netflix" },
-  { keyword: "1flix", officialRoots: [], label: "piracy/streaming lure" },
+  { keyword: "1flix", officialRoots: [], label: "piracy/malvertising site" },
 ];
-const SUSPICIOUS_PATH_RE = /(login|signin|verify|secure|update|wallet|momo|pin|otp|reward|claim|suspend|unlock|confirm|bank|billing)/i;
+
+const LURE_TOKENS_RE =
+  /(login|signin|verify|secure|update|wallet|momo|pin|otp|reward|claim|suspend|unlock|confirm|bank|billing|bonus|prize|free-money|airtime|refund|password|account)/gi;
+const MALWARE_DOWNLOAD_RE = /\.(apk|exe|bat|cmd|scr|msi|ps1|vbs|jar|dmg)(\?|#|$)/i;
 const RAW_IP_HOST_RE = /^(\d{1,3}\.){3}\d{1,3}$/;
 
 export function looksLikeUrl(input: string): boolean {
@@ -107,6 +134,7 @@ export function analyzeUrlOffline(rawUrl: string): OfflineVerdict {
     return {
       riskLevel: "medium",
       riskScore: 45,
+      verifiedSafe: false,
       reasons: ["Malformed URL format — verify carefully before opening."],
       engine: "offline",
     };
@@ -116,15 +144,34 @@ export function analyzeUrlOffline(rawUrl: string): OfflineVerdict {
   let score = 0;
   const reasons: string[] = [];
 
-  // Check if it's an exact official Rwanda institution domain
+  // 1. Check direct malware/APK download link first (even on otherwise plain hosts)
+  if (MALWARE_DOWNLOAD_RE.test(path)) {
+    score += 75;
+    reasons.push("Direct executable/APK installer download link — high malware/sideloading risk.");
+  }
+
+  // 2. Check verified Official Rwanda Institution domain
   const official = OFFICIAL_RWANDA_DIRECTORY.find((entry) =>
     entry.domains.some((d) => hostMatchesRoot(host, d)),
   );
-  if (official && protocol !== "http:") {
+  if (official && protocol !== "http:" && score === 0) {
     return {
       riskLevel: "low",
       riskScore: 0,
+      verifiedSafe: true,
       reasons: [`Verified official domain for ${official.name} (${host}).`],
+      engine: "offline",
+    };
+  }
+
+  // 3. Check well-known trusted global root
+  const trustedGlobal = TRUSTED_GLOBAL_ROOTS.some((r) => hostMatchesRoot(host, r));
+  if (trustedGlobal && protocol !== "http:" && score === 0) {
+    return {
+      riskLevel: "low",
+      riskScore: 0,
+      verifiedSafe: true,
+      reasons: [`Recognized trusted domain (${host}) over HTTPS.`],
       engine: "offline",
     };
   }
@@ -135,12 +182,12 @@ export function analyzeUrlOffline(rawUrl: string): OfflineVerdict {
   }
 
   if (RAW_IP_HOST_RE.test(host)) {
-    score += 60;
+    score += 70;
     reasons.push(`Uses raw IP address (${host}) instead of a registered domain — strong phishing/malware indicator.`);
   }
 
   if (full.includes("@")) {
-    score += 70;
+    score += 75;
     reasons.push("Contains '@' credential-masking trick used to disguise the real destination host.");
   }
 
@@ -150,22 +197,29 @@ export function analyzeUrlOffline(rawUrl: string): OfflineVerdict {
   }
 
   if (URL_SHORTENERS.has(host)) {
-    score += 40;
+    score += 45;
     reasons.push(`Shortened URL (${host}) hides the real destination — expand before trusting.`);
   }
 
   const tld = host.split(".").pop() || "";
   if (HIGH_RISK_TLDS.has(tld)) {
-    score += 45;
+    score += 50;
     reasons.push(`Hosted on high-abuse domain extension (.${tld}) frequently used by phishing and malware sites.`);
   }
 
   for (const brand of IMPERSONATED_BRANDS) {
     if (host.includes(brand.keyword) && !brand.officialRoots.some((r) => hostMatchesRoot(host, r))) {
-      score += 60;
+      score += 65;
       reasons.push(`Suspiciously references ${brand.label} on non-official domain (${host}).`);
       break;
     }
+  }
+
+  // Hyphenated phishing domains (e.g. secure-verify-account-login.com)
+  const hyphenCount = (host.match(/-/g) || []).length;
+  if (hyphenCount >= 3) {
+    score += 25;
+    reasons.push(`Domain (${host}) uses excessive hyphens — common phishing lookalike structure.`);
   }
 
   const subdomainCount = host.split(".").length - 2;
@@ -174,22 +228,45 @@ export function analyzeUrlOffline(rawUrl: string): OfflineVerdict {
     reasons.push("Excessive nested subdomains — common phishing URL structure.");
   }
 
-  if (SUSPICIOUS_PATH_RE.test(`${host}${path}`) && score > 0) {
-    score += 20;
-    reasons.push("URL contains account/payment/verification lure keywords.");
+  // Phishing lure keywords in host or path (works even on .com/.net!)
+  const lureMatches = Array.from(new Set((`${host}${path}`.match(LURE_TOKENS_RE) || []).map((m) => m.toLowerCase())));
+  if (lureMatches.length >= 2) {
+    score += 45;
+    reasons.push(`Contains multiple phishing/credential lure keywords (${lureMatches.slice(0, 4).join(", ")}).`);
+  } else if (lureMatches.length === 1) {
+    score += 25;
+    reasons.push(`Contains sensitive lure keyword ("${lureMatches[0]}") on an unverified domain.`);
   }
 
   const capped = Math.min(100, score);
-  const riskLevel: OfflineVerdict["riskLevel"] =
-    capped >= 65 ? "high" : capped >= 30 ? "medium" : "low";
 
+  if (capped >= 60) {
+    return {
+      riskLevel: "high",
+      riskScore: capped,
+      verifiedSafe: false,
+      reasons,
+      engine: "offline",
+    };
+  }
+  if (capped >= 25) {
+    return {
+      riskLevel: "medium",
+      riskScore: capped,
+      verifiedSafe: false,
+      reasons,
+      engine: "offline",
+    };
+  }
+
+  // HONEST RESULT: Unknown domain with no red flags is UNVERIFIED, never fake GREEN "SAFE"!
   return {
-    riskLevel,
-    riskScore: capped,
-    reasons:
-      reasons.length > 0
-        ? reasons
-        : [`No offline phishing patterns matched for ${host}. Connect to BeCyberSmart API for full VirusTotal 70+ engine scan.`],
+    riskLevel: "unverified",
+    riskScore: 15,
+    verifiedSafe: false,
+    reasons: [
+      `"${host}" is NOT in the verified official directory. No obvious phishing patterns were matched offline — proceed with caution and never enter MoMo PINs or bank passwords unless you trust this site.`,
+    ],
     engine: "offline",
   };
 }
@@ -217,12 +294,21 @@ export function lookupOfficialSenderOffline(query: string): {
   }
   return {
     verified: false,
-    message: `"${query}" is NOT in the offline verified Rwanda institution registry. Do not share PINs or money until verified.`,
+    message: `"${query}" is NOT in the verified Rwanda institution registry. Do not share PINs or send money until verified.`,
   };
 }
 
 export function analyzeMobileMessageOffline(text: string): OfflineVerdict {
   const cleaned = text.trim();
+  if (!cleaned) {
+    return {
+      riskLevel: "unverified",
+      riskScore: 0,
+      reasons: ["Paste an SMS or WhatsApp message first to analyze it."],
+      engine: "offline",
+    };
+  }
+
   let score = 0;
   const reasons: string[] = [];
 
@@ -239,7 +325,7 @@ export function analyzeMobileMessageOffline(text: string): OfflineVerdict {
   const urls = extractUrlsFromText(cleaned);
   for (const u of urls.slice(0, 3)) {
     const urlRes = analyzeUrlOffline(u);
-    if (urlRes.riskScore >= 30) {
+    if (urlRes.riskScore >= 25) {
       score += urlRes.riskScore;
       reasons.push(`Embedded link (${u}): ${urlRes.reasons[0]}`);
     }
@@ -247,25 +333,42 @@ export function analyzeMobileMessageOffline(text: string): OfflineVerdict {
 
   const capped = Math.min(100, score);
   const riskLevel: OfflineVerdict["riskLevel"] =
-    capped >= 65 ? "high" : capped >= 30 ? "medium" : "low";
+    capped >= 60 ? "high" : capped >= 25 ? "medium" : "low";
 
   return {
     riskLevel,
     riskScore: capped,
-    reasons: reasons.length > 0 ? reasons : ["No obvious offline scam markers detected in this message."],
+    reasons: reasons.length > 0 ? reasons : ["No obvious scam markers detected in this message."],
     engine: "offline",
   };
 }
 
 export function checkUssdSafetyOffline(code: string): OfflineVerdict {
   const cleaned = code.replace(/\s+/g, "");
+  if (!cleaned) {
+    return {
+      riskLevel: "unverified",
+      riskScore: 0,
+      reasons: ["Enter a USSD code (e.g. *182# or *21*...) first."],
+      engine: "offline",
+    };
+  }
   if (CALL_FORWARD_USSD_RE.test(cleaned)) {
     return {
       riskLevel: "high",
       riskScore: 95,
       reasons: [
-        "Dangerous call/SMS forwarding USSD code (*21*/*61*/*62*/*67*) — scammers use this to steal bank/MoMo OTP codes.",
+        "Dangerous call/SMS forwarding USSD code (*21*/*61*/*62*/*67*) — scammers use this to steal bank/MoMo OTP codes. Dial ##002# to cancel forwarding.",
       ],
+      engine: "offline",
+    };
+  }
+  if (cleaned === "##002#") {
+    return {
+      riskLevel: "low",
+      riskScore: 0,
+      verifiedSafe: true,
+      reasons: ["Safe standard GSM code — cancels all active call and SMS forwarding."],
       engine: "offline",
     };
   }
@@ -273,7 +376,8 @@ export function checkUssdSafetyOffline(code: string): OfflineVerdict {
     return {
       riskLevel: "low",
       riskScore: 0,
-      reasons: ["Recognized standard Rwanda telecom/Mobile Money/bank root USSD menu."],
+      verifiedSafe: true,
+      reasons: ["Recognized official Rwanda telecom/Mobile Money/bank root USSD menu."],
       engine: "offline",
     };
   }
@@ -288,9 +392,9 @@ export function checkUssdSafetyOffline(code: string): OfflineVerdict {
     };
   }
   return {
-    riskLevel: "low",
-    riskScore: 10,
-    reasons: ["Unrecognized USSD code — confirm with your official bank or telecom provider before dialing."],
+    riskLevel: "unverified",
+    riskScore: 15,
+    reasons: [`Unrecognized USSD code (${cleaned}) — confirm with your official bank or telecom provider before dialing.`],
     engine: "offline",
   };
 }
