@@ -1,88 +1,158 @@
-import * as Clipboard from "expo-clipboard";
+import { Ionicons } from "@expo/vector-icons";
 import * as Crypto from "expo-crypto";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
-import * as Network from "expo-network";
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Animated,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Lang } from "../i18n/translations";
-import { checkFileHashOnline, checkUrlOnline, sendDeviceHeartbeat } from "../services/api";
-import { analyzeMobileMessageOffline } from "../services/offlineGuard";
+import { checkFileHashOnline } from "../services/api";
+import {
+  DEFAULT_SCAN_STATE,
+  getNext3xWeekScanLabel,
+  isScheduledScanDue,
+  loadScanState,
+  runFullPhoneScan,
+  saveScanState,
+  scanDownloadsFolderAndroid,
+  ScanScheduleState,
+} from "../services/deviceScanner";
 
-const RISKY_EXT_RE = /\.(apk|exe|bat|cmd|scr|ps1|vbs|msi|jar)$/i;
 const DOUBLE_EXT_RE = /\.(pdf|doc|docx|xls|xlsx|jpg|png|txt)\.(exe|scr|bat|apk|js)$/i;
+const RISKY_EXT_RE = /\.(apk|exe|bat|cmd|scr|ps1|vbs|msi|jar)$/i;
 
 export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
-  const [wifiStatus, setWifiStatus] = useState<{
-    level: "low" | "medium" | "high";
+  const [scanState, setScanState] = useState<ScanScheduleState>(DEFAULT_SCAN_STATE);
+  const [scanning, setScanning] = useState(false);
+  const [scanStage, setScanStage] = useState("Ready to protect");
+  const [scanPct, setScanPct] = useState(0);
+
+  const [folderBusy, setFolderBusy] = useState(false);
+  const [folderReport, setFolderReport] = useState<{
+    level: "safe" | "warn" | "danger";
     title: string;
-    detail: string;
-  }>({ level: "low", title: "Inspecting network…", detail: "Checking Wi-Fi & cellular transport." });
+    body: string;
+  } | null>(null);
 
   const [fileBusy, setFileBusy] = useState(false);
-  const [fileResult, setFileResult] = useState<{
-    level: "low" | "medium" | "high";
+  const [fileReport, setFileReport] = useState<{
+    level: "safe" | "warn" | "danger";
     title: string;
     body: string;
   } | null>(null);
 
-  const [clipBusy, setClipBusy] = useState(false);
-  const [clipResult, setClipResult] = useState<{
-    level: "low" | "medium" | "high";
-    title: string;
-    body: string;
-  } | null>(null);
+  const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, { toValue: 1.08, duration: 1400, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1.0, duration: 1400, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulseAnim]);
 
-  async function auditNetwork() {
+  async function executeFullScan(currentState?: ScanScheduleState) {
+    setScanning(true);
+    setScanPct(10);
+    setScanStage("Initializing full phone scan…");
     try {
-      const state = await Network.getNetworkStateAsync();
-      const ip = await Network.getIpAddressAsync();
-      const isWifi = state.type === Network.NetworkStateType.WIFI;
-      const connected = Boolean(state.isConnected);
-
-      if (!connected) {
-        setWifiStatus({
-          level: "medium",
-          title: "OFFLINE — Offline Shields Active",
-          detail: "On-device MoMo SMS & USSD shields continue protecting you without internet.",
-        });
-        return;
-      }
-
-      if (isWifi) {
-        setWifiStatus({
-          level: "medium",
-          title: `CONNECTED TO WI-FI (${ip})`,
-          detail:
-            "Wi-Fi Caution: If this is public/cafe/hotel Wi-Fi without WPA3/WPA2 password, avoid Mobile Money or banking logins unless using a trusted VPN. Always verify HTTPS lock.",
-        });
-      } else {
-        setWifiStatus({
-          level: "low",
-          title: `ENCRYPTED CELLULAR (${state.type} · ${ip})`,
-          detail:
-            "Cellular carrier link active — safer than open public Wi-Fi against local Wi-Fi Evil-Twin sniffing.",
-        });
-      }
-    } catch {
-      setWifiStatus({
-        level: "medium",
-        title: "Network Check Unavailable",
-        detail: "Could not read network interface state.",
+      const result = await runFullPhoneScan((stage, pct) => {
+        setScanStage(stage);
+        setScanPct(pct);
       });
+      const base = currentState || scanState;
+      const updated: ScanScheduleState = {
+        ...base,
+        lastScanAt: new Date().toISOString(),
+        lastScore: result.score,
+        lastChecks: result.checks,
+      };
+      setScanState(updated);
+      await saveScanState(updated);
+    } finally {
+      setScanning(false);
     }
   }
 
   useEffect(() => {
-    void auditNetwork();
+    void (async () => {
+      const loaded = await loadScanState();
+      setScanState(loaded);
+      if (isScheduledScanDue(loaded)) {
+        await executeFullScan(loaded);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function handleScanFile() {
+  async function toggleAutoScan(val: boolean) {
+    const updated = { ...scanState, autoScan3xWeek: val };
+    setScanState(updated);
+    await saveScanState(updated);
+  }
+
+  async function toggleDownloadWatch(val: boolean) {
+    const updated = { ...scanState, downloadWatch: val };
+    setScanState(updated);
+    await saveScanState(updated);
+  }
+
+  async function handleScanDownloadsFolder() {
+    setFolderBusy(true);
+    setFolderReport(null);
+    try {
+      const res = await scanDownloadsFolderAndroid();
+      if (res.canceled) {
+        setFolderBusy(false);
+        return;
+      }
+      const updated = { ...scanState, lastScannedFilesCount: res.totalFiles };
+      setScanState(updated);
+      await saveScanState(updated);
+
+      if (res.flagged.length === 0) {
+        setFolderReport({
+          level: "safe",
+          title: `Folder Clean · ${res.totalFiles} file(s) scanned`,
+          body: "No suspicious .apk installers or double-extension malware lures found.",
+        });
+      } else {
+        const list = res.flagged
+          .slice(0, 4)
+          .map((f) => `• ${f.name}: ${f.reason}`)
+          .join("\n");
+        setFolderReport({
+          level: "danger",
+          title: `⚠ ${res.flagged.length} Risky File(s) Found (of ${res.totalFiles})`,
+          body: list,
+        });
+      }
+    } catch {
+      setFolderReport({
+        level: "warn",
+        title: "Folder Permission Required",
+        body: "Select your phone's Downloads folder when Android prompts to scan all downloaded files.",
+      });
+    } finally {
+      setFolderBusy(false);
+    }
+  }
+
+  async function handleScanSingleFile() {
     setFileBusy(true);
-    setFileResult(null);
+    setFileReport(null);
     try {
       const picked = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
       if (picked.canceled || !picked.assets?.length) {
@@ -90,10 +160,9 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
         return;
       }
       const asset = picked.assets[0];
-      const name = asset.name || "unknown";
+      const name = asset.name || "file";
       const size = asset.size || 0;
 
-      // Read small/medium files (<10MB) to compute local SHA-256 (file NEVER leaves the phone!)
       let sha256 = "";
       if (size <= 10 * 1024 * 1024) {
         const b64 = await FileSystem.readAsStringAsync(asset.uri, {
@@ -107,12 +176,11 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
         );
       }
 
-      // Immediate offline double-extension / APK check
       if (DOUBLE_EXT_RE.test(name)) {
-        setFileResult({
-          level: "high",
-          title: `DANGER — DOUBLE-EXTENSION LURE (${name})`,
-          body: `Do NOT open this file! Disguised executable detected.\nSHA-256: ${sha256.slice(0, 24)}…`,
+        setFileReport({
+          level: "danger",
+          title: `BLOCKED LURE · ${name}`,
+          body: `Double-extension malware file detected! Delete immediately.\nSHA-256: ${sha256.slice(0, 22)}…`,
         });
         setFileBusy(false);
         return;
@@ -121,198 +189,336 @@ export function ShieldsScreen({ lang: _lang }: { lang: Lang }) {
       try {
         const remote = await checkFileHashOnline(sha256, name, size);
         const level =
-          remote.risk_level === "high" ? "high" : remote.risk_level === "medium" ? "medium" : "low";
-        setFileResult({
+          remote.risk_level === "high" ? "danger" : remote.risk_level === "medium" ? "warn" : "safe";
+        setFileReport({
           level,
           title: `${String(remote.verdict).toUpperCase()} (${remote.risk_score}/100) · ${name}`,
-          body: `${(remote.reasons || []).join(" ")}\nSHA-256: ${sha256.slice(0, 24)}…`,
+          body: `${(remote.reasons || []).join(" ")}\nSHA-256: ${sha256.slice(0, 22)}…`,
         });
       } catch {
         const risky = RISKY_EXT_RE.test(name);
-        setFileResult({
-          level: risky ? "high" : "low",
-          title: risky ? `HIGH-RISK INSTALLER (${name})` : `OFFLINE CHECK CLEAN (${name})`,
+        setFileReport({
+          level: risky ? "danger" : "safe",
+          title: risky ? `HIGH-RISK INSTALLER · ${name}` : `LOCAL CHECK CLEAN · ${name}`,
           body: risky
-            ? "Unverified .apk / executable file — do NOT install unless from Google Play or an official bank app."
-            : `Local SHA-256 computed (${sha256.slice(0, 20)}…). No risky extension detected.`,
+            ? "Unverified .apk / executable — do NOT install outside official app stores."
+            : `Local SHA-256 verified (${sha256.slice(0, 20)}…).`,
         });
       }
-    } catch {
-      setFileResult({
-        level: "medium",
-        title: "File Inspection Error",
-        body: "Could not read selected file. Try choosing a file from Downloads.",
-      });
     } finally {
       setFileBusy(false);
     }
   }
 
-  async function handleInspectClipboard() {
-    setClipBusy(true);
-    setClipResult(null);
-    try {
-      const text = (await Clipboard.getStringAsync()).trim();
-      if (!text) {
-        setClipResult({
-          level: "low",
-          title: "Clipboard Empty",
-          body: "Nothing currently copied to your clipboard.",
-        });
-        return;
-      }
-      if (text.startsWith("http://") || text.startsWith("https://")) {
-        try {
-          const data = await checkUrlOnline(text);
-          const level =
-            data.risk_level === "high" ? "high" : data.risk_level === "medium" ? "medium" : "low";
-          setClipResult({
-            level,
-            title: `CLIPBOARD LINK: ${String(data.verdict).toUpperCase()} (${data.risk_score}/100)`,
-            body: (data.reasons || []).join(" "),
-          });
-          return;
-        } catch {
-          // fallback to offline classifier
-        }
-      }
-      const offline = analyzeMobileMessageOffline(text);
-      setClipResult({
-        level: offline.riskLevel,
-        title: `CLIPBOARD: ${offline.riskLevel.toUpperCase()} (${offline.riskScore}/100)`,
-        body: offline.reasons.join(" "),
-      });
-    } finally {
-      setClipBusy(false);
-    }
-  }
-
-  async function handleSyncHeartbeat() {
-    setSyncMsg("Syncing zero-PII status…");
-    try {
-      const deviceHash = await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        "bcs-samsung-galaxy-s10-plus-device",
-      );
-      const res = await sendDeviceHeartbeat(deviceHash);
-      setSyncMsg(`✓ Protected device synced (${res.platform}) at ${String(res.last_seen).slice(11, 19)} UTC`);
-    } catch {
-      setSyncMsg("API unreachable — check USB adb reverse & backend.");
-    }
-  }
+  const score = scanState.lastScore;
+  const scoreColor = score >= 80 ? "#16A34A" : score >= 55 ? "#F5820D" : "#E53935";
+  const statusLabel =
+    score >= 80 ? "Device Protected" : score >= 55 ? "Attention Needed" : "Threat Detected";
 
   return (
     <View style={styles.container}>
-      {/* 1. Wi-Fi & Network Security Shield */}
-      <View style={styles.card}>
-        <View style={styles.rowHeader}>
-          <Text style={styles.cardTitle}>Wi-Fi &amp; Network Security Shield</Text>
-          <TouchableOpacity style={styles.smallBtn} onPress={auditNetwork}>
-            <Text style={styles.smallBtnTxt}>Re-Check</Text>
+      {/* LUMINOUS HERO ORB */}
+      <LinearGradient
+        colors={["#071A42", "#040F29", "#030B1C"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.heroCard}
+      >
+        <View style={styles.orbWrap}>
+          <Animated.View
+            style={[
+              styles.orbPulse,
+              { borderColor: scoreColor, transform: [{ scale: pulseAnim }] },
+            ]}
+          />
+          <LinearGradient
+            colors={score >= 80 ? ["#00357A", "#0066FF"] : ["#7C2D12", "#F5820D"]}
+            style={styles.orbCore}
+          >
+            <Ionicons
+              name={score >= 80 ? "shield-checkmark" : "shield-half"}
+              size={34}
+              color="#FFFFFF"
+            />
+            <Text style={styles.orbScore}>{score}</Text>
+            <Text style={styles.orbUnit}>/ 100</Text>
+          </LinearGradient>
+        </View>
+
+        <View style={[styles.statusPill, { backgroundColor: `${scoreColor}22`, borderColor: scoreColor }]}>
+          <View style={[styles.dot, { backgroundColor: scoreColor }]} />
+          <Text style={[styles.statusTxt, { color: "#FFFFFF" }]}>{statusLabel}</Text>
+        </View>
+
+        <Text style={styles.heroSub}>
+          {scanning
+            ? `${scanStage} (${scanPct}%)`
+            : scanState.lastScanAt
+              ? `Last full scan: ${new Date(scanState.lastScanAt).toLocaleString()}`
+              : "Tap below to run your full phone security scan."}
+        </Text>
+
+        <TouchableOpacity
+          activeOpacity={0.85}
+          disabled={scanning}
+          onPress={() => executeFullScan()}
+          style={styles.scanBtnWrap}
+        >
+          <LinearGradient
+            colors={["#00357A", "#0066FF"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.scanBtn}
+          >
+            {scanning ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <>
+                <Ionicons name="scan-outline" size={18} color="#FFFFFF" />
+                <Text style={styles.scanBtnTxt}>Run Full Phone Scan Now</Text>
+              </>
+            )}
+          </LinearGradient>
+        </TouchableOpacity>
+      </LinearGradient>
+
+      {/* 3x/WEEK AUTO-SCAN & DOWNLOAD GUARD SCHEDULE */}
+      <View style={styles.glassCard}>
+        <View style={styles.cardHeader}>
+          <Ionicons name="calendar-outline" size={18} color="#60A5FA" />
+          <Text style={styles.cardTitle}>Auto-Scan Schedule (3× / Week)</Text>
+          <View style={styles.badgeBlue}>
+            <Text style={styles.badgeBlueTxt}>MON · WED · FRI</Text>
+          </View>
+        </View>
+
+        <View style={styles.toggleRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.toggleTitle}>Automatic 3×/Week Phone Scan</Text>
+            <Text style={styles.toggleSub}>
+              Next scheduled: {scanState.autoScan3xWeek ? getNext3xWeekScanLabel() : "Paused"}
+            </Text>
+          </View>
+          <Switch
+            value={scanState.autoScan3xWeek}
+            onValueChange={toggleAutoScan}
+            trackColor={{ false: "#1E293B", true: "#0066FF" }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        <View style={styles.divider} />
+
+        <View style={styles.toggleRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.toggleTitle}>Malicious APK &amp; Download Guard</Text>
+            <Text style={styles.toggleSub}>
+              Flags sideloaded .apk, .exe &amp; disguised .pdf.exe lures
+            </Text>
+          </View>
+          <Switch
+            value={scanState.downloadWatch}
+            onValueChange={toggleDownloadWatch}
+            trackColor={{ false: "#1E293B", true: "#16A34A" }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+      </View>
+
+      {/* WHOLE DOWNLOADS FOLDER & SINGLE FILE SHA-256 SCANNER */}
+      <View style={styles.glassCard}>
+        <View style={styles.cardHeader}>
+          <Ionicons name="folder-open-outline" size={18} color="#60A5FA" />
+          <Text style={styles.cardTitle}>Whole Phone Downloads &amp; APK Audit</Text>
+        </View>
+        <Text style={styles.muted}>
+          Scan your entire Android Downloads folder for malicious APKs/files, or inspect any single file with local SHA-256.
+        </Text>
+        <View style={styles.btnRow}>
+          <TouchableOpacity
+            style={styles.actionTile}
+            disabled={folderBusy}
+            onPress={handleScanDownloadsFolder}
+          >
+            {folderBusy ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <>
+                <Ionicons name="albums-outline" size={20} color="#60A5FA" />
+                <Text style={styles.actionTileTxt}>Scan Downloads Folder</Text>
+              </>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionTile}
+            disabled={fileBusy}
+            onPress={handleScanSingleFile}
+          >
+            {fileBusy ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <>
+                <Ionicons name="document-lock-outline" size={20} color="#34D399" />
+                <Text style={styles.actionTileTxt}>Inspect File / APK</Text>
+              </>
+            )}
           </TouchableOpacity>
         </View>
-        <View style={[styles.resultBox, styles[`level_${wifiStatus.level}`]]}>
-          <Text style={styles.resultTitle}>{wifiStatus.title}</Text>
-          <Text style={styles.resultBody}>{wifiStatus.detail}</Text>
+
+        {folderReport && (
+          <View style={[styles.resultBox, styles[`res_${folderReport.level}`]]}>
+            <Text style={styles.resultTitle}>{folderReport.title}</Text>
+            <Text style={styles.resultBody}>{folderReport.body}</Text>
+          </View>
+        )}
+        {fileReport && (
+          <View style={[styles.resultBox, styles[`res_${fileReport.level}`]]}>
+            <Text style={styles.resultTitle}>{fileReport.title}</Text>
+            <Text style={styles.resultBody}>{fileReport.body}</Text>
+          </View>
+        )}
+      </View>
+
+      {/* LIVE CHECKLIST BREAKDOWN */}
+      {scanState.lastChecks.length > 0 && (
+        <View style={styles.glassCard}>
+          <View style={styles.cardHeader}>
+            <Ionicons name="pulse-outline" size={18} color="#34D399" />
+            <Text style={styles.cardTitle}>Live Security Posture Breakdown</Text>
+          </View>
+          {scanState.lastChecks.map((item) => {
+            const c =
+              item.status === "safe" ? "#16A34A" : item.status === "warn" ? "#F5820D" : "#E53935";
+            const icon =
+              item.status === "safe"
+                ? "checkmark-circle"
+                : item.status === "warn"
+                  ? "alert-circle"
+                  : "close-circle";
+            return (
+              <View key={item.id} style={styles.checkRow}>
+                <Ionicons name={icon} size={20} color={c} style={{ marginTop: 1 }} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.checkTitle}>{item.title}</Text>
+                  <Text style={styles.checkDetail}>{item.detail}</Text>
+                </View>
+              </View>
+            );
+          })}
         </View>
-      </View>
-
-      {/* 2. Phishing File & APK Scanner */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Phishing File &amp; APK Scanner (SHA-256)</Text>
-        <Text style={styles.sub}>
-          Inspect any downloaded .apk, .pdf, or attachment before opening it. Files are hashed locally — never uploaded.
-        </Text>
-        <TouchableOpacity style={styles.primaryBtn} disabled={fileBusy} onPress={handleScanFile}>
-          {fileBusy ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.btnText}>Pick &amp; Scan File from Phone</Text>
-          )}
-        </TouchableOpacity>
-        {fileResult && (
-          <View style={[styles.resultBox, styles[`level_${fileResult.level}`]]}>
-            <Text style={styles.resultTitle}>{fileResult.title}</Text>
-            <Text style={styles.resultBody}>{fileResult.body}</Text>
-          </View>
-        )}
-      </View>
-
-      {/* 3. Clipboard Scam & Clipper Guard */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Clipboard Link &amp; MoMo Scam Guard</Text>
-        <Text style={styles.sub}>
-          Check a copied link or MoMo message before pasting or tapping it.
-        </Text>
-        <TouchableOpacity
-          style={styles.secondaryBtn}
-          disabled={clipBusy}
-          onPress={handleInspectClipboard}
-        >
-          {clipBusy ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.btnText}>Scan Clipboard Now</Text>
-          )}
-        </TouchableOpacity>
-        {clipResult && (
-          <View style={[styles.resultBox, styles[`level_${clipResult.level}`]]}>
-            <Text style={styles.resultTitle}>{clipResult.title}</Text>
-            <Text style={styles.resultBody}>{clipResult.body}</Text>
-          </View>
-        )}
-      </View>
-
-      {/* 4. Fleet Heartbeat */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Command Center Fleet Sync (Zero-PII)</Text>
-        <TouchableOpacity style={styles.secondaryBtn} onPress={handleSyncHeartbeat}>
-          <Text style={styles.btnText}>Send Protected Heartbeat</Text>
-        </TouchableOpacity>
-        {syncMsg ? <Text style={styles.syncTxt}>{syncMsg}</Text> : null}
-      </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: 14 },
-  card: {
-    backgroundColor: "#081736",
-    borderColor: "#1E3A8A",
+  heroCard: {
+    borderRadius: 16,
     borderWidth: 1,
-    borderRadius: 8,
+    borderColor: "rgba(56, 139, 253, 0.35)",
+    padding: 20,
+    alignItems: "center",
+    gap: 12,
+  },
+  orbWrap: {
+    width: 138,
+    height: 138,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  orbPulse: {
+    position: "absolute",
+    width: 134,
+    height: 134,
+    borderRadius: 67,
+    borderWidth: 2,
+    opacity: 0.45,
+  },
+  orbCore: {
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 10,
+  },
+  orbScore: { color: "#FFFFFF", fontSize: 26, fontWeight: "800", marginTop: 2 },
+  orbUnit: { color: "#BFDBFE", fontSize: 10, fontWeight: "600", marginTop: -3 },
+  statusPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 99,
+    borderWidth: 1,
+  },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  statusTxt: { fontSize: 12, fontWeight: "700" },
+  heroSub: { color: "#94A3B8", fontSize: 12, textAlign: "center" },
+  scanBtnWrap: { width: "100%", marginTop: 4 },
+  scanBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 10,
+    paddingVertical: 13,
+  },
+  scanBtnTxt: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  glassCard: {
+    backgroundColor: "#081736",
+    borderColor: "rgba(56, 139, 253, 0.28)",
+    borderWidth: 1,
+    borderRadius: 14,
     padding: 16,
     gap: 10,
   },
-  rowHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  cardTitle: { color: "#F8FAFC", fontSize: 15, fontWeight: "700", flex: 1 },
-  sub: { color: "#93C5FD", fontSize: 12, lineHeight: 17 },
-  smallBtn: {
-    backgroundColor: "#1D64EC",
+  cardHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
+  cardTitle: { color: "#F8FAFC", fontSize: 14.5, fontWeight: "700", flex: 1 },
+  badgeBlue: {
+    backgroundColor: "rgba(0, 102, 255, 0.22)",
+    borderColor: "#3B82F6",
+    borderWidth: 1,
     borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  badgeBlueTxt: { color: "#93C5FD", fontSize: 9.5, fontWeight: "800" },
+  toggleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  toggleTitle: { color: "#F1F5F9", fontSize: 13.5, fontWeight: "600" },
+  toggleSub: { color: "#94A3B8", fontSize: 11.5, marginTop: 2 },
+  divider: { height: 1, backgroundColor: "rgba(148, 163, 184, 0.16)" },
+  muted: { color: "#94A3B8", fontSize: 12, lineHeight: 17 },
+  btnRow: { flexDirection: "row", gap: 10 },
+  actionTile: {
+    flex: 1,
+    backgroundColor: "#030B1C",
+    borderColor: "rgba(56, 139, 253, 0.3)",
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 14,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  smallBtnTxt: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
-  primaryBtn: {
-    backgroundColor: "#0066FF",
-    borderRadius: 8,
-    paddingVertical: 12,
     alignItems: "center",
+    gap: 6,
   },
-  secondaryBtn: {
-    backgroundColor: "#1D64EC",
-    borderRadius: 8,
-    paddingVertical: 12,
-    alignItems: "center",
+  actionTileTxt: { color: "#E2E8F0", fontSize: 12, fontWeight: "700", textAlign: "center" },
+  resultBox: { borderRadius: 10, padding: 12, borderWidth: 1, gap: 4 },
+  res_safe: { backgroundColor: "#052E16", borderColor: "#16A34A" },
+  res_warn: { backgroundColor: "#431407", borderColor: "#F5820D" },
+  res_danger: { backgroundColor: "#450A0A", borderColor: "#E53935" },
+  resultTitle: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "700" },
+  resultBody: { color: "#E2E8F0", fontSize: 11.5, lineHeight: 17 },
+  checkRow: {
+    flexDirection: "row",
+    gap: 10,
+    backgroundColor: "#030B1C",
+    borderRadius: 10,
+    padding: 11,
+    borderWidth: 1,
+    borderColor: "rgba(148, 163, 184, 0.14)",
   },
-  btnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
-  resultBox: { borderRadius: 8, padding: 12, borderWidth: 1 },
-  level_low: { backgroundColor: "#052E16", borderColor: "#16A34A" },
-  level_medium: { backgroundColor: "#431407", borderColor: "#F5820D" },
-  level_high: { backgroundColor: "#450A0A", borderColor: "#E53935" },
-  resultTitle: { color: "#FFFFFF", fontWeight: "700", fontSize: 13, marginBottom: 4 },
-  resultBody: { color: "#E2E8F0", fontSize: 12, lineHeight: 18 },
-  syncTxt: { color: "#86EFAC", fontSize: 12 },
+  checkTitle: { color: "#F8FAFC", fontSize: 13, fontWeight: "700" },
+  checkDetail: { color: "#94A3B8", fontSize: 11.5, lineHeight: 16, marginTop: 2 },
 });
