@@ -1,5 +1,8 @@
 # BE CYBER SMART
 
+[![CI](https://github.com/Nshutijuste/BE-CYBER-SMART/actions/workflows/ci.yml/badge.svg?branch=Prep)](https://github.com/Nshutijuste/BE-CYBER-SMART/actions/workflows/ci.yml)
+[![Coverage Status](https://coveralls.io/repos/github/Nshutijuste/BE-CYBER-SMART/badge.svg?branch=Prep)](https://coveralls.io/github/Nshutijuste/BE-CYBER-SMART?branch=Prep)
+
 A safety platform that teaches people to stay safe from scams and hacking,
 helps them when something goes wrong, and warns them before they fall for a scam.
 
