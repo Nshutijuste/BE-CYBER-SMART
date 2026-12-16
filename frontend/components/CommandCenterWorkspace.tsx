@@ -149,7 +149,10 @@ export default function CommandCenterWorkspace() {
   const [query, setQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [showPreDeployLab, setShowPreDeployLab] = useState(false);
+  const [showPreDeployLab, setShowPreDeployLab] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return new URLSearchParams(window.location.search).get("lab") === "predeploy";
+  });
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const fetchOverview = useCallback(async () => {

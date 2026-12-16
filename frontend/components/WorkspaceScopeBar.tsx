@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { getJson } from "@/lib/api";
@@ -145,7 +146,28 @@ export default function WorkspaceScopeBar({
           </button>
         ))}
       </div>
-      {rightAction ? <div className="flex items-center">{rightAction}</div> : null}
+      <div className="flex items-center">
+        {rightAction ?? (
+          <Link
+            href="/command-center?lab=predeploy"
+            className="inline-flex items-center gap-2 rounded-[8px] border border-emerald-300/60 bg-emerald-500/25 px-3.5 py-1.5 text-[13px] font-extrabold text-white transition-all hover:bg-emerald-500/40"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+            </svg>
+            Test Pre-Deployed System
+          </Link>
+        )}
+      </div>
     </div>
   );
 }
