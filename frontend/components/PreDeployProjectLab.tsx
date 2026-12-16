@@ -74,6 +74,42 @@ const LEVEL_STATUS_STYLE: Record<string, string> = {
   CRITICAL: "border-rose-500/50 bg-rose-500/15 text-rose-700 dark:text-rose-300",
 };
 
+const CLIENT_SKIP_DIRS = new Set([
+  "node_modules", ".git", ".venv", "venv", "__pycache__", ".next",
+  "dist", "build", "target", ".gradle", "vendor", ".idea", ".vscode", "coverage",
+]);
+
+const CLIENT_ALLOWED_EXTS = new Set([
+  ".zip", ".tar", ".gz", ".tgz",
+  ".py", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs",
+  ".php", ".rb", ".go", ".java", ".kt", ".cs", ".rs",
+  ".sql", ".prisma", ".graphql",
+  ".yml", ".yaml", ".json", ".toml", ".ini", ".cfg", ".conf", ".env",
+  ".sh", ".bash", ".dockerfile", ".txt", ".md", ".xml", ".properties", ".tf",
+]);
+
+function isInspectableClientFile(file: File): boolean {
+  const rel = ((file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name).replace(/\\/g, "/");
+  const parts = rel.split("/");
+  if (parts.slice(0, -1).some((p) => CLIENT_SKIP_DIRS.has(p))) return false;
+  const base = (parts[parts.length - 1] || "").toLowerCase();
+  if (
+    base === "dockerfile" ||
+    base.startsWith("dockerfile.") ||
+    base === ".env" ||
+    base.startsWith(".env.") ||
+    base === ".gitignore" ||
+    base === ".dockerignore" ||
+    base === "makefile" ||
+    base === "caddyfile"
+  ) {
+    return true;
+  }
+  const dot = base.lastIndexOf(".");
+  if (dot < 0) return false;
+  return CLIENT_ALLOWED_EXTS.has(base.slice(dot));
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -82,7 +118,9 @@ function formatBytes(bytes: number): string {
 
 export default function PreDeployProjectLab() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const folderInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [skippedLocalCount, setSkippedLocalCount] = useState(0);
   const [projectName, setProjectName] = useState("");
   const [offlineSbom, setOfflineSbom] = useState(false);
   const [dragActive, setDragActive] = useState(false);
@@ -105,16 +143,38 @@ export default function PreDeployProjectLab() {
       });
   }, []);
 
-  const addFiles = useCallback((incoming: FileList | File[]) => {
+  const addFiles = useCallback((incoming: FileList | File[], isFolder = false) => {
     const arr = Array.from(incoming);
     if (!arr.length) return;
     setErrorMsg(null);
+    let skipped = 0;
+    const filtered = isFolder
+      ? arr.filter((f) => {
+          const ok = isInspectableClientFile(f);
+          if (!ok) skipped += 1;
+          return ok;
+        })
+      : arr;
+    if (isFolder) {
+      setSkippedLocalCount(skipped);
+      const firstRel = (arr[0] as File & { webkitRelativePath?: string }).webkitRelativePath || "";
+      const rootFolder = firstRel.split("/")[0];
+      if (rootFolder && !projectName) setProjectName(rootFolder);
+    }
     setSelectedFiles((prev) => {
-      const map = new Map(prev.map((f) => [`${f.name}:${f.size}`, f]));
-      for (const f of arr) map.set(`${f.name}:${f.size}`, f);
-      return Array.from(map.values()).slice(0, 30);
+      const map = new Map(
+        prev.map((f) => [
+          `${(f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name}:${f.size}`,
+          f,
+        ]),
+      );
+      for (const f of filtered) {
+        const key = `${(f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name}:${f.size}`;
+        map.set(key, f);
+      }
+      return Array.from(map.values()).slice(0, 2500);
     });
-  }, []);
+  }, [projectName]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
@@ -139,7 +199,8 @@ export default function PreDeployProjectLab() {
     try {
       const fd = new FormData();
       for (const f of selectedFiles) {
-        fd.append("files", f, f.name);
+        const relName = (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
+        fd.append("files", f, relName);
       }
       if (projectName.trim()) {
         fd.append("project_name", projectName.trim());
@@ -150,6 +211,7 @@ export default function PreDeployProjectLab() {
       setReport(result);
       setRecentScans((prev) => [result, ...prev.filter((r) => r.scan_id !== result.scan_id)].slice(0, 10));
       setSelectedFiles([]);
+      setSkippedLocalCount(0);
       setProjectName("");
     } catch (err) {
       if (err instanceof ApiRequestError) {
@@ -313,7 +375,18 @@ export default function PreDeployProjectLab() {
               multiple
               accept=".zip,.tar,.gz,.tgz,.yml,.yaml,.sql,.env,.json,.txt,.py,.ts,.js,Dockerfile"
               onChange={(e) => {
-                if (e.target.files) addFiles(e.target.files);
+                if (e.target.files) addFiles(e.target.files, false);
+                e.target.value = "";
+              }}
+              className="hidden"
+            />
+            <input
+              ref={folderInputRef}
+              type="file"
+              multiple
+              {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
+              onChange={(e) => {
+                if (e.target.files) addFiles(e.target.files, true);
                 e.target.value = "";
               }}
               className="hidden"
@@ -331,35 +404,70 @@ export default function PreDeployProjectLab() {
               <span className="font-mono font-semibold">.tar.gz</span>,{" "}
               <span className="font-mono font-semibold">Dockerfile</span>,{" "}
               <span className="font-mono font-semibold">docker-compose.yml</span>,{" "}
-              <span className="font-mono font-semibold">*.sql</span>,{" "}
-              <span className="font-mono font-semibold">package.json</span>,{" "}
-              <span className="font-mono font-semibold">requirements.txt</span> (up to 50 MB · zero
-              code execution · Zip-Slip protected)
+              <span className="font-mono font-semibold">*.sql</span>, or full unzipped project folders
+              (up to 250 MB · Zip-Bomb &amp; Zip-Slip protected · large SQL dumps auto-sampled)
             </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
+                className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-800 shadow-sm hover:border-[#0066FF] dark:border-white/15 dark:bg-[#051638] dark:text-white"
+              >
+                Choose ZIP / Docker / SQL Files
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  folderInputRef.current?.click();
+                }}
+                className="cursor-pointer rounded-lg border border-[#0066FF]/40 bg-[#0066FF]/10 px-3.5 py-1.5 text-xs font-bold text-[#0052cc] hover:bg-[#0066FF]/20 dark:text-sky-300"
+              >
+                Select Full Project Folder (Auto-Skips node_modules / .git)
+              </button>
+            </div>
           </div>
 
           {selectedFiles.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {selectedFiles.map((f) => (
-                <span
-                  key={`${f.name}:${f.size}`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-900 dark:text-blue-200"
-                >
-                  <span className="font-mono">{f.name}</span>
-                  <span className="opacity-70">({formatBytes(f.size)})</span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedFiles((prev) => prev.filter((x) => x !== f));
-                    }}
-                    className="ml-1 text-rose-600 hover:text-rose-800 dark:text-rose-300"
-                    aria-label={`Remove ${f.name}`}
-                  >
-                    ✕
-                  </button>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-slate-700 dark:text-slate-200">
+                  {selectedFiles.length} file{selectedFiles.length === 1 ? "" : "s"} ready (
+                  {formatBytes(selectedFiles.reduce((acc, f) => acc + f.size, 0))})
+                  {skippedLocalCount > 0
+                    ? ` · skipped ${skippedLocalCount.toLocaleString()} vendor/media files locally`
+                    : ""}
                 </span>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFiles([]);
+                    setSkippedLocalCount(0);
+                  }}
+                  className="cursor-pointer font-bold text-rose-600 hover:underline dark:text-rose-300"
+                >
+                  Clear Selection
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {selectedFiles.slice(0, 12).map((f) => (
+                  <span
+                    key={`${(f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name}:${f.size}`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-900 dark:text-blue-200"
+                  >
+                    <span className="font-mono">{f.name}</span>
+                    <span className="opacity-70">({formatBytes(f.size)})</span>
+                  </span>
+                ))}
+                {selectedFiles.length > 12 && (
+                  <span className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:border-white/15 dark:bg-white/10 dark:text-slate-300">
+                    +{selectedFiles.length - 12} more files
+                  </span>
+                )}
+              </div>
             </div>
           )}
 

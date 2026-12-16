@@ -113,6 +113,18 @@ def test_code_quality_and_maintainability_standards_level() -> None:
     assert any("Missing Linter" in t for t in std_titles)
 
 
+def test_large_sql_dump_is_sampled_instead_of_skipped() -> None:
+    # 700 KB SQL dump (> 512 KB cap) with GRANT ALL at the top
+    big_sql = (
+        "GRANT ALL PRIVILEGES ON DATABASE prod TO app;\n"
+        + ("-- filler row\n" * 60000)
+    )
+    bundle = _make_zip({"db/big_dump.sql": big_sql})
+    report = run_predeploy_project_scan([("big.zip", bundle)], offline=True)
+    assert report["bundle_stats"]["sampled_large_files"] == 1
+    assert any("GRANT ALL PRIVILEGES" in f["title"] for f in report["findings"])
+
+
 def test_zip_slip_entries_are_blocked_safely() -> None:
     bundle = _make_zip({
         "../../etc/passwd": "root:x:0:0:root:/root:/bin/bash\n",

@@ -22,10 +22,11 @@ from typing import Any
 
 from app.services.sbom_correlator import SbomComponent, correlate_sbom_vulnerabilities
 
-MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB compressed upload cap
-MAX_EXTRACTED_BYTES = 120 * 1024 * 1024  # 120 MB uncompressed cap
-MAX_FILE_READ_BYTES = 512 * 1024  # 512 KB per text file
+MAX_UPLOAD_BYTES = int(os.getenv("PREDEPLOY_MAX_UPLOAD_MB", "250")) * 1024 * 1024  # 250 MB cap
+MAX_EXTRACTED_BYTES = 120 * 1024 * 1024  # 120 MB scanned-text cap (never loads huge binaries)
+MAX_FILE_READ_BYTES = 512 * 1024  # 512 KB per text file (larger SQL/code files are safely sampled)
 MAX_INSPECTED_FILES = 2500
+MAX_ZIP_BOMB_RATIO = 100  # reject >100:1 compression ratio on large entries
 
 SKIP_DIRS = frozenset({
     "node_modules",
@@ -122,11 +123,17 @@ def _is_inspectable_text(rel_path: str) -> bool:
 
 
 def extract_uploaded_bundle(uploads: list[tuple[str, bytes]]) -> tuple[dict[str, str], dict[str, Any]]:
-    """Safely extract text files from uploaded ZIP/TAR.GZ archives or raw files."""
+    """Safely extract text files from uploaded ZIP/TAR.GZ archives or raw files.
+
+    Uses streaming bounded reads (max 512 KB/file), skips vendor/binary blobs before
+    counting extracted bytes, samples oversized SQL/code files instead of skipping them,
+    and blocks Zip-Slip traversal and >100:1 Zip-Bomb compression ratios.
+    """
     files: dict[str, str] = {}
     total_compressed = 0
-    total_extracted = 0
+    total_scanned_bytes = 0
     skipped_binary = 0
+    sampled_large_files = 0
     zip_slip_blocked = 0
     archive_types: set[str] = set()
 
@@ -153,13 +160,25 @@ def extract_uploaded_bundle(uploads: list[tuple[str, bytes]]) -> tuple[dict[str,
                         continue
                     if len(files) >= MAX_INSPECTED_FILES:
                         break
-                    total_extracted += info.file_size
-                    if total_extracted > MAX_EXTRACTED_BYTES:
-                        raise ValueError("Archive exceeds safe uncompressed size limit (Zip-Bomb protection).")
-                    if not _is_inspectable_text(rel) or info.file_size > MAX_FILE_READ_BYTES:
+                    # Skip non-inspectable binaries/media BEFORE counting or reading
+                    if not _is_inspectable_text(rel):
                         skipped_binary += 1
                         continue
-                    data = zf.read(info.filename)
+                    # Zip-Bomb ratio guard on large entries
+                    if (
+                        info.compress_size > 0
+                        and info.file_size > 10 * 1024 * 1024
+                        and (info.file_size / info.compress_size) > MAX_ZIP_BOMB_RATIO
+                    ):
+                        raise ValueError("Archive triggered Zip-Bomb compression ratio protection.")
+                    # Stream-read at most MAX_FILE_READ_BYTES (safely samples large SQL/code files)
+                    with zf.open(info, "r") as stream:
+                        data = stream.read(MAX_FILE_READ_BYTES)
+                    if info.file_size > MAX_FILE_READ_BYTES:
+                        sampled_large_files += 1
+                    total_scanned_bytes += len(data)
+                    if total_scanned_bytes > MAX_EXTRACTED_BYTES:
+                        raise ValueError("Archive exceeds safe scanned-text size limit (Zip-Bomb protection).")
                     if b"\x00" in data[:1024]:
                         skipped_binary += 1
                         continue
@@ -180,16 +199,18 @@ def extract_uploaded_bundle(uploads: list[tuple[str, bytes]]) -> tuple[dict[str,
                             continue
                         if len(files) >= MAX_INSPECTED_FILES:
                             break
-                        total_extracted += member.size
-                        if total_extracted > MAX_EXTRACTED_BYTES:
-                            raise ValueError("Archive exceeds safe uncompressed size limit.")
-                        if not _is_inspectable_text(rel) or member.size > MAX_FILE_READ_BYTES:
+                        if not _is_inspectable_text(rel):
                             skipped_binary += 1
                             continue
                         extracted = tf.extractfile(member)
                         if not extracted:
                             continue
                         data = extracted.read(MAX_FILE_READ_BYTES)
+                        if member.size > MAX_FILE_READ_BYTES:
+                            sampled_large_files += 1
+                        total_scanned_bytes += len(data)
+                        if total_scanned_bytes > MAX_EXTRACTED_BYTES:
+                            raise ValueError("Archive exceeds safe scanned-text size limit.")
                         if b"\x00" in data[:1024]:
                             skipped_binary += 1
                             continue
@@ -199,14 +220,26 @@ def extract_uploaded_bundle(uploads: list[tuple[str, bytes]]) -> tuple[dict[str,
         else:
             archive_types.add("files")
             rel = _safe_rel_path(filename)
-            if rel and len(raw_bytes) <= MAX_FILE_READ_BYTES and b"\x00" not in raw_bytes[:1024]:
-                files[rel] = raw_bytes.decode("utf-8", errors="replace")
-            else:
+            if rel is None or not _is_inspectable_text(rel):
                 skipped_binary += 1
+                continue
+            if len(files) >= MAX_INSPECTED_FILES:
+                continue
+            data = raw_bytes[:MAX_FILE_READ_BYTES]
+            if len(raw_bytes) > MAX_FILE_READ_BYTES:
+                sampled_large_files += 1
+            total_scanned_bytes += len(data)
+            if total_scanned_bytes > MAX_EXTRACTED_BYTES:
+                raise ValueError("Uploaded files exceed safe scanned-text size limit.")
+            if b"\x00" in data[:1024]:
+                skipped_binary += 1
+                continue
+            files[rel] = data.decode("utf-8", errors="replace")
 
     meta = {
         "files_inspected": len(files),
         "skipped_binary_or_large": skipped_binary,
+        "sampled_large_files": sampled_large_files,
         "zip_slip_entries_blocked": zip_slip_blocked,
         "upload_bytes": total_compressed,
         "bundle_modes": sorted(archive_types),

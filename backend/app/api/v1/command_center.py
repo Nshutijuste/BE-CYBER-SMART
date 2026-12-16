@@ -43,7 +43,11 @@ from app.services.asset_inventory import (
 from app.services.asset_scoring import summarize_posture
 from app.services.bank_maturity import evaluate_bank_maturity
 from app.services.loophole_detector import run_loophole_scan
-from app.services.predeploy_scanner import MAX_UPLOAD_BYTES, run_predeploy_project_scan
+from app.services.predeploy_scanner import (
+    MAX_INSPECTED_FILES,
+    MAX_UPLOAD_BYTES,
+    run_predeploy_project_scan,
+)
 from app.services.proof_of_impact import collect_database_exposure
 from app.services.proof_pdf import build_command_center_proof_pdf
 from app.services.sbom_correlator import (
@@ -393,7 +397,7 @@ async def scan_uploaded_predeploy_project(
 
     uploads: list[tuple[str, bytes]] = []
     total_bytes = 0
-    for f in files[:30]:
+    for f in files[:MAX_INSPECTED_FILES]:
         raw = await f.read(MAX_UPLOAD_BYTES + 1)
         total_bytes += len(raw)
         if total_bytes > MAX_UPLOAD_BYTES:
