@@ -149,6 +149,7 @@ export default function CommandCenterWorkspace() {
   const [query, setQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [showPreDeployLab, setShowPreDeployLab] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const fetchOverview = useCallback(async () => {
@@ -295,10 +296,40 @@ export default function CommandCenterWorkspace() {
       <WorkspaceScopeBar
         institutions={institutions}
         selectedId={selectedId}
-        onSelect={selectScope}
+        onSelect={(id) => {
+          setShowPreDeployLab(false);
+          selectScope(id);
+        }}
+        rightAction={
+          <button
+            type="button"
+            onClick={() => setShowPreDeployLab((prev) => !prev)}
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-[8px] px-3.5 py-1.5 text-[13px] font-extrabold transition-all ${
+              showPreDeployLab
+                ? "bg-emerald-400 text-slate-950 shadow-md"
+                : "border border-emerald-300/60 bg-emerald-500/25 text-white hover:bg-emerald-500/40"
+            }`}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+            </svg>
+            {showPreDeployLab ? "Close Pre-Deploy Lab" : "Test Pre-Deployed System"}
+          </button>
+        }
       />
 
-      {scope.kind === "institution" ? (
+      {showPreDeployLab ? (
+        <PreDeployProjectLab />
+      ) : scope.kind === "institution" ? (
         <InstitutionCommandView institution={scope.institution} />
       ) : (
         <>

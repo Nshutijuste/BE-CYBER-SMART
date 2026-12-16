@@ -60,10 +60,10 @@ def test_vulnerable_zipped_project_catches_all_layers() -> None:
     assert report["verdict"] == "BLOCKED — CRITICAL RISKS"
     assert report["grade"] in {"D", "F"}
     assert report["counts"]["critical"] >= 4
-    assert len(report["levels"]) == 7
+    assert len(report["levels"]) == 8
 
     levels_hit = {f["level"] for f in report["findings"]}
-    assert {"secrets", "sast", "database", "docker", "network", "readiness"}.issubset(levels_hit)
+    assert {"secrets", "sast", "database", "docker", "network", "readiness", "standards"}.issubset(levels_hit)
     assert "Docker" in report["detected_stack"]["containers"]
     assert "PostgreSQL" in report["detected_stack"]["databases"]
 
@@ -86,13 +86,31 @@ def test_hardened_docker_project_is_ready_to_host() -> None:
         ),
         ".dockerignore": ".git\n.env\n*.sql\n",
         ".gitignore": ".env\n__pycache__/\n",
+        "pyproject.toml": "[tool.ruff]\nline-length = 100\n",
+        "README.md": "# Hardened Service\n",
+        "tests/test_health.py": "def test_ok():\n    assert True\n",
     })
 
     report = run_predeploy_project_scan([("hardened.zip", bundle)], offline=True)
     assert report["verdict"] == "READY TO HOST"
     assert report["grade"] == "A"
-    assert report["overall_score"] >= 90
+    assert report["overall_score"] >= 95
     assert report["counts"]["critical"] == 0
+
+
+def test_code_quality_and_maintainability_standards_level() -> None:
+    giant_file = "\n".join(f"x_{i} = {i}" for i in range(650))
+    bundle = _make_zip({
+        "app/giant.py": giant_file + "\ntry:\n    risky()\nexcept Exception:\n    pass\n",
+        "app/b.py": "def b(): return 1\n",
+        "app/c.py": "def c(): return 2\n",
+    })
+    report = run_predeploy_project_scan([("spaghetti.zip", bundle)], offline=True)
+    std_titles = [f["title"] for f in report["findings"] if f["level"] == "standards"]
+    assert any("God File" in t for t in std_titles)
+    assert any("Silent Error Swallowing" in t for t in std_titles)
+    assert any("No Automated Test Suite" in t for t in std_titles)
+    assert any("Missing Linter" in t for t in std_titles)
 
 
 def test_zip_slip_entries_are_blocked_safely() -> None:

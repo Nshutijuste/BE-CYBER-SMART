@@ -191,7 +191,7 @@ export default function PreDeployProjectLab() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0066FF] dark:text-[#60a5fa]">
-            Pre-Hosting Security Sandbox · All 7 Levels
+            Pre-Hosting Security &amp; Engineering Standards Sandbox · All 8 Levels
           </p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Pre-Deployment Project &amp; Docker Audit Lab
@@ -199,7 +199,8 @@ export default function PreDeployProjectLab() {
           <p className="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-300">
             Upload or drag-and-drop a zipped project (code + database SQL + configs) or standalone
             Docker / Compose files to test Secrets, Code SAST, Database, Docker Hardening, SBOM
-            Dependencies, API/CORS, and Hosting Readiness before going live.
+            Dependencies, API/CORS, Hosting Readiness, and Code Quality / Maintainability Standards
+            before going live.
           </p>
         </div>
 
@@ -333,7 +334,7 @@ export default function PreDeployProjectLab() {
               onClick={() => void handleRunScan()}
               className="rounded-lg bg-gradient-to-r from-[#00357A] to-[#0066FF] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {scanning ? "Auditing All 7 Levels…" : "Run 7-Level Pre-Hosting Audit →"}
+              {scanning ? "Auditing All 8 Levels…" : "Run 8-Level Pre-Hosting Audit →"}
             </button>
           </div>
 
@@ -399,8 +400,8 @@ export default function PreDeployProjectLab() {
             </div>
           </KineticCard>
 
-          {/* 7-LEVEL CLICKABLE SECURITY MATRIX */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+          {/* 8-LEVEL CLICKABLE SECURITY & CODING STANDARDS MATRIX */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {report.levels.map((lvl) => {
               const selected = activeLevel === lvl.id;
               return (
@@ -448,7 +449,7 @@ export default function PreDeployProjectLab() {
                     onClick={() => setActiveLevel("all")}
                     className="text-xs font-bold text-[#0066FF] hover:underline"
                   >
-                    Show All 7 Levels
+                    Show All 8 Levels
                   </button>
                 )}
               </div>

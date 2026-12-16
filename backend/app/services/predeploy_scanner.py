@@ -60,6 +60,7 @@ LEVEL_DEFS: list[tuple[str, str, str]] = [
     ("dependencies", "Dependencies & SBOM", "Known CVEs & CISA KEV advisories in Python/Node packages."),
     ("network", "API, CORS & Transport", "Wildcard CORS, disabled TLS, missing OWASP headers, debug mode."),
     ("readiness", "Hosting Readiness", ".dockerignore, .gitignore hygiene, health checks, and deployment posture."),
+    ("standards", "Code Quality & Standards", "Clean architecture, modularity, error handling, tests, linting, and maintainability."),
 ]
 
 SEVERITY_PENALTY = {"CRITICAL": 22, "HIGH": 12, "MEDIUM": 6, "LOW": 2}
@@ -461,6 +462,19 @@ def run_predeploy_project_scan(
     gitignore_hides_env = False
     has_health_route_or_check = False
 
+    # Level 8 (Code Quality, Architecture & Maintainability Standards) accumulators
+    code_exts = {".py", ".js", ".ts", ".tsx", ".jsx", ".php", ".go", ".java", ".rb", ".rs", ".kt", ".cs"}
+    code_files: list[str] = []
+    root_code_files = 0
+    has_tests = False
+    has_linter_or_type_config = False
+    has_readme = False
+    type_escape_count = 0
+    debug_print_count = 0
+    debt_marker_count = 0
+    silent_except_logged = 0
+    god_files: list[tuple[str, int]] = []
+
     for rel_path, content in files.items():
         base = posixpath.basename(rel_path).lower()
         _, ext = os.path.splitext(base)
@@ -473,6 +487,52 @@ def run_predeploy_project_scan(
                 gitignore_hides_env = True
         if "/health" in content or "healthcheck" in content.lower():
             has_health_route_or_check = True
+        if base.startswith("readme"):
+            has_readme = True
+        if base in {
+            "pyproject.toml", "ruff.toml", ".ruff.toml", ".flake8", "setup.cfg",
+            "tsconfig.json", ".eslintrc", ".eslintrc.json", ".eslintrc.js", ".eslintrc.cjs",
+            "eslint.config.js", "eslint.config.mjs", "biome.json", ".prettierrc",
+            ".prettierrc.json", ".golangci.yml", "checkstyle.xml", "phpstan.neon",
+        }:
+            has_linter_or_type_config = True
+        if (
+            "/tests/" in f"/{rel_path.lower()}"
+            or "/__tests__/" in f"/{rel_path.lower()}"
+            or base.startswith("test_")
+            or base.endswith(("_test.py", "_test.go", ".test.ts", ".test.tsx", ".test.js", ".spec.ts", ".spec.js"))
+        ):
+            has_tests = True
+
+        if ext in code_exts and "test" not in rel_path.lower():
+            code_files.append(rel_path)
+            if "/" not in rel_path:
+                root_code_files += 1
+            line_count = content.count("\n") + 1
+            if line_count > 600:
+                god_files.append((rel_path, line_count))
+            # Silent exception swallowing hides security & runtime failures
+            m_silent = re.search(
+                r"(?:except(?:\s+Exception)?\s*:\s*\n\s*pass\b|catch\s*(?:\([^)]*\))?\s*\{\s*\})",
+                content,
+            )
+            if m_silent and silent_except_logged < 3:
+                silent_except_logged += 1
+                ln = _find_line(content, m_silent.start())
+                add_finding(
+                    "standards",
+                    "HIGH",
+                    "Silent Error Swallowing (`except: pass` / empty `catch {}`)",
+                    rel_path,
+                    ln,
+                    "Silently ignoring errors hides security failures, failed permission checks, and production bugs.",
+                    f"Empty exception handler detected at {rel_path}:{ln}.",
+                    "Log the error with structured context or handle/re-raise explicitly instead of swallowing it.",
+                    ["CWE-390", "Clean Code"],
+                )
+            type_escape_count += len(re.findall(r"(?::\s*any\b|@ts-ignore|@ts-nocheck|#\s*type:\s*ignore)", content))
+            debug_print_count += len(re.findall(r"(?:\bconsole\.log\(|\bprint\()", content))
+            debt_marker_count += len(re.findall(r"\b(?:FIXME|HACK|XXX)\b", content))
 
         # --- LEVEL 1: SECRETS & COMMITTED .ENV ---
         if base in {".env", ".env.production", ".env.local"}:
@@ -748,6 +808,104 @@ def run_predeploy_project_scan(
             "No `/health` route or `HEALTHCHECK` detected across inspected files.",
             "Expose a lightweight `GET /health` endpoint returning `{\"status\": \"ok\"}`.",
             ["NIST CP-10"],
+        )
+
+    # --- LEVEL 8: CODE QUALITY, ARCHITECTURE & MAINTAINABILITY STANDARDS ---
+    for gf_path, gf_lines in god_files[:3]:
+        add_finding(
+            "standards",
+            "MEDIUM",
+            f"Oversized Module / God File ({gf_lines} lines)",
+            gf_path,
+            None,
+            "Very large files mix too many responsibilities, making security reviews slow and future changes error-prone.",
+            f"{gf_path} has {gf_lines} lines (recommended threshold: <= 600 lines).",
+            "Split into cohesive modules (routes/controllers, services, schemas, repositories) with clear boundaries.",
+            ["ISO/IEC 25010", "Clean Architecture"],
+        )
+    if len(code_files) >= 3 and not has_tests:
+        add_finding(
+            "standards",
+            "MEDIUM",
+            "No Automated Test Suite Found",
+            "project",
+            None,
+            "Without automated tests, security fixes and feature updates can silently break authentication or business logic.",
+            f"Inspected {len(code_files)} source file(s) with 0 test files (`tests/`, `test_*.py`, `*.test.ts`).",
+            "Add unit & integration tests covering auth, RBAC permissions, input validation, and core flows.",
+            ["NIST SA-11", "ISO/IEC 25010"],
+        )
+    if len(code_files) >= 3 and not has_linter_or_type_config:
+        add_finding(
+            "standards",
+            "MEDIUM",
+            "Missing Linter / Formatter / Type-Check Configuration",
+            "project",
+            None,
+            "No automated coding-standard rules (Ruff, ESLint, TypeScript config) were found to prevent risky patterns.",
+            "None of `pyproject.toml`, `ruff.toml`, `eslint.config.*`, or `tsconfig.json` were found.",
+            "Add strict linting and type-checking (`ruff`, `eslint`, `tsconfig.json` with `strict: true`) in CI.",
+            ["OWASP SAMM", "Clean Code"],
+        )
+    if len(code_files) >= 8 and root_code_files >= 8:
+        add_finding(
+            "standards",
+            "MEDIUM",
+            "Flat Unstructured Root Directory (Poor Separation of Concerns)",
+            "project",
+            None,
+            "Dumping many source files in one flat folder makes it hard to enforce security boundaries or onboard developers.",
+            f"{root_code_files} source files located directly at the project root.",
+            "Organize code into layered directories (`src/` or `app/` with `api/`, `services/`, `models/`, `tests/`).",
+            ["Clean Architecture"],
+        )
+    if type_escape_count >= 5:
+        add_finding(
+            "standards",
+            "MEDIUM",
+            f"Excessive Type-Safety Bypasses ({type_escape_count} occurrences)",
+            "project",
+            None,
+            "Overusing `any`, `@ts-ignore`, or `# type: ignore` disables compiler safety checks that catch bugs early.",
+            f"Detected {type_escape_count} type-escape annotations across source files.",
+            "Replace `any` / ignore directives with explicit interfaces, Pydantic schemas, or validated types.",
+            ["ISO/IEC 25010"],
+        )
+    if debt_marker_count >= 3:
+        add_finding(
+            "standards",
+            "LOW",
+            f"Unresolved `FIXME` / `HACK` Technical Debt ({debt_marker_count} markers)",
+            "project",
+            None,
+            "Temporary hacks and unresolved FIXMEs often hide incomplete validation or fragile workarounds.",
+            f"Found {debt_marker_count} `FIXME`/`HACK`/`XXX` comments in non-test source files.",
+            "Review and resolve security-sensitive FIXME/HACK items before public deployment.",
+            ["Clean Code"],
+        )
+    if debug_print_count >= 12:
+        add_finding(
+            "standards",
+            "LOW",
+            f"Excessive Debug `console.log` / `print()` Statements ({debug_print_count})",
+            "project",
+            None,
+            "Raw print/console statements clutter logs and can accidentally leak tokens or personal data in production.",
+            f"Detected {debug_print_count} raw `console.log`/`print` calls.",
+            "Replace raw debug prints with a structured logger that redacts sensitive fields.",
+            ["OWASP A09:2021"],
+        )
+    if len(files) >= 3 and not has_readme:
+        add_finding(
+            "standards",
+            "LOW",
+            "Missing `README.md` Project Documentation",
+            "project",
+            None,
+            "Missing setup and architecture documentation slows incident response and makes the project hard to maintain.",
+            "No `README.md` found in the uploaded project bundle.",
+            "Add a concise `README.md` explaining architecture, environment variables, testing, and deployment steps.",
+            ["ISO/IEC 25010"],
         )
 
     # Score per level & overall

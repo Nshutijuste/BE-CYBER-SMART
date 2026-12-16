@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { getJson } from "@/lib/api";
 
@@ -75,12 +76,14 @@ export default function WorkspaceScopeBar({
   institutions,
   selectedId,
   onSelect,
+  rightAction,
 }: {
   institutions: ScopeInstitution[];
   selectedId: string;
   onSelect: (id: string) => void;
+  rightAction?: ReactNode;
 }) {
-  if (institutions.length === 0) return null;
+  if (institutions.length === 0 && !rightAction) return null;
 
   return (
     <div
@@ -142,6 +145,7 @@ export default function WorkspaceScopeBar({
           </button>
         ))}
       </div>
+      {rightAction ? <div className="flex items-center">{rightAction}</div> : null}
     </div>
   );
 }
