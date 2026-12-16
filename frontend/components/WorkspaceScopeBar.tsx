@@ -150,21 +150,26 @@ export default function WorkspaceScopeBar({
         {rightAction ?? (
           <Link
             href="/command-center?lab=predeploy"
-            className="inline-flex items-center gap-2 rounded-[8px] border border-emerald-300/60 bg-emerald-500/25 px-3.5 py-1.5 text-[13px] font-extrabold text-white transition-all hover:bg-emerald-500/40"
+            className="group inline-flex items-center gap-2.5 rounded-[10px] border border-white/90 bg-white px-3.5 py-1.5 text-[13px] font-extrabold text-[#00357a] shadow-[0_6px_18px_rgba(0,25,65,0.26)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-[0_10px_22px_rgba(0,25,65,0.32)]"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-            </svg>
-            Test Pre-Deployed System
+            <span className="flex size-6 items-center justify-center rounded-[7px] bg-gradient-to-br from-[#00357a] to-[#0066ff] text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+              <svg
+                viewBox="0 0 24 24"
+                className="size-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+              </svg>
+            </span>
+            <span>Test Pre-Deployed System</span>
+            <span className="rounded-full bg-[#0066ff]/12 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#0052cc]">
+              8-LEVEL
+            </span>
           </Link>
         )}
       </div>

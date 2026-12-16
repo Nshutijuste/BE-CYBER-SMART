@@ -307,25 +307,42 @@ export default function CommandCenterWorkspace() {
           <button
             type="button"
             onClick={() => setShowPreDeployLab((prev) => !prev)}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-[8px] px-3.5 py-1.5 text-[13px] font-extrabold transition-all ${
+            className={`group inline-flex cursor-pointer items-center gap-2.5 rounded-[10px] px-3.5 py-1.5 text-[13px] font-extrabold transition-all duration-200 ${
               showPreDeployLab
-                ? "bg-emerald-400 text-slate-950 shadow-md"
-                : "border border-emerald-300/60 bg-emerald-500/25 text-white hover:bg-emerald-500/40"
+                ? "border border-white/35 bg-[#001d4a] text-white shadow-[0_6px_18px_rgba(0,15,45,0.35)] hover:bg-[#002863]"
+                : "border border-white/90 bg-white text-[#00357a] shadow-[0_6px_18px_rgba(0,25,65,0.26)] hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-[0_10px_22px_rgba(0,25,65,0.32)]"
             }`}
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+            <span
+              className={`flex size-6 items-center justify-center rounded-[7px] transition-transform duration-200 group-hover:scale-105 ${
+                showPreDeployLab
+                  ? "bg-emerald-400/20 text-emerald-300"
+                  : "bg-gradient-to-br from-[#00357a] to-[#0066ff] text-white shadow-sm"
+              }`}
             >
-              <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-            </svg>
-            {showPreDeployLab ? "Close Pre-Deploy Lab" : "Test Pre-Deployed System"}
+              <svg
+                viewBox="0 0 24 24"
+                className="size-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {showPreDeployLab ? (
+                  <path d="M18 6L6 18M6 6l12 12" />
+                ) : (
+                  <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                )}
+              </svg>
+            </span>
+            <span>{showPreDeployLab ? "Close Pre-Deploy Lab" : "Test Pre-Deployed System"}</span>
+            {!showPreDeployLab && (
+              <span className="rounded-full bg-[#0066ff]/12 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#0052cc]">
+                8-LEVEL
+              </span>
+            )}
           </button>
         }
       />
