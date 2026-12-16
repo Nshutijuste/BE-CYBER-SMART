@@ -12,10 +12,21 @@ Enforces RBAC (READ_ASSETS / MANAGE_ASSETS) plus mandatory step-up MFA
 from __future__ import annotations
 
 import uuid
+from collections import deque
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+)
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -32,6 +43,7 @@ from app.services.asset_inventory import (
 from app.services.asset_scoring import summarize_posture
 from app.services.bank_maturity import evaluate_bank_maturity
 from app.services.loophole_detector import run_loophole_scan
+from app.services.predeploy_scanner import MAX_UPLOAD_BYTES, run_predeploy_project_scan
 from app.services.proof_of_impact import collect_database_exposure
 from app.services.proof_pdf import build_command_center_proof_pdf
 from app.services.sbom_correlator import (
@@ -332,3 +344,50 @@ def command_center_proof_pdf(
             "Content-Disposition": 'attachment; filename="BeCyberSmart-CommandCenter-Proof-Report.pdf"'
         },
     )
+
+
+_RECENT_PREDEPLOY_SCANS: deque[dict[str, Any]] = deque(maxlen=10)
+
+
+@router.get("/predeploy-scans")
+def list_predeploy_scans(
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> dict[str, Any]:
+    """Return recent Pre-Hosting Project & Docker Security Lab scan reports."""
+    return {"items": list(_RECENT_PREDEPLOY_SCANS)}
+
+
+@router.post("/predeploy-scan")
+async def scan_uploaded_predeploy_project(
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+    files: Annotated[list[UploadFile], File(description="Zipped project bundle, tar.gz, Dockerfile, docker-compose.yml, SQL dump, or config files")],
+    project_name: Annotated[str | None, Form()] = None,
+    offline: Annotated[bool, Form()] = False,
+) -> dict[str, Any]:
+    """Upload a zipped project (with DB/configs) or Docker files for 7-level pre-hosting security audit."""
+    if not files:
+        raise HTTPException(status_code=400, detail="Please upload at least one project archive or Docker file.")
+
+    uploads: list[tuple[str, bytes]] = []
+    total_bytes = 0
+    for f in files[:30]:
+        raw = await f.read(MAX_UPLOAD_BYTES + 1)
+        total_bytes += len(raw)
+        if total_bytes > MAX_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Uploaded bundle exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit.",
+            )
+        uploads.append((f.filename or "uploaded_file", raw))
+
+    try:
+        report = run_predeploy_project_scan(
+            uploads,
+            project_name=project_name,
+            offline=offline,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    _RECENT_PREDEPLOY_SCANS.appendleft(report)
+    return report

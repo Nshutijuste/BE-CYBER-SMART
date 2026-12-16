@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import CommandCenterIntelTabs from "@/components/CommandCenterIntelTabs";
 import InstitutionCommandView from "@/components/InstitutionCommandView";
 import KineticCard from "@/components/KineticCard";
+import PreDeployProjectLab from "@/components/PreDeployProjectLab";
 import WorkspaceScopeBar, { useWorkspaceScope } from "@/components/WorkspaceScopeBar";
 import { ApiRequestError, getJson, postJson } from "@/lib/api";
 
@@ -699,6 +700,9 @@ export default function CommandCenterWorkspace() {
           </div>
         </section>
       )}
+
+      {/* Pre-Hosting Project & Docker 7-Level Security Lab */}
+      <PreDeployProjectLab />
 
       {/* Loophole Detector, Global Threat Learner & CISA KEV / OSV SBOM Tabs (w13-1..4) */}
       <CommandCenterIntelTabs />

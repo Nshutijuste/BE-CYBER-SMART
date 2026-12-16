@@ -45,5 +45,31 @@ async function request<T>(method: "GET" | "POST", path: string, body?: unknown):
   return response.json() as Promise<T>;
 }
 
+export async function postFormData<T>(path: string, formData: FormData): Promise<T> {
+  const headers: Record<string, string> = {};
+  const csrf = csrfToken();
+  if (csrf) headers["X-CSRF-Token"] = csrf;
+
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+  } catch {
+    throw new ApiRequestError("network", 0);
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new ApiRequestError(
+      data?.detail ?? data?.error?.code ?? "server_error",
+      response.status,
+      Number(response.headers.get("Retry-After")) || undefined,
+    );
+  }
+  return response.json() as Promise<T>;
+}
+
 export const getJson = <T,>(path: string) => request<T>("GET", path);
 export const postJson = <T,>(path: string, body?: unknown) => request<T>("POST", path, body);
