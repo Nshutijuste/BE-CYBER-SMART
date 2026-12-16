@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import KineticCard from "@/components/KineticCard";
-import { ApiRequestError, getJson, postFormData } from "@/lib/api";
+import { ApiRequestError, deleteJson, getJson, postFormData } from "@/lib/api";
 
 type LevelSummary = {
   id: string;
@@ -162,6 +162,31 @@ export default function PreDeployProjectLab() {
     }
   }
 
+  async function handleRemoveScan(scanId: string) {
+    const remaining = recentScans.filter((s) => s.scan_id !== scanId);
+    setRecentScans(remaining);
+    if (report?.scan_id === scanId) {
+      setReport(remaining[0] ?? null);
+      setActiveLevel("all");
+    }
+    try {
+      await deleteJson(`/command-center/predeploy-scans/${encodeURIComponent(scanId)}`);
+    } catch {
+      // UI already cleaned up
+    }
+  }
+
+  async function handleClearAllScans() {
+    setRecentScans([]);
+    setReport(null);
+    setActiveLevel("all");
+    try {
+      await deleteJson("/command-center/predeploy-scans");
+    } catch {
+      // UI already cleaned up
+    }
+  }
+
   function handleExportJson() {
     if (!report) return;
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
@@ -209,23 +234,50 @@ export default function PreDeployProjectLab() {
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Recent Scans:
             </span>
-            {recentScans.slice(0, 4).map((s) => (
-              <button
-                key={s.scan_id}
-                type="button"
-                onClick={() => {
-                  setReport(s);
-                  setActiveLevel("all");
-                }}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
-                  report?.scan_id === s.scan_id
-                    ? "border-[#0066FF] bg-[#0066FF] text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:border-[#0066FF] dark:border-white/15 dark:bg-[#051638] dark:text-slate-200"
-                }`}
-              >
-                {s.project_name} ({s.grade})
-              </button>
-            ))}
+            {recentScans.slice(0, 6).map((s) => {
+              const active = report?.scan_id === s.scan_id;
+              return (
+                <span
+                  key={s.scan_id}
+                  className={`inline-flex items-center gap-1 rounded-lg border pl-2.5 pr-1.5 py-1 text-xs font-bold transition ${
+                    active
+                      ? "border-[#0066FF] bg-[#0066FF] text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-[#0066FF] dark:border-white/15 dark:bg-[#051638] dark:text-slate-200"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReport(s);
+                      setActiveLevel("all");
+                    }}
+                    className="cursor-pointer"
+                  >
+                    {s.project_name} ({s.grade})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleRemoveScan(s.scan_id)}
+                    aria-label={`Remove ${s.project_name}`}
+                    title="Remove this scan tab"
+                    className={`ml-1 cursor-pointer rounded px-1 py-0.5 text-[11px] leading-none transition ${
+                      active
+                        ? "text-white/80 hover:bg-white/20 hover:text-white"
+                        : "text-slate-400 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300"
+                    }`}
+                  >
+                    ✕
+                  </button>
+                </span>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => void handleClearAllScans()}
+              className="cursor-pointer rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-500/20 dark:text-rose-300"
+            >
+              Clear All
+            </button>
           </div>
         )}
       </div>
@@ -370,13 +422,32 @@ export default function PreDeployProjectLab() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleExportJson}
-                  className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:border-[#0066FF] dark:border-white/15 dark:bg-[#051638] dark:text-white"
-                >
-                  Export JSON Report
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportJson}
+                    className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:border-[#0066FF] dark:border-white/15 dark:bg-[#051638] dark:text-white"
+                  >
+                    Export JSON Report
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReport(null);
+                      setActiveLevel("all");
+                    }}
+                    className="cursor-pointer rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:border-slate-400 hover:bg-slate-200 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
+                  >
+                    Close Report
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleRemoveScan(report.scan_id)}
+                    className="cursor-pointer rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
+                  >
+                    Remove Scan
+                  </button>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs">

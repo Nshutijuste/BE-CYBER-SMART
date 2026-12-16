@@ -18,11 +18,11 @@ function csrfToken(): string | undefined {
     ?.split("=")[1];
 }
 
-async function request<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+async function request<T>(method: "GET" | "POST" | "DELETE", path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const csrf = csrfToken();
-  if (method === "POST" && csrf) headers["X-CSRF-Token"] = csrf;
+  if ((method === "POST" || method === "DELETE") && csrf) headers["X-CSRF-Token"] = csrf;
 
   let response: Response;
   try {
@@ -73,3 +73,4 @@ export async function postFormData<T>(path: string, formData: FormData): Promise
 
 export const getJson = <T,>(path: string) => request<T>("GET", path);
 export const postJson = <T,>(path: string, body?: unknown) => request<T>("POST", path, body);
+export const deleteJson = <T,>(path: string) => request<T>("DELETE", path);

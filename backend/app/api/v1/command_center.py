@@ -357,6 +357,29 @@ def list_predeploy_scans(
     return {"items": list(_RECENT_PREDEPLOY_SCANS)}
 
 
+@router.delete("/predeploy-scans/{scan_id}")
+def delete_predeploy_scan(
+    scan_id: str,
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> dict[str, Any]:
+    """Remove a single Pre-Deployment scan report from recent history."""
+    kept = [item for item in _RECENT_PREDEPLOY_SCANS if item.get("scan_id") != scan_id]
+    removed = len(kept) != len(_RECENT_PREDEPLOY_SCANS)
+    _RECENT_PREDEPLOY_SCANS.clear()
+    _RECENT_PREDEPLOY_SCANS.extend(kept)
+    return {"removed": removed, "remaining": len(_RECENT_PREDEPLOY_SCANS)}
+
+
+@router.delete("/predeploy-scans")
+def clear_predeploy_scans(
+    _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
+) -> dict[str, Any]:
+    """Clear all recent Pre-Deployment scan reports."""
+    count = len(_RECENT_PREDEPLOY_SCANS)
+    _RECENT_PREDEPLOY_SCANS.clear()
+    return {"cleared": count}
+
+
 @router.post("/predeploy-scan")
 async def scan_uploaded_predeploy_project(
     _user: Annotated[CurrentUser, Depends(require_permission(Permission.READ_ASSETS))],
